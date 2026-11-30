@@ -14,24 +14,24 @@ for (const lang of process.env.TORI_LANG ? [process.env.TORI_LANG] : Object.keys
   const { dir, voice: VOICE, rate } = LANGS[lang], DIR = path.resolve(import.meta.dirname, '../assets/tori/voice', dir);
   fs.mkdirSync(DIR, { recursive: true });
   // 메뉴 인사(방문 환영 인사)는 더 자연스러운 낭독 음성으로 따로 — ko-KR-HyunsuMultilingualNeural (TORI_VOICE_MENU로 바꿈)
-  // edge-tts는 한 번에 빠르기 · 높낮이 · 크기를 하나씩만 줄 수 있어, 마디마다 따로 만들어 ffmpeg로 잇는다 — 배경 설명은 빠르게, 강조할 마디는 조금 느리고 또렷하게(크게 · 살짝 높게), 마디 사이 쉼(ms)도 여기서 정한다
+  // edge-tts는 한 번에 빠르기 · 높낮이 · 크기를 하나씩만 줄 수 있어, 마디마다 따로 만들어 ffmpeg로 잇는다 — 전체를 밝고 씩씩한 톤(높낮이 · 크기를 올림)으로, 환영 인사는 가장 밝게 · 배경 설명은 빠르게, 강조할 마디는 조금 느리고 또렷하게(크게 · 높게), 마디 사이 쉼(ms)도 여기서 정한다
   //   [읽을 글, 빠르기, 높낮이, 크기, 뒤 쉼(ms)] — 이어 붙인 글이 MENU_VOICE 읽을 글과 같아야 한다(아래에서 확인)
   const MENU = { text: speakText(MENU_VOICE, 'ko'), voice: process.env.TORI_VOICE_MENU ?? 'ko-KR-HyunsuMultilingualNeural', parts: [
-    ['시장님, 안녕하십니까.', '+10%', '+4Hz', '+6%', 320],
-    ['모두의 에이아이 팩토리 공장장, 토리입니다.', '+14%', '+0Hz', '+0%', 380],
-    ['바쁘신 일정 중에도 캠틱 종합기술원을 찾아 주셔서,', '+18%', '+0Hz', '+0%', 160],
-    ['진심으로 환영하고 감사드립니다.', '+8%', '+3Hz', '+10%', 520],   // 강조
-    ['지금 보시는 화면은,', '+16%', '+0Hz', '+0%', 180],
-    ['피지컬 에이아이 실증 다크 팩토리입니다.', '+6%', '+2Hz', '+12%', 460],   // 강조
-    ['레거시 공장은, 사람이 일하고 사람이 판단합니다.', '+20%', '-2Hz', '+0%', 300],
-    ['자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 몫입니다.', '+20%', '-2Hz', '+0%', 420],
-    ['다크 팩토리는 한 걸음 더 나아가,', '+12%', '+4Hz', '+8%', 260],
-    ['에이아이가 스스로 보고 판단하고, 로봇이 직접 해결합니다.', '+4%', '+3Hz', '+16%', 480],   // 가장 강조
-    ['그래서 불을 꺼도 이십사 시간 멈추지 않고,', '+8%', '+2Hz', '+10%', 200],   // 강조
-    ['사람은 더 안전하고 가치 있는 일을 맡게 됩니다.', '+16%', '+0Hz', '+0%', 440],
-    ['캠틱은 이 미래 공장을 디지털 트윈으로 먼저 실증해,', '+18%', '+0Hz', '+0%', 200],
-    ['전주시의 제조 현장으로 넓혀 가겠습니다.', '+6%', '+3Hz', '+14%', 420],   // 강조
-    ['감사합니다.', '+8%', '+2Hz', '+4%', 0],
+    ['시장님, 안녕하십니까!', '+14%', '+14Hz', '+25%', 280],   // 환영 — 밝고 씩씩하게(높고 크게)
+    ['모두의 에이아이 팩토리 공장장, 토리입니다!', '+16%', '+10Hz', '+20%', 340],   // 자신 있게 맺음
+    ['바쁘신 일정 중에도 캠틱 종합기술원을 찾아 주셔서,', '+18%', '+8Hz', '+15%', 150],
+    ['진심으로 환영하고 감사드립니다!', '+10%', '+14Hz', '+25%', 480],   // 환영 · 강조
+    ['지금 보시는 화면은,', '+18%', '+6Hz', '+12%', 160],
+    ['피지컬 에이아이 실증 다크 팩토리입니다.', '+10%', '+8Hz', '+20%', 420],   // 강조
+    ['레거시 공장은, 사람이 일하고 사람이 판단합니다.', '+22%', '+3Hz', '+10%', 280],
+    ['자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 몫입니다.', '+22%', '+3Hz', '+10%', 380],
+    ['다크 팩토리는 한 걸음 더 나아가,', '+14%', '+8Hz', '+16%', 240],
+    ['에이아이가 스스로 보고 판단하고, 로봇이 직접 해결합니다!', '+8%', '+8Hz', '+25%', 440],   // 가장 강조 — 힘주어 맺음
+    ['그래서 불을 꺼도 이십사 시간 멈추지 않고,', '+12%', '+7Hz', '+18%', 180],   // 강조
+    ['사람은 더 안전하고 가치 있는 일을 맡게 됩니다.', '+18%', '+5Hz', '+10%', 400],
+    ['캠틱은 이 미래 공장을 디지털 트윈으로 먼저 실증해,', '+20%', '+5Hz', '+12%', 180],
+    ['전주시의 제조 현장으로 넓혀 가겠습니다!', '+10%', '+8Hz', '+25%', 380],   // 다짐 — 힘주어 맺음
+    ['감사합니다!', '+10%', '+10Hz', '+20%', 0],
   ] };
   if (lang === 'ko' && MENU.parts.map((p) => p[0]).join(' ') !== MENU.text) throw new Error('메뉴 인사 마디(MENU.parts)가 MENU_VOICE 읽을 글과 다릅니다:\n' + MENU.parts.map((p) => p[0]).join(' ') + '\n' + MENU.text);
   const FFMPEG = process.env.FFMPEG ?? 'ffmpeg';
@@ -39,10 +39,10 @@ for (const lang of process.env.TORI_LANG ? [process.env.TORI_LANG] : Object.keys
   const synthMenu = (out) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tori-menu-'));
     const files = MENU.parts.map(([t, r, p, v], k) => { const f = path.join(tmp, `${k}.mp3`); tts(t, f, MENU.voice, r, p, v); return f; });
-    // 마디마다 앞뒤 무음을 걷어 내고 정한 쉼만 붙여 잇는다
+    // 마디마다 앞뒤 무음을 걷어 내고 정한 쉼만 붙여 잇는다 · 끝에 압축 + 음량 맞춤(−15 LUFS)으로 소리를 단단하고 크게(자신 있는 발성)
     const trim = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse';
     const chain = files.map((_, k) => `[${k}:a]aresample=24000,${trim},apad=pad_dur=${(MENU.parts[k][4] / 1000).toFixed(3)}[a${k}]`).join(';');
-    execFileSync(FFMPEG, ['-y', '-v', 'error', ...files.flatMap((f) => ['-i', f]), '-filter_complex', `${chain};${files.map((_, k) => `[a${k}]`).join('')}concat=n=${files.length}:v=0:a=1[o]`, '-map', '[o]', '-ac', '1', '-ar', '24000', '-b:a', '48k', out], { stdio: 'pipe' });
+    execFileSync(FFMPEG, ['-y', '-v', 'error', ...files.flatMap((f) => ['-i', f]), '-filter_complex', `${chain};${files.map((_, k) => `[a${k}]`).join('')}concat=n=${files.length}:v=0:a=1,acompressor=threshold=-20dB:ratio=3:attack=8:release=120:makeup=2,loudnorm=I=-15:TP=-1.5:LRA=9,aresample=24000[o]`, '-map', '[o]', '-ac', '1', '-ar', '24000', '-b:a', '48k', out], { stdio: 'pipe' });
     fs.rmSync(tmp, { recursive: true, force: true });
   };
   const synth = (text, out) => (lang === 'ko' && text === MENU.text ? synthMenu(out) : tts(text, out, VOICE, rate));
