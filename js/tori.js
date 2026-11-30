@@ -468,8 +468,8 @@ function ringSvg(key, at, en) {
 // 전주시장 캠틱 방문 환영 인사 + 다크팩토리 소개(레거시 · 자동화와 비교) — 방문 뒤 원래 메뉴 인사로 되돌리려면 아래 줄을 쓴다
 //   '모두의 AI 팩토리 공장장 토리입니다. 무엇을 안내해 드릴까요?'
 export const MENU_SAY = '시장님, 안녕하십니까. 모두의 AI 팩토리 공장장 토리입니다. 바쁘신 일정 중에도 캠틱종합기술원을 찾아 주셔서 진심으로 환영하고 감사드립니다. 지금 보시는 화면은 피지컬AI 실증 다크팩토리입니다. 레거시 공장은 사람이 일하고 사람이 판단합니다. 자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 몫입니다. 다크팩토리는 한 걸음 더 나아가, AI가 스스로 보고 판단하고 로봇이 직접 해결합니다. 그래서 불을 꺼도 24시간 멈추지 않고, 사람은 더 안전하고 가치 있는 일을 맡게 됩니다. 캠틱은 이 미래 공장을 디지털 트윈으로 먼저 실증해, 전주시의 제조 현장으로 넓혀 가겠습니다. 감사합니다.';
-// 메뉴 인사 읽을 글 — 말풍선(MENU_SAY)은 그대로 두고 소리만: 수는 한글로(24시간 → 이십사 시간) · 뉴스 낭독처럼 의미 단위로 끊어 읽게 쉼표 · 붙은 낱말 띄움 · 환영 인사와 힘주어 말할 문장은 밝고 씩씩하게, 자신 있게 맺도록 느낌표
-export const MENU_VOICE = '시장님, 안녕하십니까! 모두의 AI 팩토리 공장장, 토리입니다! 바쁘신 일정 중에도 캠틱 종합기술원을 찾아 주셔서, 진심으로 환영하고 감사드립니다! 지금 보시는 화면은, 피지컬AI 실증 다크팩토리입니다. 레거시 공장은, 사람이 일하고 사람이 판단합니다. 자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 몫입니다. 다크팩토리는 한 걸음 더 나아가, AI가 스스로 보고 판단하고, 로봇이 직접 해결합니다! 그래서 불을 꺼도 이십사 시간 멈추지 않고, 사람은 더 안전하고 가치 있는 일을 맡게 됩니다. 캠틱은 이 미래 공장을 디지털 트윈으로 먼저 실증해, 전주시의 제조 현장으로 넓혀 가겠습니다! 감사합니다!';
+// 메뉴 인사 읽을 글 — 말풍선(MENU_SAY)은 그대로 두고 소리만: 수는 한글로(24시간 → 이십사 시간) · 뉴스 낭독처럼 의미 단위로 끊어 읽게 쉼표 · 붙은 낱말 띄움 · 「몫입니다」는 소리 나는 대로 「목십니다」(연음 — 그대로 두면 「목입니다」로 읽음) · 환영 인사와 힘주어 말할 문장은 밝고 씩씩하게, 자신 있게 맺도록 느낌표
+export const MENU_VOICE = '시장님, 안녕하십니까! 모두의 AI 팩토리 공장장, 토리입니다! 바쁘신 일정 중에도 캠틱 종합기술원을 찾아 주셔서, 진심으로 환영하고 감사드립니다! 지금 보시는 화면은, 피지컬AI 실증 다크팩토리입니다. 레거시 공장은, 사람이 일하고 사람이 판단합니다. 자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 목십니다. 다크팩토리는 한 걸음 더 나아가, AI가 스스로 보고 판단하고, 로봇이 직접 해결합니다! 그래서 불을 꺼도 이십사 시간 멈추지 않고, 사람은 더 안전하고 가치 있는 일을 맡게 됩니다. 캠틱은 이 미래 공장을 디지털 트윈으로 먼저 실증해, 전주시의 제조 현장으로 넓혀 가겠습니다! 감사합니다!';
 // 읽을 글: 말풍선 글자는 그대로 두고 소리만 고친다 — 약어 발음 · 붙은 낱말 띄우기 · 쉼(—는 마침표, 괄호 속 약어는 읽지 않음)
 const PRON = [[/Correlation\s*ID/gi, '코릴레이션 아이디'], [/피지컬\s*AI/g, '피지컬 에이아이'], [/Fac\s?OS/gi, '팩오에스'], [/AIOS/g, '에이아이오에스'], [/AI-ready/g, '에이아이 레디'], [/(?<![A-Za-z])AI(?![A-Za-z])/g, '에이아이'],
   [/VLA/g, '브이엘에이'], [/Outbox/gi, '아웃박스'], [/(?<![A-Za-z])FAC(?![A-Za-z])/g, '팩'], [/AMMR/g, '에이엠엠알'], [/(?<![A-Za-z])AMR(?![A-Za-z])/g, '에이엠알'], [/(?<![A-Za-z])SW(?![A-Za-z])/g, '소프트웨어'],
@@ -537,8 +537,9 @@ export class Tori {
       else if (t === 'menu') this.menu();
       else if (t === 'close' || t === 'skip') this.close();
       else if (t === 'lang') this.setLang(this.lang === 'en' ? 'ko' : 'en');
-      else if (t === 'voice') { this.voice = !this.voice; store.set(VOICE, this.voice ? '1' : '0'); this.syncVoice(); if (this.voice) this.speak(this.spokenText ?? this.sayEl.textContent); else this.stopVoice(); if (this.cur()) this.scheduleAuto(this.cur(), this.step === this.steps().length - 1); }
+      else if (t === 'voice') { this.el.classList.remove('greet'); this.voice = !this.voice; store.set(VOICE, this.voice ? '1' : '0'); this.syncVoice(); if (this.voice) this.speak(this.spokenText ?? this.sayEl.textContent); else this.stopVoice(); if (this.cur()) this.scheduleAuto(this.cur(), this.step === this.steps().length - 1); }
       else if (e.target === this.cv && !this.open) this.menu();
+      else if (e.target === this.cv && this.el.classList.contains('greet')) this.el.classList.remove('greet');   // 인사 중에 토리를 다시 누르면 주제 메뉴를 바로 보인다 (인사는 계속)
     });
     this.syncVoice(); this.syncLang();
     this.recorded = {};   // 언어별 녹음된 문장 목록
@@ -574,7 +575,8 @@ export class Tori {
   menu() {
     this.unhold(); this.restoreSpeed(); clearInterval(this.liveT); clearInterval(this.followT); clearTimeout(this.panelT); if (this.panelOpen) { this.h.closePanels?.(); this.panelOpen = false; } this.cancelAuto(); this.clearHl(); this.reveal([]); this.step = -1; this.open = true; this.el.classList.remove('mini');
     this.nEl.textContent = ''; this.figEl.innerHTML = '';
-    if (this.lang === 'en') this.say(EN_UI.menu); else this.say(MENU_SAY, MENU_VOICE);
+    if (this.lang === 'en') this.say(EN_UI.menu);
+    else { this.say(MENU_SAY, MENU_VOICE); this.sayEl.hidden = true; if (this.speaking) this.el.classList.add('greet'); }   // 한국어 인사(방문 환영)는 소리로만 — 인사 글은 숨기고, 말하는 동안은 말풍선을 접어 공장을 가리지 않는다. 인사가 끝나거나 토리를 다시 누르면 주제 메뉴만 보인다
     this.btnEl.innerHTML = ['tour', 'facos', 'incident', 'trace', 'quality', 'kpi', 'data', 'link', 'docs', 'outcome'].map((k) => `<button type="button" data-t="topic" data-k="${k}">${this.tname(k)}</button>`).join('');
     this.btnEl.classList.add('menu');
   }
@@ -623,8 +625,8 @@ export class Tori {
     this.say(text(), L.voice && typeof L.voice === 'object' ? L.voice[s.vk(this)] : L.voice);
     if (s.live) this.liveT = setInterval(() => { const t = text(); if (t !== this.sayEl.textContent) this.sayEl.textContent = t; }, 1000);   // 진행 상황을 1초마다 다시 읽음 (소리는 처음 한 번)
   }
-  say(text, voice) { this.sayEl.textContent = text; this.talkT = Math.min(6, 1.2 + text.length * (this.lang === 'en' ? 0.02 : 0.045)); this.spokenText = voice ?? text; this.speak(this.spokenText); }   // 말하는 입 모양 (글자 수만큼)
-  close() { this.unhold(); this.restoreSpeed(); clearInterval(this.liveT); clearInterval(this.followT); clearTimeout(this.panelT); if (this.panelOpen) { this.h.closePanels?.(); this.panelOpen = false; } this.cancelAuto(); this.clearHl(); this.reveal([]); this.open = false; this.step = -1; this.el.classList.add('mini'); this.stopVoice(); this.talkT = 0; }
+  say(text, voice) { this.el.classList.remove('greet'); this.sayEl.hidden = false; this.sayEl.textContent = text; this.talkT = Math.min(6, 1.2 + text.length * (this.lang === 'en' ? 0.02 : 0.045)); this.spokenText = voice ?? text; this.speak(this.spokenText); }   // 말하는 입 모양 (글자 수만큼)
+  close() { this.unhold(); this.restoreSpeed(); clearInterval(this.liveT); clearInterval(this.followT); clearTimeout(this.panelT); if (this.panelOpen) { this.h.closePanels?.(); this.panelOpen = false; } this.cancelAuto(); this.clearHl(); this.reveal([]); this.open = false; this.step = -1; this.el.classList.add('mini'); this.el.classList.remove('greet'); this.stopVoice(); this.talkT = 0; }
   clearHl() { document.querySelectorAll('.tori-hl').forEach((e) => e.classList.remove('tori-hl')); }
   // 가리킬 곳이 접힌 메뉴 안이면 먼저 펼친다 — 숨긴 왼쪽 · 오른쪽 패널, 접힌 FacOS 머리, 닫힌 존 에이전트 설정
   // 이 단계가 더는 가리키지 않으면 사용자가 둔 대로 다시 접는다 (연달아 가리키는 동안은 그대로 — 깜빡이지 않게)
@@ -659,7 +661,7 @@ export class Tori {
     if (this.speaking) this.onSpoken = () => { this.onSpoken = null; countdown(); };
     else this.autoT = setTimeout(countdown, readMs(this.sayEl.textContent, this.lang));
   }
-  spoken() { this.speaking = false; this.talkT = 0; this.onSpoken?.(); }
+  spoken() { this.speaking = false; this.talkT = 0; this.el.classList.remove('greet'); this.onSpoken?.(); }
 
   speak(text) {
     this.stopVoice(); if (!this.voice || !text) return;
@@ -675,7 +677,7 @@ export class Tori {
       const a = this.audio = new Audio(`${voiceDir(L)}${key}.mp3`);
       this.speaking = true;
       a.onplay = () => { this.talkT = 60; }; a.onended = a.onerror = () => { if (this.audio === a) this.spoken(); };
-      a.play().catch(() => { if (this.audio === a) { this.speaking = false; this.talkT = 0; } });
+      a.play().catch(() => { if (this.audio === a) { this.speaking = false; this.talkT = 0; this.el.classList.remove('greet'); } });
       return;
     }
     const S = window.speechSynthesis; if (!S) return;   // 녹음이 없으면 OS 음성 (그 언어)

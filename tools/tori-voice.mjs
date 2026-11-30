@@ -24,7 +24,7 @@ for (const lang of process.env.TORI_LANG ? [process.env.TORI_LANG] : Object.keys
     ['지금 보시는 화면은,', '+22%', '+14Hz', '+25%', 150],
     ['피지컬 에이아이 실증 다크 팩토리입니다.', '+14%', '+18Hz', '+35%', 380],   // 강조
     ['레거시 공장은, 사람이 일하고 사람이 판단합니다.', '+26%', '+10Hz', '+20%', 260],
-    ['자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 몫입니다.', '+26%', '+10Hz', '+20%', 340],
+    ['자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 목십니다.', '+26%', '+10Hz', '+20%', 340],
     ['다크 팩토리는 한 걸음 더 나아가,', '+18%', '+18Hz', '+30%', 220],
     ['에이아이가 스스로 보고 판단하고, 로봇이 직접 해결합니다!', '+12%', '+20Hz', '+40%', 400],   // 가장 강조 — 힘주어 맺음
     ['그래서 불을 꺼도 이십사 시간 멈추지 않고,', '+16%', '+16Hz', '+30%', 170],   // 강조
@@ -39,7 +39,8 @@ for (const lang of process.env.TORI_LANG ? [process.env.TORI_LANG] : Object.keys
   const tts = (text, out, v, r, pitch, vol) => execFileSync(BIN, ['--voice', v, `--rate=${r}`, ...(pitch ? [`--pitch=${pitch}`] : []), ...(vol ? [`--volume=${vol}`] : []), '--text', text, '--write-media', out], { stdio: 'pipe' });
   const synthMenu = (out) => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'tori-menu-'));
-    const files = MENU.parts.map(([t, r, p, v], k) => { const f = path.join(tmp, `${k}.mp3`); tts(t, f, MENU.voice, r, p, v); return f; });
+    const shift = Number(process.env.TORI_RATE_MENU_SHIFT ?? 0), rs = (r) => { const n = parseInt(r, 10) + shift; return `${n < 0 ? '' : '+'}${n}%`; };   // 음성마다 기본 빠르기가 달라 전체를 한꺼번에 늦추거나 당길 때 (%p)
+    const files = MENU.parts.map(([t, r, p, v], k) => { const f = path.join(tmp, `${k}.mp3`); tts(t, f, MENU.voice, rs(r), p, v); return f; });
     // 마디마다 앞뒤 무음을 걷어 내고 정한 쉼만 붙여 잇는다 · 끝에 저음 · 또렷함(3kHz) 보강 + 압축 + 음량 맞춤(−14 LUFS)으로 소리를 단단하고 크게(자신 있는 발성)
     const trim = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse,silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02,areverse';
     const chain = files.map((_, k) => `[${k}:a]aresample=24000,${trim},apad=pad_dur=${((MENU.parts[k][4] + (k < files.length - 1 && /[.!?]$/.test(MENU.parts[k][0]) ? SENT_BREATH : 0)) / 1000).toFixed(3)}[a${k}]`).join(';');
