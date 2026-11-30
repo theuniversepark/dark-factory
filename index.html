@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>피지컬AI 실증 메타팩토리</title>
+  <title>피지컬AI 실증 다크팩토리</title>
   <link rel="stylesheet" href="css/style.css" />
   <script type="importmap">
     { "imports": { "three": "./vendor/three/three.module.js", "three/webgpu": "./vendor/three/three.webgpu.js", "three/addons/": "./vendor/three/addons/" } }
@@ -33,7 +33,7 @@
     <div class="brand">
       <div class="logo">◆</div>
       <div>
-        <h1>피지컬AI 실증 메타팩토리</h1>
+        <h1>피지컬AI 실증 다크팩토리</h1>
         <p>레거시 → 자동화 → 피지컬AI 자율공장 시뮬레이션 에이전트</p>
       </div>
     </div>
@@ -266,13 +266,13 @@
     <div class="modal-card small apps-card">
       <div class="modal-h"><h2>⬇ 앱 내려받기 <small>전체 기능(서버 저장 · MQTT · 녹화 MP4 · 공정 설계 Agent 등)은 앱에서 씁니다. 최신 릴리스 파일을 GitHub에서 내려받습니다.</small></h2><button id="closeApps">✕</button></div>
       <div class="apps-row">
-        <a class="apps-dl" href="https://github.com/theuniversepark/meta-factory/releases/latest/download/Meta-Factory-darwin-arm64.zip" target="_blank" rel="noopener"><b>🍎 맥 앱</b><small>Apple Silicon(M 시리즈) Mac · Meta-Factory-darwin-arm64.zip</small></a>
-        <a class="apps-dl" href="https://github.com/theuniversepark/meta-factory/releases/latest/download/Meta-Factory-win32-x64.zip" target="_blank" rel="noopener"><b>🪟 윈도우 앱</b><small>64비트 윈도우 10·11 · Meta-Factory-win32-x64.zip</small></a>
+        <a class="apps-dl" href="https://github.com/theuniversepark/dark-factory/releases/latest/download/Dark-Factory-darwin-arm64.zip" target="_blank" rel="noopener"><b>🍎 맥 앱</b><small>Apple Silicon(M 시리즈) Mac · Dark-Factory-darwin-arm64.zip</small></a>
+        <a class="apps-dl" href="https://github.com/theuniversepark/dark-factory/releases/latest/download/Dark-Factory-win32-x64.zip" target="_blank" rel="noopener"><b>🪟 윈도우 앱</b><small>64비트 윈도우 10·11 · Dark-Factory-win32-x64.zip</small></a>
       </div>
       <ul class="apps-note">
-        <li><b>맥</b>: 압축을 풀어 Meta-Factory.app을 응용 프로그램 폴더로 옮김 → 처음 한 번 <b>우클릭 → 열기</b>. 열리지 않으면 시스템 설정 › 개인정보 보호 및 보안에서 「그래도 열기」.</li>
-        <li><b>윈도우</b>: 압축을 풀고 폴더째 원하는 곳에 둠 → Meta-Factory.exe 실행 → 「Windows의 PC 보호」 창이 뜨면 <b>추가 정보 → 실행</b>.</li>
-        <li>코드 서명 인증서가 없는 배포본이라 처음 실행할 때 위 확인이 필요함. 릴리스 노트·이전 버전: <a href="https://github.com/theuniversepark/meta-factory/releases" target="_blank" rel="noopener">GitHub 릴리스</a></li>
+        <li><b>맥</b>: 압축을 풀어 Dark-Factory.app을 응용 프로그램 폴더로 옮김 → 처음 한 번 <b>우클릭 → 열기</b>. 열리지 않으면 시스템 설정 › 개인정보 보호 및 보안에서 「그래도 열기」.</li>
+        <li><b>윈도우</b>: 압축을 풀고 폴더째 원하는 곳에 둠 → Dark-Factory.exe 실행 → 「Windows의 PC 보호」 창이 뜨면 <b>추가 정보 → 실행</b>.</li>
+        <li>코드 서명 인증서가 없는 배포본이라 처음 실행할 때 위 확인이 필요함. 릴리스 노트·이전 버전: <a href="https://github.com/theuniversepark/dark-factory/releases" target="_blank" rel="noopener">GitHub 릴리스</a></li>
       </ul>
     </div>
   </div>
@@ -295,7 +295,7 @@
 
   <script>
     // GitHub Pages 같은 정적 호스팅: 서버(Claude·MQTT)가 없으므로 호출하지 않는다. 파일 저장은 그대로 된다.
-    if (/\.github\.io$/.test(location.hostname)) window.METAFACTORY_NO_SERVER = true;
+    if (/\.github\.io$/.test(location.hostname)) window.DARKFACTORY_NO_SERVER = true;
   </script>
   <script type="module" src="js/main.js"></script>
 <div style="position:fixed;bottom:2px;left:8px;font-size:8px;opacity:.55;pointer-events:none;z-index:2">UR20 © 2023 Universal Robots A/S · Use subject to Terms and Conditions for Use of Graphical Documentation.</div>

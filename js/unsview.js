@@ -3,7 +3,7 @@ import { UNS_LEVELS, UNS_AREAS } from './uns.js';
 import { fosClock as clk } from './factoryos.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-export const unsState = { flt: 'all', sel: null, focus: null, pw: {}, br: null, brDraft: null, brMsg: null, brBusy: false, open: new Set(['camtic', 'camtic/metafactory', 'camtic/metafactory/_facos', 'camtic/metafactory/main']) };
+export const unsState = { flt: 'all', sel: null, focus: null, pw: {}, br: null, brDraft: null, brMsg: null, brBusy: false, open: new Set(['camtic', 'camtic/darkfactory', 'camtic/darkfactory/_facos', 'camtic/darkfactory/main']) };
 const FLT = { all: '전체', facos: 'FacOS (_facos)', state: '상태 (retain)', cmd: '명령 4단', a2a: 'A2A', telemetry: '설비 요약', quality: '품질 표본', field: '현장 로봇 (_field)' };
 const fit = (e, f) => f === 'all' || (f === 'facos' ? e.topic.includes('/_facos/') : f === 'state' ? e.retain : e.kind === f);
 const KIND = { meta: '규칙', state: '상태', order: '오더', decision: '결정', a2a: 'A2A', cmd: '명령', telemetry: '설비', kpi: 'KPI', quality: '품질', field: '현장', event: '이벤트' };
@@ -54,7 +54,7 @@ export function unsHTML(sim) {
   const SP = mq?.sparkplug, A = mq?.acl, CQ = mq?.commands, X = U.ext;
   const spT = SP ? `<table class="vla-t"><thead><tr><th>엣지 노드</th><th>연결</th><th>bdSeq</th><th>seq</th><th>디바이스</th><th>NBIRTH · DBIRTH · DDATA</th><th>재탄생</th></tr></thead><tbody>${SP.edges.map((e) => `<tr><td><b>${esc(e.id)}</b></td><td>${e.connected ? (e.born ? '탄생' : '연결') : '<b class="qt-chip warn">끊김</b>'}</td><td>${e.bdSeq}</td><td>${e.seq}</td><td>${e.devices}</td><td>${e.births} · ${e.dbirths} · ${e.ddata}</td><td>${e.rebirths}</td></tr>`).join('') || '<tr><td colspan="7">설비 요약이 들어오면 존마다 엣지 노드가 탄생합니다</td></tr>'}</tbody></table>
       <p class="qt-ins">주 호스트 <b>${esc(SP.host.id)}</b> ${SP.host.connected ? '연결' : '끊김'} · 탄생 ${SP.host.births}/${SP.host.dbirths} · DDATA ${SP.host.ddata} · seq 누락 ${SP.host.gaps} → 재탄생 요청 ${SP.host.rebirthReq} · NDEATH ${SP.host.ndeaths}${SP.error ? ` · <b class="dn">${esc(SP.error)}</b>` : ''}</p>` : '<p class="vla-note">Sparkplug 엣지 — 앱(맥·윈도우·npm start)에서 동작합니다.</p>';
-  const aclT = A ? `<table class="vla-t"><thead><tr><th>계정</th><th>역할</th><th>발행 가능 토픽</th><th>비밀번호</th></tr></thead><tbody>${A.users.map((u) => `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.ko)}</td><td><code>camtic/metafactory/${u.role === 'zone' ? esc(u.zone) : '+'}/+/cmd/request</code></td><td>${st.pw[u.name] ? `<code>${esc(st.pw[u.name])}</code>` : `<button type="button" data-uns-pw="${esc(u.name)}">보기</button>`}</td></tr>`).join('')}
+  const aclT = A ? `<table class="vla-t"><thead><tr><th>계정</th><th>역할</th><th>발행 가능 토픽</th><th>비밀번호</th></tr></thead><tbody>${A.users.map((u) => `<tr><td><b>${esc(u.name)}</b></td><td>${esc(u.ko)}</td><td><code>camtic/darkfactory/${u.role === 'zone' ? esc(u.zone) : '+'}/+/cmd/request</code></td><td>${st.pw[u.name] ? `<code>${esc(st.pw[u.name])}</code>` : `<button type="button" data-uns-pw="${esc(u.name)}">보기</button>`}</td></tr>`).join('')}
       <tr><td><b>(익명)</b></td><td>${A.anonymous === 'none' ? '접속 금지' : '관찰 (읽기 전용)'}</td><td>-</td><td>-</td></tr></tbody></table>
       <p class="qt-ins">ACL ${A.enabled ? '켜짐' : '<b class="dn">꺼짐 (UNS_ACL=off)</b>'}${mq.engine === 'mosquitto' ? ' · Mosquitto가 집행(권한 밖 발행은 버리고 MQTT 5면 사유 0x87로 응답 — 거부 건수는 aedes에서만 셈)' : ''} · 읽기(구독)는 모두 허용 · 거부 ${A.denied}건${A.lastDenied ? ` (최근 ${esc(A.lastDenied.user)} → ${esc(A.lastDenied.topic)})` : ''} · 인증 실패 ${A.authFail} · 앱 내부 계정 ${A.internal}</p>` : '<p class="vla-note">접근 권한 — 앱에서 동작합니다 (웹 버전은 브로커 없음).</p>';
   const cmdT = `<p class="qt-ins">받음 ${CQ?.received ?? 0} · 실행 ${X.applied} · 거부 ${X.rejected + (CQ?.rejected ?? 0)} · 만료 ${CQ?.expired ?? 0} · 대기 ${CQ?.pending ?? 0}${X.last ? ` · 최근 ${esc(X.last.correlationId)} ${X.last.result === 'issued' ? `→ 명령 #${X.last.id}` : `거부 — ${esc(X.last.why)}`}` : ''}</p>
@@ -75,7 +75,7 @@ export function unsHTML(sim) {
       <p class="qt-ins">${brState}${st.brMsg ? ` · <b class="${st.brMsg.ok ? '' : 'dn'}">${esc(st.brMsg.text)}</b>` : ''}</p>
       <p class="vla-note">내장 브로커(포트 ${mq.port})는 ${mq.engine === 'mosquitto' ? `Mosquitto ${esc(mq.brokerVersion ?? '')} · MQTT 5입니다. 공장 밖 MQTT 5 브로커(사내 · 클라우드)에도 같은 메시지를 내보내려면 여기서 연결하세요 —` : 'aedes · MQTT 3.1.1입니다. 여기서 MQTT 5 브로커에 연결하면'} UNS 메시지가 Correlation Data · Response Topic · Message Expiry · User Property 속성을 달고 함께 나가고, 그 브로커로 들어온 MQTT 5 명령 요청(…/cmd/request)도 받습니다. 맥에서 시험하려면 <code>brew install mosquitto</code> → <code>brew services start mosquitto</code> → 주소 <code>mqtt://127.0.0.1:1883</code>.</p></div>`;
   const extra = `<div class="fos-grid"><div><h4>MQTT 5 브로커 연결 <small>외부 브로커 브리지 · 설정은 이 PC에 저장 (비밀번호 암호화)</small></h4>${brForm}</div><div></div></div>
-    <div class="fos-grid"><div><h4>Sparkplug B 엣지 <small>spBv1.0/metafactory/… → 주 호스트 → {존}/{셀}/telemetry · edge</small></h4>${spT}</div>
+    <div class="fos-grid"><div><h4>Sparkplug B 엣지 <small>spBv1.0/darkfactory/… → 주 호스트 → {존}/{셀}/telemetry · edge</small></h4>${spT}</div>
       <div><h4>접근 권한 (ACL) <small>쓰기는 역할·존별 · UNS 상태 토픽은 앱만 발행</small></h4>${aclT}
       <h4>외부 명령 요청 <small>{존}/{셀|_zone}/cmd/request → FacOS 명령 경로 → 명령 4단</small></h4>${cmdT}</div></div>`;
   return `${tiles}
@@ -85,7 +85,7 @@ export function unsHTML(sim) {
     ${FX?.note ? `<p class="uns-focus">🔦 ${esc(FX.note)} · 강조 ${mark.size}개</p>` : ''}
     <div class="a2a-b"><div class="uns-tree">${rows.join('') || '<p class="vla-note">아직 토픽이 없습니다.</p>'}</div>
       <div class="a2a-side"><h4>마지막 메시지 <small>${sel ? `${esc(sel.topic)} · ${sel.retain ? 'retain' : '이벤트'} · ${sel.n}회` : '토픽을 누르세요'}</small></h4><pre>${esc(json)}</pre>
-        <p class="vla-note">FacOS는 에이전트끼리 직접 묶지 않고 UNS 하나를 봅니다. 상태(셀 OCS · 존 · 오더 · FacOS)는 retain으로 값이 바뀔 때만, 결정 · A2A · 명령은 이벤트로 발행합니다. 명령은 같은 correlationId로 cmd → cmd/ack → cmd/exec → cmd/done을 잇습니다(MQTT 5 브리지에서는 Correlation Data · Response Topic 속성으로도) — 접수 ACK만으로 재개하지 않습니다. 기존 OPC UA PubSub(opcua/json/#) · AAS · 평면 대시보드 토픽(metafactory/…/v1)은 그대로 함께 나갑니다.</p></div></div>
+        <p class="vla-note">FacOS는 에이전트끼리 직접 묶지 않고 UNS 하나를 봅니다. 상태(셀 OCS · 존 · 오더 · FacOS)는 retain으로 값이 바뀔 때만, 결정 · A2A · 명령은 이벤트로 발행합니다. 명령은 같은 correlationId로 cmd → cmd/ack → cmd/exec → cmd/done을 잇습니다(MQTT 5 브리지에서는 Correlation Data · Response Topic 속성으로도) — 접수 ACK만으로 재개하지 않습니다. 기존 OPC UA PubSub(opcua/json/#) · AAS · 평면 대시보드 토픽(darkfactory/…/v1)은 그대로 함께 나갑니다.</p></div></div>
     ${extra}
     <h4>ISA-95 계층 ↔ FacOS ↔ 토픽</h4>${levels}`;
 }
@@ -115,7 +115,7 @@ export function unsClick(sim, e) {
   let b;
   if ((b = t.closest('[data-uns-flt]'))) { unsState.flt = b.dataset.unsFlt; return true; }
   if (t.closest('[data-uns-all]')) {
-    if (unsState.open.size > 6) unsState.open = new Set(['camtic', 'camtic/metafactory']);
+    if (unsState.open.size > 6) unsState.open = new Set(['camtic', 'camtic/darkfactory']);
     else for (const k of U.tree.keys()) { const p = k.split('/'); for (let i = 1; i < p.length; i++) unsState.open.add(p.slice(0, i).join('/')); }
     return true;
   }

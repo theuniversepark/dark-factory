@@ -3,7 +3,7 @@
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
 let pass = 0, fail = 0;
 const check = (name, ok, info = '') => { ok ? pass++ : fail++; console.log(`  ${ok ? 'PASS' : 'FAIL'}  ${name}${info ? '  — ' + info : ''}`); };
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'metafactory-review-')); process.env.METAFACTORY_DATA_DIR = dir;
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'darkfactory-review-')); process.env.DARKFACTORY_DATA_DIR = dir;
 const { startServer } = await import('../server/app-server.mjs');
 const { findFfmpeg } = await import('../server/video-convert.mjs');
 const { port, server } = await startServer({ port: 0 }), base = `http://127.0.0.1:${port}`;
@@ -39,7 +39,7 @@ else {
 }
 console.log('== 시작 때 변환 대상');
 const { backfillTargets, pruneVideos } = await import('../server/app-server.mjs');
-process.env.METAFACTORY_MP4_KEEP = '3';
+process.env.DARKFACTORY_MP4_KEEP = '3';
 const bd = path.join(dir, 'cctv'); fs.rmSync(bd, { recursive: true, force: true }); fs.mkdirSync(bd, { recursive: true });
 const mk = (i, { mp4 = false, mark = false, kb = 1 } = {}) => { const id = `run-b_cctv_${String(i).padStart(4, '0')}`; fs.writeFileSync(path.join(bd, `${id}.webm`), new Uint8Array(kb * 1024)); fs.writeFileSync(path.join(bd, `${id}.json`), '{}');
   if (mp4) { fs.writeFileSync(path.join(bd, `${id}.mp4`), new Uint8Array(kb * 1024)); fs.writeFileSync(path.join(bd, `${id}.mp4.json`), '{}'); }
@@ -50,7 +50,7 @@ const tg = await backfillTargets('cctv');
 check('MP4 보관 대상(최신 3구간) 중 MP4 없는 것만 — 한도 밖·MP4 있음·용량 표시 구간 제외', tg.length === 1 && tg[0] === ids[3], tg.join(','));
 // 용량 한도로 MP4를 지우면 표시가 남아 다음 시작 때 변환 대상에서 빠진다
 fs.rmSync(bd, { recursive: true, force: true }); fs.mkdirSync(bd, { recursive: true });
-process.env.METAFACTORY_CCTV_MAX_MB = '1';
+process.env.DARKFACTORY_CCTV_MAX_MB = '1';
 const big = [0, 1, 2].map((i) => mk(i, { mp4: true, kb: 400 }));
 await pruneVideos('cctv');
 const capped = big.filter((id) => fs.existsSync(path.join(bd, `${id}.nomp4`))), tg2 = await backfillTargets('cctv');

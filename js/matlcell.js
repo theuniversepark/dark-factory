@@ -4,13 +4,13 @@
 //  · 피지컬AI(dark): ① 주조품 범용 파지(VLA · 힘 제어 끼움) ② 능동 스캔 경로(Next-Best-View — 빠진 면을 채우는 자세만, 반사면 노출 조정) ③ 주조 결함 AI(기공·균열·탕경계 이상 탐지)
 //                    ④ 가공 여유 → 다음 가공셀 원점 보정·첫 절입량 전달(헛절삭 줄임 · 주물 표피 과부하 줄임) ⑤ 주조 각인 OCR · LIBS 스펙트럼 재질 판별 AI ⑥ 양팔 로봇 접촉 측정(한 손 고정 · 한 손 일정 힘 프로브)
 //    자동화(smart): 티칭 파지 · 고정 12뷰 스캔 · 규칙 결함 판정(작은 결함 놓침) · 베스트핏 합불만(가공 프로그램은 고정 여유) · 바코드/RFID · 규칙 LIBS / 레거시: 작업자 · 육안 · 버니어
-//  · 데이터: 가공기 감시(js/machmon.js)와 같은 묶음 → 서버 저장 · 내장 MQTT(metafactory/matl/v1/adapt/MATL) · 패킷 캡처
+//  · 데이터: 가공기 감시(js/machmon.js)와 같은 묶음 → 서버 저장 · 내장 MQTT(darkfactory/matl/v1/adapt/MATL) · 패킷 캡처
 import { buildXferPlan } from './cmmcell.js';
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const r2 = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 
 export const MATL_CELL = 'MATL';
-export const MATL_TOPIC = `metafactory/matl/v1/adapt/${MATL_CELL}`;
+export const MATL_TOPIC = `darkfactory/matl/v1/adapt/${MATL_CELL}`;
 export const MATL_SPEC = {
   model: '3D 스캔 부스 (구조광 · 턴테이블 · 저울) + LIBS 재질 분석', asset: `ADP-${MATL_CELL}-SCAN`,
   // 소재: 합금 · 공칭 무게(kg) · 가공 여유 공칭(mm) · 최소(이보다 얇으면 흑피가 남음 → 불합격)

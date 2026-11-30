@@ -35,7 +35,7 @@ export const MON_SENSORS = [
   { key: 'toolChip', label: '공구 치핑 점수', unit: '', dev: '공구 카메라 비전 AI', warn: { hi: 0.5 }, alarm: { hi: 0.8 } },
   { key: 'toolLength', label: '공구 길이 편차', unit: 'µm', dev: '레이저 공구 측정기 (비접촉)', warn: { hi: 20 }, alarm: { hi: 40 } },
 ];
-export const MON_TOPIC = (cell) => `metafactory/machmon/v1/adapt/${cell}`;
+export const MON_TOPIC = (cell) => `darkfactory/machmon/v1/adapt/${cell}`;
 export const DECISION = { ok: '정상', watch: '감시', replace: '공구 교체 권고', now: '즉시 공구 교체', changing: '공구 교환 중', spindle: '주축 점검·정비 권고', repair: '설비 정비 중' };
 
 export class MachineMonitor {
@@ -155,7 +155,7 @@ export class MachineMonitor {
 }
 
 // ── AAS 환경 (가공기 1대): 명판 · 기술 데이터 · 운영 데이터(최신 센서) · 공구 상태 · 예지보전(판단 기록) · 시계열(IDTA 02008) ─────────────────
-const BASE = 'https://metafactory.camtic.or.kr/aas';
+const BASE = 'https://darkfactory.camtic.or.kr/aas';
 const ext = (value) => ({ type: 'ExternalReference', keys: [{ type: 'GlobalReference', value }] });
 const XS = (v) => (typeof v === 'number' ? 'xs:double' : typeof v === 'boolean' ? 'xs:boolean' : 'xs:string');
 const P = (idShort, value, desc) => ({ modelType: 'Property', idShort, ...(desc ? { description: [{ language: 'ko', text: desc }] } : {}), valueType: XS(value), ...(value != null ? { value: String(value) } : {}) });
@@ -175,9 +175,9 @@ export function machineEnvironment(mon, id, { iso = (t) => new Date(Date.UTC(202
     S('TechnicalData', 'https://admin-shell.io/ZVEI/TechnicalData/Submodel/1/2', [P('Process', snap.proc), P('RatedSpindleSpeed_rpm', MON_MACHINES[id].rpm), P('Tooling', MON_MACHINES[id].tool),
       C('ConditionMonitoringSensors', MON_SENSORS.map((s) => C(s.key, [P('Label', s.label), P('Unit', s.unit), P('Device', s.dev), ...(s.warn ? [P('Warning', s.warn.hi ?? s.warn.lo), P('Alarm', s.alarm?.hi ?? s.alarm?.lo ?? null)] : [])])))]),
     S('OperationalData', 'https://admin-shell.io/idta/OperationalData/1/0', [P('Timestamp', iso(snap.t)), ...sens, P('AnomalyScore', snap.anomaly, '엣지 AI 이상 점수 (0 정상 · 1 경고선 · 2 경보선)')]),
-    S('ToolCondition', 'https://metafactory.camtic.or.kr/sem/ToolCondition/1/0', snap.tool ? [P('ToolId', snap.tool.id), P('WearRatio', snap.tool.wear), P('PartsMachined', snap.tool.parts), P('NominalLifeParts', snap.tool.life),
+    S('ToolCondition', 'https://darkfactory.camtic.or.kr/sem/ToolCondition/1/0', snap.tool ? [P('ToolId', snap.tool.id), P('WearRatio', snap.tool.wear), P('PartsMachined', snap.tool.parts), P('NominalLifeParts', snap.tool.life),
       P('FlankWearVB_um', snap.sensors?.toolVB), P('ChippingScore', snap.sensors?.toolChip), P('LengthDeviation_um', snap.sensors?.toolLength), P('RemainingParts', snap.rul?.parts), P('RemainingMinutes', snap.rul?.min), P('InChange', snap.tool.changing)] : [P('ToolId', null)]),
-    S('PredictiveMaintenance', 'https://metafactory.camtic.or.kr/sem/PredictiveMaintenance/1/0', [P('Decision', snap.decisionKo), P('SpindleRemainingMinutes', snap.rul?.spindleMin), P('Model', '엣지 AI — 기준선 이상 점수 + 마모 추세 회귀'),
+    S('PredictiveMaintenance', 'https://darkfactory.camtic.or.kr/sem/PredictiveMaintenance/1/0', [P('Decision', snap.decisionKo), P('SpindleRemainingMinutes', snap.rul?.spindleMin), P('Model', '엣지 AI — 기준선 이상 점수 + 마모 추세 회귀'),
       C('Recommendations', M.records.slice(0, 20).map((r) => C(safe(r.id), [P('Time', iso(r.t)), P('Decision', r.decisionKo), P('WorkType', r.workType), P('Reason', r.reason), P('Action', r.action), P('ReportedTo', '공장 오케스트레이터 (FacOS)')])))]),
     S('TimeSeries', 'https://admin-shell.io/idta/TimeSeries/1/1', [C('Segments', [C('InternalSegment', [P('RecordCount', recs.length), P('StartTime', recs[0] ? iso(recs[0].t) : null), P('EndTime', recs.at(-1) ? iso(recs.at(-1).t) : null),
       C('Records', recs.map((h, k) => C(`Record${k + 1}`, [P('Time', iso(h.t)), ...MON_SENSORS.map((s) => P(s.key, h[s.key] ?? null))])))])])]),

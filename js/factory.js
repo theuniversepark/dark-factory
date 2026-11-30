@@ -2204,10 +2204,10 @@ const VZ = (bk(-9) + fr(9)) / 2, VL = fr(9) - bk(-9) + 2.6;
     P.needsUpdate = true; C.needsUpdate = true;
   }
 
-  // 건물 외벽 3면(뒷벽·왼쪽 벽·오른쪽 벽 바깥) 건물 사인 — "피지컬AI 실증 메타팩토리"
+  // 건물 외벽 3면(뒷벽·왼쪽 벽·오른쪽 벽 바깥) 건물 사인 — "피지컬AI 실증 다크팩토리"
   // 남색 백보드 + 흰 글자 + 하늘색 띠. 벽 바깥 0.2m에 붙이고 바깥을 향한다 (앞면은 열려 있어 사인 없음)
   buildFacadeSigns() {
-    const TEXT = '피지컬AI 실증 메타팩토리';
+    const TEXT = '피지컬AI 실증 다크팩토리';
     const make = (w, h) => {
       const c = document.createElement('canvas'); c.width = 2048; c.height = Math.round(2048 * h / w);
       const g = c.getContext('2d');
@@ -2238,7 +2238,7 @@ const VZ = (bk(-9) + fr(9)) / 2, VL = fr(9) - bk(-9) + 2.6;
   buildCrawl() {
     const W = 30, H = 7.2, F = '"Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif';
     const TEXT = [
-      ['t', '피지컬AI 실증 메타팩토리'],
+      ['t', '피지컬AI 실증 다크팩토리'],
       ['s', '피지컬AI 제조 데이터 구축'],
       ['p', '제조데이터의 수집·표준화·저장부터 AI 모델 학습·배포·현장운영 및 재학습까지 연계하는 피지컬AI 데이터·모델 선순환 체계'],
       ['h', '1. 데이터 발생·수집'],
@@ -2747,7 +2747,7 @@ const VZ = (bk(-9) + fr(9)) / 2, VL = fr(9) - bk(-9) + 2.6;
     if (isZone(sim.line)) this.buildZoneDeco(sim);
     this.iot.visible = mode !== 'traditional';
     this.server.visible = mode !== 'traditional';
-    for (const f of this.facadeSigns) f.visible = mode === 'dark';   // 외벽 "피지컬AI 실증 메타팩토리" 사인은 피지컬AI 단계에서만
+    for (const f of this.facadeSigns) f.visible = mode === 'dark';   // 외벽 "피지컬AI 실증 다크팩토리" 사인은 피지컬AI 단계에서만
     this.screen.visible = mode !== 'traditional';
     this.buildLogistics(sim);
     this.buildCCTV(sim);

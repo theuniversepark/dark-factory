@@ -2,17 +2,17 @@
 //   엣지 노드 = 존마다 하나 (edge-main · edge-flex · edge-adapt · edge-insp) · 디바이스 = 셀(설비)
 //     NBIRTH(bdSeq · Node Control/Rebirth) → DBIRTH(전체 메트릭 + alias) → DDATA(바뀐 메트릭만 · alias) · seq 0~255 순환
 //     접속할 때 NDEATH(bdSeq)를 LWT로 걸어 둔다 — 갑자기 끊기면 브로커가 대신 알림. 정상 종료는 NDEATH를 직접 보내고 끊는다
-//   주 호스트 = metafactory-uns-bridge
+//   주 호스트 = darkfactory-uns-bridge
 //     spBv1.0/STATE/{호스트} {online} retain (LWT offline) · spBv1.0/{group}/# 구독
 //     seq가 건너뛰거나 모르는 alias면 NCMD Node Control/Rebirth=true → 엣지가 탄생 메시지를 다시 보냄
-//     → camtic/metafactory/{존}/{셀}/telemetry (값 + _sparkplug 출처) · {존}/{셀}/edge {online} retain
-// 데이터 원천: 앱 화면(시뮬레이션)이 2초마다 올리는 설비 요약(metafactory/telemetry/v1/{존}/{셀}) — 실장비라면 이 자리에 Node-RED·Neuron·PLC 게이트웨이가 온다.
+//     → camtic/darkfactory/{존}/{셀}/telemetry (값 + _sparkplug 출처) · {존}/{셀}/edge {online} retain
+// 데이터 원천: 앱 화면(시뮬레이션)이 2초마다 올리는 설비 요약(darkfactory/telemetry/v1/{존}/{셀}) — 실장비라면 이 자리에 Node-RED·Neuron·PLC 게이트웨이가 온다.
 import { connect } from 'mqtt';
 import { encodePayload, decodePayload, parseTopic, topicOf, DT, SPB } from './sparkplug-b.mjs';
 
-export const SP_GROUP = 'metafactory';
-export const SP_HOST = 'metafactory-uns-bridge';
-const UNS = 'camtic/metafactory';
+export const SP_GROUP = 'darkfactory';
+export const SP_HOST = 'darkfactory-uns-bridge';
+const UNS = 'camtic/darkfactory';
 // 설비 요약 → Sparkplug 메트릭 (이름 · 자료형)
 export const SP_METRICS = [['health', DT.Double], ['rul_min', DT.Double], ['risk10', DT.Double], ['cpk', DT.Double], ['util', DT.Double], ['state', DT.String], ['busy', DT.Boolean], ['down', DT.Boolean]];
 const conv = (type, v) => (v == null ? null : type === DT.Boolean ? !!v : type === DT.String ? String(v) : Number(v));

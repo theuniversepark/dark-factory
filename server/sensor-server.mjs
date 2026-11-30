@@ -1,5 +1,5 @@
 // 센서 서버 (별도 프로세스 · 별도 DB) — 공장 중앙 MQTT(UNS)의 센서 묶음을 구독해 SQLite(node:sqlite) 시계열 DB에 저장하고, 경보·1분 집계·시간 정렬 조회를 REST로 제공한다.
-//   구독: metafactory/sensors/v1/{존}/{셀} (묶음) · …/birth (센서 메타, retain)
+//   구독: darkfactory/sensors/v1/{존}/{셀} (묶음) · …/birth (센서 메타, retain)
 //   DB 테이블: sensor(메타) · reading(측정값 — 기준 시계 µs · 동기 잔차) · batch(계층별 시각 · 지연) · agg_1m(1분 집계) · alarm(경보 발생·해제) · meta
 //   시간: 모든 시각은 공장 기준 시계(PTP Grandmaster = DataHub 기준 시계) µs — AAS·OPC UA·제품 계보·pcap과 같은 축이라 /align으로 같은 순간을 묶어 조회한다
 //   REST (기본 127.0.0.1:8791 · 앱에서는 앱 서버가 /api/sensors/v1/로 중계):
@@ -19,7 +19,7 @@ const DB_PATH = path.resolve(arg('db', process.env.SENSOR_DB || 'data/sensors/se
 const MQTT_URL = arg('mqtt', process.env.SENSOR_MQTT || 'mqtt://127.0.0.1:1885');
 const RETAIN_US = 48 * 3600e6;      // 원시 측정값 보존 48시간(기준 시계) · 1분 집계는 30일
 const AGG_RETAIN_US = 30 * 86400e6;
-const TOPIC = 'metafactory/sensors/v1/#';
+const TOPIC = 'darkfactory/sensors/v1/#';
 
 fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
 const db = new DatabaseSync(DB_PATH);
@@ -63,7 +63,7 @@ export function ingest(topic, text) {
     }
     stats.births++; return;
   }
-  if (msg.spec !== 'metafactory/sensor-batch/1.0') return;
+  if (msg.spec !== 'darkfactory/sensor-batch/1.0') return;
   const H = msg.hops ?? {};
   const lvNext = new Map();   // 이번 묶음의 경보 수준 변화 — 커밋에 성공했을 때만 메모리에 반영 (실패하면 DB와 어긋나지 않게)
   db.exec('BEGIN');
@@ -102,7 +102,7 @@ export function route(method, pathname, q) {
   if (p === '' || p === 'status') {
     const now = Date.now(), rate = stats.recent.filter(([t]) => now - t < 10000).reduce((a, [, n]) => a + n, 0) / 10;
     let size = 0; try { size = fs.statSync(DB_PATH).size + (fs.existsSync(DB_PATH + '-wal') ? fs.statSync(DB_PATH + '-wal').size : 0); } catch {}
-    return { code: 200, body: { server: 'meta-factory sensor server 1.0', pid: process.pid, db: { engine: 'SQLite (node:sqlite)', path: DB_PATH, bytes: size, sensors: count('sensor'), readings: count('reading'), batches: count('batch'), agg1m: count('agg_1m'), alarmsActive: db.prepare('SELECT COUNT(*) AS n FROM alarm WHERE cleared_ts IS NULL').get().n }, ingest: { ...stats, recent: undefined, ratePerS: rate, last: iso(stats.lastUs) }, mqtt: { url: MQTT_URL, topic: TOPIC, connected: client?.connected ?? false }, retention: { rawHours: RETAIN_US / 3600e6, agg1mDays: AGG_RETAIN_US / 86400e6 } } };
+    return { code: 200, body: { server: 'dark-factory sensor server 1.0', pid: process.pid, db: { engine: 'SQLite (node:sqlite)', path: DB_PATH, bytes: size, sensors: count('sensor'), readings: count('reading'), batches: count('batch'), agg1m: count('agg_1m'), alarmsActive: db.prepare('SELECT COUNT(*) AS n FROM alarm WHERE cleared_ts IS NULL').get().n }, ingest: { ...stats, recent: undefined, ratePerS: rate, last: iso(stats.lastUs) }, mqtt: { url: MQTT_URL, topic: TOPIC, connected: client?.connected ?? false }, retention: { rawHours: RETAIN_US / 3600e6, agg1mDays: AGG_RETAIN_US / 86400e6 } } };
   }
   if (p === 'sensors') { const z = q.get('zone'); return { code: 200, body: { sensors: z ? db.prepare('SELECT * FROM sensor WHERE zone=? ORDER BY id').all(z) : db.prepare('SELECT * FROM sensor ORDER BY zone, id').all() } }; }
   if (p === 'latest') {
@@ -145,7 +145,7 @@ export function route(method, pathname, q) {
 // ── MQTT 구독 · HTTP ─────────────────
 let client = null;
 if (!process.env.SENSOR_NO_MQTT) {
-  client = mqtt.connect(MQTT_URL, { clientId: `metafactory-sensor-server-${process.pid}`, reconnectPeriod: 3000 });
+  client = mqtt.connect(MQTT_URL, { clientId: `darkfactory-sensor-server-${process.pid}`, reconnectPeriod: 3000 });
   client.on('connect', () => client.subscribe(TOPIC, { qos: 0 }));
   client.on('message', (topic, buf) => { try { ingest(topic, buf.toString('utf8')); } catch (e) { stats.errors++; stats.lastError = e.message; } });
   client.on('error', (e) => { stats.lastError = e.message; });

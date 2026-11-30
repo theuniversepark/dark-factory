@@ -11,8 +11,8 @@ import { robotSpecTech } from './robot-specs.js';
 import { buildAASX } from './aasx.js';
 
 const DEG = 180 / Math.PI;
-export const PUBLISHER_ID = 'metafactory';
-export const WRITER_GROUP = 'MetaFactory';
+export const PUBLISHER_ID = 'darkfactory';
+export const WRITER_GROUP = 'DarkFactory';
 const BUILTIN = { double: 11, int: 6, string: 12, boolean: 1, dateTime: 13 };   // OPC UA Built-in Type Id
 const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}`);
 const f = (idShort, label, type, unit, get) => ({ idShort, label, type, unit, get });
@@ -21,10 +21,10 @@ const f = (idShort, label, type, unit, get) => ({ idShort, label, type, unit, ge
 function buildAssets(sim, view, xzones) {
   const assets = [];
   const year = String(new Date().getFullYear());
-  const plate = (id, product) => ({ manufacturer: '피지컬AI 실증 메타팩토리 가상 자산 (시뮬레이션)', product, serial: `MF-${id}`, year });
+  const plate = (id, product) => ({ manufacturer: '피지컬AI 실증 다크팩토리 가상 자산 (시뮬레이션)', product, serial: `MF-${id}`, year });
   const k = () => sim.kpi();
   assets.push({
-    id: 'MetaFactory', kind: 'Factory', name: sim.line.name, nameplate: plate('MetaFactory', '메타팩토리 테스트베드 라인'),
+    id: 'DarkFactory', kind: 'Factory', name: sim.line.name, nameplate: plate('DarkFactory', '다크팩토리 테스트베드 라인'),
     tech: { LineName: sim.line.name, Layout: sim.line.layout, ...(isZone(sim.line) ? { ProductMix: ZONE_MIXES[sim.line.mix]?.label ?? '' } : {}), Stations: sim.processing.length },
     fields: [
       f('OperationMode', '운영 단계', 'string', null, () => sim.mode.label),
@@ -290,10 +290,10 @@ function inspAssets(assets, sim, I, plate) {
 
 // ── 설비 상태 요약 · 이벤트 (UNS 평면 토픽) — 4단계 설비 대시보드(Telegraf → InfluxDB → Grafana)가 바로 읽는 짧은 JSON ─────────────────
 // OPC UA PubSub JSON은 구조가 깊어 시계열 도구로 바로 읽기 어렵다 — 통합 네임스페이스(UNS) 관례대로 설비마다 요약을 함께 발행한다 (기존 발행은 그대로)
-//   metafactory/telemetry/v1/{존}/{설비 ID}  { asset, name, zone, kind, health, rul_min, risk10, cpk, util, state, busy, down }
-//   metafactory/events/v1/{수준}             { level, title, text, zone }   — 그래프 위 이벤트 표시(정비·고장·품질 NG)
-export const UNS_TELEMETRY = (zone, id) => `metafactory/telemetry/v1/${zone}/${id}`;
-export const UNS_EVENT = (level) => `metafactory/events/v1/${level}`;
+//   darkfactory/telemetry/v1/{존}/{설비 ID}  { asset, name, zone, kind, health, rul_min, risk10, cpk, util, state, busy, down }
+//   darkfactory/events/v1/{수준}             { level, title, text, zone }   — 그래프 위 이벤트 표시(정비·고장·품질 NG)
+export const UNS_TELEMETRY = (zone, id) => `darkfactory/telemetry/v1/${zone}/${id}`;
+export const UNS_EVENT = (level) => `darkfactory/events/v1/${level}`;
 const r3 = (v, d = 2) => (v == null || !Number.isFinite(v) ? null : Math.round(v * 10 ** d) / 10 ** d);
 export function unsTelemetry(sim) {
   const out = [], put = (zone, st, kind) => {
@@ -312,10 +312,10 @@ export function unsEvents(sim, since) {
 }
 
 // Zone 운영 분석 (js/zonekpi.js) — 설비 대시보드 「Zone 운영 분석」
-//   metafactory/oee/v1/{존}       { zone, oee, a, p, q, good, judged, progress, loss_*(분 · 누적), pm_min }   — 2초마다
-//   metafactory/quality/v1/{존}   { zone, product, id, ng, kind, x_*(공정 변수), y_*(품질 특성) }   — 제품 1개 판정마다 (평면 JSON)
-export const UNS_OEE = (zone) => `metafactory/oee/v1/${zone}`;
-export const UNS_QUALITY = (zone) => `metafactory/quality/v1/${zone}`;
+//   darkfactory/oee/v1/{존}       { zone, oee, a, p, q, good, judged, progress, loss_*(분 · 누적), pm_min }   — 2초마다
+//   darkfactory/quality/v1/{존}   { zone, product, id, ng, kind, x_*(공정 변수), y_*(품질 특성) }   — 제품 1개 판정마다 (평면 JSON)
+export const UNS_OEE = (zone) => `darkfactory/oee/v1/${zone}`;
+export const UNS_QUALITY = (zone) => `darkfactory/quality/v1/${zone}`;
 export function unsZoneKpi(sim, { max = 400 } = {}) {
   const K = sim.zkpi; if (!K) return [];
   K.feedOn = true; K.collectMain();
@@ -339,8 +339,8 @@ export class DataHub {
     this.interval = 10;         // 수집 주기 (시뮬레이션 초)
     this.maxTicks = 6000;       // 보관 수집 회차 (기본 10초 × 6000 = 16시간 40분)
     this.publishOn = true;
-    this.shared = !!globalThis.window?.METAFACTORY_SHARED;   // 아티팩트 공유 페이지: 수집만 하고 발행·저장은 하지 않는다 (내려받기 차단)
-    this.noServer = this.shared || !!globalThis.window?.METAFACTORY_NO_SERVER;   // 정적 웹(GitHub Pages): 발행만 못 하고 저장은 된다
+    this.shared = !!globalThis.window?.DARKFACTORY_SHARED;   // 아티팩트 공유 페이지: 수집만 하고 발행·저장은 하지 않는다 (내려받기 차단)
+    this.noServer = this.shared || !!globalThis.window?.DARKFACTORY_NO_SERVER;   // 정적 웹(GitHub Pages): 발행만 못 하고 저장은 된다
     this.mqtt = { available: this.noServer ? false : null, status: null, sent: 0, failed: 0, lastError: null };
     this.queue = []; this.flushT = 0; this.lastMsg = null;
     this.pcap = null;   // 패킷 덤프 (js/pcap.js) — 켜져 있으면 발행하는 메시지를 MQTT/TCP/IP 패킷으로도 기록
@@ -370,7 +370,7 @@ export class DataHub {
     // 운영 로그 → 이벤트 (발생 시각 그대로)
     if (sim.logSeq > this.lastLogId) {
       for (const l of sim.logs.filter((x) => x.id > this.lastLogId).reverse()) {
-        const ev = { t: this.iso(l.t), simT: l.t, source: 'MetaFactory', level: l.level, title: l.title, text: [l.obs, l.dec, l.act].filter(Boolean).join(' / ') };
+        const ev = { t: this.iso(l.t), simT: l.t, source: 'DarkFactory', level: l.level, title: l.title, text: [l.obs, l.dec, l.act].filter(Boolean).join(' / ') };
         this.events.push(ev);
         if (this.publishOn) this.enqueueEvent(ev);
       }
@@ -457,7 +457,7 @@ export class DataHub {
       MessageId: uuid(), MessageType: 'ua-data', PublisherId: PUBLISHER_ID, WriterGroupName: WRITER_GROUP,
       Messages: [{
         DataSetWriterId: 0, DataSetWriterName: 'Events', SequenceNumber: ++this.seq, Timestamp: ev.t, MessageType: 'ua-event',
-        Payload: { EventId: uuid(), EventType: `ns=1;s=MetaFactory.${ev.level}`, SourceName: ev.source, Time: ev.t, Severity: { alert: 800, warn: 600, plan: 400, act: 300, ok: 200, info: 100, llm: 300, chat: 100 }[ev.level] ?? 100, Message: { Text: `${ev.title}${ev.text ? ' — ' + ev.text : ''}`, Locale: 'ko-KR' } },
+        Payload: { EventId: uuid(), EventType: `ns=1;s=DarkFactory.${ev.level}`, SourceName: ev.source, Time: ev.t, Severity: { alert: 800, warn: 600, plan: 400, act: 300, ok: 200, info: 100, llm: 300, chat: 100 }[ev.level] ?? 100, Message: { Text: `${ev.title}${ev.text ? ' — ' + ev.text : ''}`, Locale: 'ko-KR' } },
       }],
     };
     const body = this.count(JSON.stringify(msg));
@@ -529,7 +529,7 @@ export class DataHub {
   }
 
   // ── 저장 ─────────────────
-  fileBase() { return `metafactory_${this.runId}`; }
+  fileBase() { return `darkfactory_${this.runId}`; }
   // AAS 자산 → 영상 기록 키 (로봇 카메라 녹화 색인과 같은 키)
   videoKey(a) { return a.mover ? `m:${a.mover.id}` : a.kind === 'CellRobot' ? a.id : a.kind === 'Factory' ? 'cctv' : null; }
   // videosOf(asset) → 그 자산의 영상 파일 링크 목록 (main.js가 녹화기에서 넘겨준다)
@@ -546,7 +546,7 @@ export class DataHub {
     return null;
   }
   meta() {
-    return { generator: '피지컬AI 실증 메타팩토리', runId: this.runId, referenceClock: { epochUtc: this.iso(0), description: '시뮬레이션 시각 0초 = 기준 시각. 모든 타임스탬프는 이 기준 시계 기반 ISO 8601 UTC' },
+    return { generator: '피지컬AI 실증 다크팩토리', runId: this.runId, referenceClock: { epochUtc: this.iso(0), description: '시뮬레이션 시각 0초 = 기준 시각. 모든 타임스탬프는 이 기준 시계 기반 ISO 8601 UTC' },
       samplingIntervalS: this.interval, samples: this.samples.length, events: this.events.length, mode: this.sim.mode.label, line: this.sim.line.name };
   }
   download(format, videosOf = null) {
@@ -564,7 +564,7 @@ export class DataHub {
     const a = ref.type === 'cell' ? this.assets.find((x) => x.id === tele.key()) : this.assets.find((x) => x.mover?.id === ref.id);
     if (a) return a;
     const id = tele.key().replace(/[^A-Za-z0-9_]/g, '') || 'Robot';
-    return { id, kind: 'Robot', name: tele.key(), nameplate: { manufacturer: '피지컬AI 실증 메타팩토리 가상 자산 (시뮬레이션)', product: '로봇', serial: `MF-${id}`, year: String(new Date().getFullYear()) }, tech: {}, fields: [] };
+    return { id, kind: 'Robot', name: tele.key(), nameplate: { manufacturer: '피지컬AI 실증 다크팩토리 가상 자산 (시뮬레이션)', product: '로봇', serial: `MF-${id}`, year: String(new Date().getFullYear()) }, tech: {}, fields: [] };
   }
   robotCounts(tele) {
     if (!tele) return null;
@@ -575,7 +575,7 @@ export class DataHub {
   exportRobot(tele, format, videos = []) {
     const a = this.robotAsset(tele), L = tele.log();
     const detail = L.fields ? { fields: L.fields, rows: L.rows.map((r) => ({ t: this.iso(r.simT), simT: r.simT, v: r.v })) } : null;
-    const base = `metafactory_${a.id}_${this.runId}`;
+    const base = `darkfactory_${a.id}_${this.runId}`;
     const csvPath = `/aasx/${a.id}/files/${a.id}_telemetry.csv`;
     const vids = videos.map((v) => ({ ...v })), links = format === 'aasx' ? videoLinkFiles(a.id, vids) : [];
     const env = buildRobotEnvironment({ asset: a, samples: this.samples, detail, last: this.last, opts: { fileRef: format === 'aasx' && detail ? csvPath : null, videos: vids } });

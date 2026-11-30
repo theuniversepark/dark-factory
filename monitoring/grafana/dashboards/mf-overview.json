@@ -1,9 +1,9 @@
 {
  "uid": "mf-overview",
- "title": "메타팩토리 · 공장 개요",
- "description": "가동·고장 셀 수, Zone별 건강도, 설비 현재 상태 — 앱 MQTT(UNS) metafactory/telemetry/v1",
+ "title": "다크팩토리 · 공장 개요",
+ "description": "가동·고장 셀 수, Zone별 건강도, 설비 현재 상태 — 앱 MQTT(UNS) darkfactory/telemetry/v1",
  "tags": [
-  "메타팩토리"
+  "다크팩토리"
  ],
  "timezone": "browser",
  "refresh": "10s",
@@ -668,10 +668,10 @@
  ],
  "links": [
   {
-   "title": "메타팩토리 대시보드",
+   "title": "다크팩토리 대시보드",
    "type": "dashboards",
    "tags": [
-    "메타팩토리"
+    "다크팩토리"
    ],
    "asDropdown": true,
    "includeVars": false,

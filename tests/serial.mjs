@@ -22,8 +22,8 @@ function decode(m, Reader) {
 const tryDecode = (m, R) => { try { return decode(m, R); } catch { return null; } };
 
 console.log('== 2차원 코드 인코더 (ZXing 판독)');
-{ const qs = ['A', 'https://id.meta-factory.example/01/08800000000031/10/261022HD/21/HD-261022-000001?11=261022'];
-  for (let L = 3; L < 70; L += 6) qs.push('메타팩토리-'.repeat(Math.ceil(L / 6)).slice(0, L));   // 한글 3바이트 — 10형 M 용량(213바이트) 안
+{ const qs = ['A', 'https://id.dark-factory.example/01/08800000000031/10/261022HD/21/HD-261022-000001?11=261022'];
+  for (let L = 3; L < 70; L += 6) qs.push('다크팩토리-'.repeat(Math.ceil(L / 6)).slice(0, L));   // 한글 3바이트 — 10형 M 용량(213바이트) 안
   for (let L = 20; L <= 213; L += 31) qs.push('x'.repeat(L));
   const okQ = qs.filter((t) => tryDecode(qrMatrix(t), QRCodeReader) === t).length;
   check('QR (ISO/IEC 18004 · 바이트 모드 · 오류 정정 M · 1~10형) — 짧은 글자 ~ 한글 포함 긴 주소까지 판독', okQ === qs.length, `${okQ}/${qs.length} · 크기 ${[...new Set(qs.map((t) => qrMatrix(t).length))].join('·')}`);
@@ -42,7 +42,7 @@ let heldShipped = 0; const take0 = H.take.bind(H); H.take = (p, k, by) => { cons
 run(s, ag, 7200);
 { const issued = T.recent.filter((r) => r.serial), qrOk = issued.slice(-20).every((r) => tryDecode(matrixOf(r), QRCodeReader) === r.mark.data);
   check('투입 = WIP ID · 검사·포장셀 합격 = 시리얼 (판정 셀 PACK) · 시리얼 중복 없음', issued.length > 100 &&   /* 실제 작업 시간(1.0.45) */ T.recent.every((r) => r.wip) && issued.every((r) => r.mark.at === 'PACK' && r.tSerial >= r.t0) && new Set(issued.map((r) => r.serial)).size === issued.length, `발행 ${issued.length} · 투입 ${T.recent.length}`);
-  check('QR 라벨 내용 = GS1 Digital Link (01 → 10 → 21 · 11) · 실제 판독 일치', qrOk && issued.every((r) => r.mark.data === `https://id.meta-factory.example/01/${gtinOf(r.product)}/10/${r.plot}/21/${r.serial}?11=${r.pdate}`));
+  check('QR 라벨 내용 = GS1 Digital Link (01 → 10 → 21 · 11) · 실제 판독 일치', qrOk && issued.every((r) => r.mark.data === `https://id.dark-factory.example/01/${gtinOf(r.product)}/10/${r.plot}/21/${r.serial}?11=${r.pdate}`));
   const g = issued.map((r) => r.mark), re = g.filter((m) => m.tries > 1);
   check('판독 검증: 모든 마킹 등급 기록 · 합격(C 이상) 또는 재마킹 이력', g.every((m) => m.grades.length === m.tries && (m.ok ? 'ABC'.includes(m.grade) : true)) && re.every((m) => 'DF'.includes(m.grades[0])), `재마킹 ${re.length}건 · 등급 A ${g.filter((m) => m.grade === 'A').length}`);
   const sh = H.units.filter((u) => u.loc === 'shipped');

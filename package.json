@@ -1,5 +1,5 @@
 {
-  "name": "meta-factory",
+  "name": "dark-factory",
   "version": "1.0.100",
   "description": "제조공정·스마트팩토리·다크팩토리 3D 시뮬레이션 에이전트",
   "main": "electron/main.mjs",
@@ -7,9 +7,9 @@
     "start": "node server.mjs",
     "test": "node tests/estop.mjs && node tests/commands.mjs && node tests/logistics.mjs && node tests/drone.mjs && node tests/trace.mjs && node tests/factoryos.mjs && node tests/cctv.mjs && node tests/battery.mjs && node tests/net5g.mjs && node tests/pcap.mjs && node tests/qcomm.mjs && node tests/sensors.mjs && node tests/zonerecipe.mjs && node tests/fac.mjs && node tests/integration.mjs && node tests/blender.mjs && node tests/payload-robots.mjs && node tests/product-machines.mjs && node tests/forklift.mjs && node tests/tools.mjs && node tests/paths.mjs && node tests/hazard.mjs && node tests/impact.mjs && node tests/priority.mjs && node tests/vla.mjs && node tests/cctvrec.mjs && node tests/aasvideo.mjs && node tests/mp4.mjs && node tests/latency5g.mjs && node tests/multiagent.mjs && node tests/aasbasyx.mjs && node tests/episodekeep.mjs && node tests/security.mjs && node tests/fleet.mjs && node tests/zonefac.mjs && node tests/ctlflow.mjs && node tests/dialog.mjs && node tests/qaboundary.mjs && node tests/zonedialog.mjs && node tests/machmon.mjs && node tests/reviewfix.mjs && node tests/serial.mjs && node tests/epcis.mjs && node tests/erpnext.mjs && node tests/monitor.mjs && node tests/zonekpi.mjs && node tests/codexfix.mjs && node tests/stepinterp.mjs && node tests/finalfix.mjs && node tests/layoutfix.mjs && node tests/washer.mjs && node tests/cmmcell.mjs && node tests/matlcell.mjs && node tests/kitcell.mjs && node tests/sps.mjs && node tests/toriEn.mjs && node tests/uns.mjs && node tests/fosops.mjs && node tests/mosquitto.mjs && node tests/quadroute.mjs && node tests/intruder.mjs && node tests/fieldtx.mjs",
     "app": "electron .",
-    "package": "electron-packager . \"Meta-Factory\" --platform=darwin --arch=arm64 --icon=build/icon.icns --out=dist --overwrite --app-bundle-id=kr.or.camtic.metafactory --app-category-type=public.app-category.productivity --asar.unpackDir=vendor/mosquitto --ignore=^/vendor/mosquitto/win32-x64 --ignore=^/dist --ignore=^/build --ignore=^/\\.env --ignore=^/README.md --ignore=^/tests --ignore=^/blender --ignore=^/tools --ignore=^/data --ignore=^/outputs --ignore=^/analysis --ignore=^/deploy --ignore=^/docs --ignore=^/server\\.mjs$",
-    "postpackage": "codesign --force --deep --sign - \"dist/Meta-Factory-darwin-arm64/Meta-Factory.app\"",
-    "package:win": "electron-packager . \"Meta-Factory\" --platform=win32 --arch=x64 --icon=build/icon.ico --out=dist --overwrite --win32metadata.CompanyName=CAMTIC --win32metadata.ProductName=Meta-Factory --win32metadata.FileDescription=Meta-Factory --asar.unpackDir=vendor/mosquitto --ignore=^/vendor/mosquitto/darwin-arm64 --ignore=^/dist --ignore=^/build --ignore=^/\\.env --ignore=^/README.md --ignore=^/tests --ignore=^/blender --ignore=^/tools --ignore=^/data --ignore=^/outputs --ignore=^/analysis --ignore=^/deploy --ignore=^/docs --ignore=^/server\\.mjs$",
+    "package": "electron-packager . \"Dark-Factory\" --platform=darwin --arch=arm64 --icon=build/icon.icns --out=dist --overwrite --app-bundle-id=kr.or.camtic.darkfactory --app-category-type=public.app-category.productivity --asar.unpackDir=vendor/mosquitto --ignore=^/vendor/mosquitto/win32-x64 --ignore=^/dist --ignore=^/build --ignore=^/\\.env --ignore=^/README.md --ignore=^/tests --ignore=^/blender --ignore=^/tools --ignore=^/data --ignore=^/outputs --ignore=^/analysis --ignore=^/deploy --ignore=^/docs --ignore=^/server\\.mjs$",
+    "postpackage": "codesign --force --deep --sign - \"dist/Dark-Factory-darwin-arm64/Dark-Factory.app\"",
+    "package:win": "electron-packager . \"Dark-Factory\" --platform=win32 --arch=x64 --icon=build/icon.ico --out=dist --overwrite --win32metadata.CompanyName=CAMTIC --win32metadata.ProductName=Dark-Factory --win32metadata.FileDescription=Dark-Factory --asar.unpackDir=vendor/mosquitto --ignore=^/vendor/mosquitto/darwin-arm64 --ignore=^/dist --ignore=^/build --ignore=^/\\.env --ignore=^/README.md --ignore=^/tests --ignore=^/blender --ignore=^/tools --ignore=^/data --ignore=^/outputs --ignore=^/analysis --ignore=^/deploy --ignore=^/docs --ignore=^/server\\.mjs$",
     "test:ui": "electron tests/ui-scroll.cjs",
     "blender:assets": "blender -b --python blender/build_assets.py",
     "blender:collect": "electron tools/collect-primitives.cjs",
@@ -47,5 +47,5 @@
     "three": "^0.186.1",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
-  "productName": "Meta-Factory"
+  "productName": "Dark-Factory"
 }

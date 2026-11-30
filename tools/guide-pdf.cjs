@@ -50,7 +50,7 @@ function splitEmojiRuns(xml) {
     for (const F of [BODY, MONO]) if (F.to) for (const f of F.from) x = x.split(`"${f}"`).join(`"${F.to}"`);
     zip.file(name, x);
   }
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'metafactory-guide-')), docx = path.join(tmp, 'USER_GUIDE.docx');
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'darkfactory-guide-')), docx = path.join(tmp, 'USER_GUIDE.docx');
   try {
     fs.writeFileSync(docx, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
     const r = spawnSync(soffice(), ['--headless', '--convert-to', PDF_FILTER, '--outdir', tmp, docx], { encoding: 'utf8', timeout: 600000 });

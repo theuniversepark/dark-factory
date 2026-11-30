@@ -76,7 +76,7 @@ check('인시던트 레인 · 오케스트레이터 이름 = 존 오케스트레
 
 console.log('== ④ FacOS 기록 서버 저장 (A1)');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'mf-facos-'));
-{ const S = makeFacosStore({ dir: tmp, keep: 3 }), R = 'camtic/metafactory';
+{ const S = makeFacosStore({ dir: tmp, keep: 3 }), R = 'camtic/darkfactory';
   const pub = (t, d) => S.tap(`${R}/${t}`, JSON.stringify(d));
   pub('_facos/decision/x', { kind: 'x' });
   check('실행 시작 전 메시지는 버림', S.status().written === 0);

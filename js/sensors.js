@@ -5,7 +5,7 @@
 //  · 엣지: 고속 신호(진동·AE·음향)는 특징값(RMS · 피크 · 첨도)으로 줄여 보낸다 · 1초마다 묶어(batch) 게이트웨이로
 //  · 시간 동기: 공장 중앙 서버 = 기준 시계(PTP Grandmaster, DataHub·AAS·OPC UA·제품 계보·pcap과 같은 시계) → 게이트웨이 = Boundary Clock → 셀 엣지 = Ordinary Clock(PTP)
 //    배터리 무선 센서(LoRaWAN)는 게이트웨이 수신 시각으로 찍는다(NTP 동기 · 수 ms 오차). 측정값마다 기준 시계 타임스탬프와 동기 잔차를 함께 보낸다.
-//  · 전송: 존 서버가 공장 중앙 MQTT로 metafactory/sensors/v1/{존}/{셀} 발행(묶음) · …/birth(센서 메타 · retain — Sparkplug B BIRTH 개념)
+//  · 전송: 존 서버가 공장 중앙 MQTT로 darkfactory/sensors/v1/{존}/{셀} 발행(묶음) · …/birth(센서 메타 · retain — Sparkplug B BIRTH 개념)
 // 렌더링과 분리 — 헤드리스에서도 같은 흐름. 시뮬레이션 난수(sim.rand)를 쓰지 않는다 (별도 난수).
 import { EXTRA_ZONES, INSP_CELLS, ZONE_LABEL, BUILDING } from './zonedefs.js';
 
@@ -75,7 +75,7 @@ const LAT = { sensor: { 'IO-Link': 0.002, 'Modbus RTU': 0.05, 'Modbus TCP': 0.00
 const EDGE_FLUSH = 1;   // 셀 엣지 → 게이트웨이 묶음 주기 (초)
 const ZONES = ['main', 'flex', 'adapt', 'insp', 'fac'];
 const ZLABEL = { ...ZONE_LABEL, fac: '공용·물류' };
-export const SENSOR_TOPIC = (zone, cell) => `metafactory/sensors/v1/${zone}/${cell}`;
+export const SENSOR_TOPIC = (zone, cell) => `darkfactory/sensors/v1/${zone}/${cell}`;
 
 export class SensorNet {
   constructor(sim) {
@@ -225,10 +225,10 @@ export class SensorNet {
     hops.zone = hops.gateway + Math.round(LAT.zone * j() * 1e6); hops.central = hops.zone + Math.round(LAT.central * j() * 1e6); hops.ingest = hops.central + Math.round(LAT.ingest * j() * 1e6);
     L.gw += (hops.gateway - hops.edge) / 1e6; L.zone += (hops.zone - hops.gateway) / 1e6; L.central += (hops.central - hops.zone) / 1e6; L.ingest += (hops.ingest - hops.central) / 1e6; L.n++;
     const g = this.gateways.find((x) => x.id === e.gateway), Z = this.zoneSrv[e.zone];
-    const batch = { spec: 'metafactory/sensor-batch/1.0', run: this.run ?? null, zone: e.zone, cell: e.cell, edge: e.id, gateway: e.gateway, zoneServer: Z.id, seq: ++this.seq, clock: { reference: 'PTP IEEE 1588-2019 (공장 중앙 Grandmaster)', edgeErrUs: r2(e.clock.err, 3), gatewayErrUs: r2(g.clock.err, 3) }, hops, readings: e.buf };
+    const batch = { spec: 'darkfactory/sensor-batch/1.0', run: this.run ?? null, zone: e.zone, cell: e.cell, edge: e.id, gateway: e.gateway, zoneServer: Z.id, seq: ++this.seq, clock: { reference: 'PTP IEEE 1588-2019 (공장 중앙 Grandmaster)', edgeErrUs: r2(e.clock.err, 3), gatewayErrUs: r2(g.clock.err, 3) }, hops, readings: e.buf };
     e.buf = []; this.stats.batches++;
     if (!this.publish) return batch;
-    if (!this.births.has(e.id)) { this.births.add(e.id); this.birthQ.push({ topic: `${SENSOR_TOPIC(e.zone, e.cell)}/birth`, retain: true, payload: JSON.stringify({ spec: 'metafactory/sensor-birth/1.0', edge: e.id, gateway: e.gateway, zone: e.zone, zoneServer: Z.id, cell: e.cell, cellName: e.cellName, ip: e.ip.join('.'), sensors: e.sensors.map((q) => ({ id: q.id, type: q.type, cat: q.cat, label: q.label, metric: q.metric, unit: q.unit, iface: q.iface, rate: q.rate, x: r2(q.x, 2), z: r2(q.z, 2), where: q.where, spec: SENSOR_TYPES[q.type].spec, warn: SENSOR_TYPES[q.type].warn ?? null, alarm: SENSOR_TYPES[q.type].alarm ?? null })) }), src: Z }); }
+    if (!this.births.has(e.id)) { this.births.add(e.id); this.birthQ.push({ topic: `${SENSOR_TOPIC(e.zone, e.cell)}/birth`, retain: true, payload: JSON.stringify({ spec: 'darkfactory/sensor-birth/1.0', edge: e.id, gateway: e.gateway, zone: e.zone, zoneServer: Z.id, cell: e.cell, cellName: e.cellName, ip: e.ip.join('.'), sensors: e.sensors.map((q) => ({ id: q.id, type: q.type, cat: q.cat, label: q.label, metric: q.metric, unit: q.unit, iface: q.iface, rate: q.rate, x: r2(q.x, 2), z: r2(q.z, 2), where: q.where, spec: SENSOR_TYPES[q.type].spec, warn: SENSOR_TYPES[q.type].warn ?? null, alarm: SENSOR_TYPES[q.type].alarm ?? null })) }), src: Z }); }
     const payload = JSON.stringify(batch); this.stats.bytes += payload.length;
     this.outbox.push({ topic: SENSOR_TOPIC(e.zone, e.cell), payload, retain: false, src: Z, tMs: hops.central / 1000 });
     if (this.outbox.length > 4000) { this.stats.dropped += this.outbox.length - 4000; this.outbox.splice(0, this.outbox.length - 4000); }

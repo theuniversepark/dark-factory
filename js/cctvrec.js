@@ -48,7 +48,7 @@ export class CCTVRecorder {
   attach(sim, runId, iso) {
     if (this.rec) this.stopSegment();   // 이전 실행의 시계로 먼저 닫는다 (새 시뮬레이션을 붙인 뒤 닫으면 종료 시각이 0초 근처로 찍혀 길이가 음수가 됐다)
     this.sim = sim; this.runId = runId; this.iso = iso;
-    this.on = recSupported() && !globalThis.window?.METAFACTORY_SHARED;   // 공유 페이지(아티팩트)는 파일 저장이 막혀 있어 녹화하지 않는다
+    this.on = recSupported() && !globalThis.window?.DARKFACTORY_SHARED;   // 공유 페이지(아티팩트)는 파일 저장이 막혀 있어 녹화하지 않는다
     this.cv.recording = this.on;
     this.acc = 1e9;
   }
@@ -146,7 +146,7 @@ export class CCTVRecorder {
     if (this.base.material.map !== cv.rt.texture || this.over.material.map !== cv.overTex) { this.base.material.map = cv.rt.texture; this.over.material.map = cv.overTex; this.base.material.needsUpdate = this.over.material.needsUpdate = true; }
     const prev = r.getRenderTarget(), auto = r.shadowMap.autoUpdate; r.shadowMap.autoUpdate = false;
     r.setRenderTarget(this.rt); r.setClearColor(0x05080c, 1); r.clear(); r.render(this.scene, this.cam); r.setRenderTarget(prev); r.shadowMap.autoUpdate = auto;
-    const buf = this.buf, t = this.sim.time, no = this.seg?.no, label = `REC · CCTV ${cv.slots.length}대 전체 · ${this.sim.mode.label} · 피지컬AI 실증 메타팩토리 NVR`;
+    const buf = this.buf, t = this.sim.time, no = this.seg?.no, label = `REC · CCTV ${cv.slots.length}대 전체 · ${this.sim.mode.label} · 피지컬AI 실증 다크팩토리 NVR`;
     this.reading = true;
     r.readRenderTargetPixelsAsync(this.rt, 0, 0, w, h, buf).then(() => { this.reading = false; if (this.buf === buf && this.canvas.width === w && this.canvas.height === h + head) this.paint(w, h, head, t, no, label); }, () => { this.reading = false; });
   }

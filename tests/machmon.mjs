@@ -36,9 +36,9 @@ check('주축 점검 판단 → 정비 인력 요청 · 결정 요청 → 공장
 console.log('== 서버 묶음 · AAS');
 const tap = []; mon.onItem = (x) => tap.push(x); run(6); mon.onItem = null;
 // 세척기(js/washer.js) · CMM 셀(js/cmmcell.js) · 소재 식별셀(js/matlcell.js)도 같은 묶음 길을 쓴다 — 토픽은 가공기 감시 · 세척기 · CMM · 소재 식별 · 유연생산 C01 키팅(js/kitcell.js) 중 하나
-check('패킷 캡처 연결: 묶음에 쌓는 메시지를 같은 토픽으로 onItem에도 (pcap)', tap.length > 0 && tap.some((x) => x.topic.startsWith('metafactory/machmon/v1/adapt/')) && tap.every((x) => /^metafactory\/((machmon|washer|cmm|matl)\/v1\/adapt|kit\/v1\/flex)\//.test(x.topic) && mon.outbox.includes(x)), `${tap.length}건`);
+check('패킷 캡처 연결: 묶음에 쌓는 메시지를 같은 토픽으로 onItem에도 (pcap)', tap.length > 0 && tap.some((x) => x.topic.startsWith('darkfactory/machmon/v1/adapt/')) && tap.every((x) => /^darkfactory\/((machmon|washer|cmm|matl)\/v1\/adapt|kit\/v1\/flex)\//.test(x.topic) && mon.outbox.includes(x)), `${tap.length}건`);
 const box = mon.take(5000);
-check('서버 묶음: 측정(5초) + 판단 기록 · MQTT 토픽', box.some((x) => x.kind === 'sample' && x.topic === 'metafactory/machmon/v1/adapt/HB_MILL') && box.some((x) => x.kind === 'record'), `${box.length}건`);
+check('서버 묶음: 측정(5초) + 판단 기록 · MQTT 토픽', box.some((x) => x.kind === 'sample' && x.topic === 'darkfactory/machmon/v1/adapt/HB_MILL') && box.some((x) => x.kind === 'record'), `${box.length}건`);
 const env = machineEnvironment(mon, 'HB_MILL'), xml = toXML(env), sms = env.submodels.map((x) => x.idShort);
 check('AAS: 셸 1 · 서브모델 6 (명판 · 기술 데이터 · 운영 데이터 · 공구 상태 · 예지보전 · 시계열)', env.assetAdministrationShells.length === 1 && sms.join() === 'Nameplate,TechnicalData,OperationalData,ToolCondition,PredictiveMaintenance,TimeSeries' && xml.includes('<idShort>ToolCondition</idShort>') && xml.includes('FlankWearVB_um'));
 check('시계열 CSV (센서 13열)', machineCSV(mon, 'HB_MILL').split('\n')[0].split(',').length === 14);

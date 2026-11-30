@@ -1,6 +1,6 @@
 apiVersion: 1
 datasources:
-  - name: 메타팩토리 InfluxDB
+  - name: 다크팩토리 InfluxDB
     uid: mf-influx
     type: influxdb
     access: proxy
@@ -8,7 +8,7 @@ datasources:
     isDefault: true
     jsonData:
       version: Flux
-      organization: metafactory
+      organization: darkfactory
       defaultBucket: raw
     secureJsonData:
       token: ${MF_INFLUX_TOKEN}

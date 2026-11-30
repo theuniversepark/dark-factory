@@ -1,4 +1,4 @@
-# 메타팩토리 센서망 — 운영 배포용 오픈소스 스택 (공장 중앙 서버 · 센서 서버 · 센서 DB)
+# 다크팩토리 센서망 — 운영 배포용 오픈소스 스택 (공장 중앙 서버 · 센서 서버 · 센서 DB)
 #   Mosquitto(공장 UNS 브로커) · Node-RED(엣지 게이트웨이 흐름 예시) · Telegraf(MQTT → DB 적재) · TimescaleDB(센서 DB) · Grafana(대시보드)
 #   시간 동기(linuxptp · chrony)는 호스트에서 실행 — ptp/ 설정 참고 (컨테이너는 호스트 시계를 쓴다)
 # 실행: docker compose up -d   (앱 시뮬레이션을 붙이려면 앱 설정 MQTT_BRIDGE_URL=mqtt://<이 서버>:1883)

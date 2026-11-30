@@ -12,7 +12,7 @@ const HISTORY = 12;
 // 공유 페이지에서는 보는 사람의 Claude 계정(sample 기능)을 쓴다. 키는 이 브라우저 저장소에만 두고 api.anthropic.com으로만 보낸다.
 const KEY_STORE = 'mf.anthropicKey';
 const SDK_URL = 'https://cdn.jsdelivr.net/npm/@anthropic-ai/sdk@0.131.0/+esm';   // package.json과 같은 버전
-export const serverless = () => !!(globalThis.window?.METAFACTORY_SHARED || globalThis.window?.METAFACTORY_NO_SERVER);
+export const serverless = () => !!(globalThis.window?.DARKFACTORY_SHARED || globalThis.window?.DARKFACTORY_NO_SERVER);
 export function browserKey() {
   try { return sessionStorage.getItem(KEY_STORE) || localStorage.getItem(KEY_STORE) || ''; } catch { return ''; }
 }
@@ -56,7 +56,7 @@ export class LLMController {
     if (serverless()) {
       if (browserKey()) { this.provider = 'key'; this.available = true; this.model = MODEL; this.onChange?.(); return; }
       this.provider = null; this.available = false; this.model = null; this.onChange?.();
-      if (window.METAFACTORY_SHARED && window.claude?.use && !this.sampleOff) {
+      if (window.DARKFACTORY_SHARED && window.claude?.use && !this.sampleOff) {
         const sample = await window.claude.use('sample').catch(() => null);   // 보는 화면이 지원하지 않으면 null
         const lim = sample && await sample.limits().catch(() => null);
         if (sample && lim?.tools && !browserKey()) { this.sample = sample; this.provider = 'claude'; this.available = true; this.model = 'Claude 계정'; this.onChange?.(); }

@@ -14,7 +14,7 @@ import { qrMatrix, dataMatrix, FNC1, GS } from './codes.js';
 
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 export const GS1_PREFIX = '8800000';   // 가상 GS1 업체코드 (880 = 대한민국) — 시뮬레이션용
-export const DL_HOST = 'https://id.meta-factory.example';   // GS1 Digital Link 도메인 (가상 — .example 예약 도메인)
+export const DL_HOST = 'https://id.dark-factory.example';   // GS1 Digital Link 도메인 (가상 — .example 예약 도메인)
 // 제품 마스터: 코드 · 품목 참조(GTIN) · Zone · 마킹 방식 · 발행 셀
 export const PRODUCTS = {
   doortrim: { code: 'DT', ref: '00001', zone: 'main', label: '도어트림', symbol: 'QR', cells: ['PACK'] },

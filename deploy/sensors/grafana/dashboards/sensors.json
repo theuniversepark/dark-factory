@@ -1,6 +1,6 @@
 {
-  "title": "메타팩토리 센서망",
-  "uid": "metafactory-sensors",
+  "title": "다크팩토리 센서망",
+  "uid": "darkfactory-sensors",
   "schemaVersion": 39,
   "time": { "from": "now-1h", "to": "now" },
   "templating": { "list": [

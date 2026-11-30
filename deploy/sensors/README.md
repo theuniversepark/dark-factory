@@ -34,10 +34,10 @@ docker compose up -d
 
 ## 메시지 형식
 
-- 측정값 묶음: `metafactory/sensors/v1/{zone}/{cell}` — 1초 묶음, `spec: metafactory/sensor-batch/1.0`
+- 측정값 묶음: `darkfactory/sensors/v1/{zone}/{cell}` — 1초 묶음, `spec: darkfactory/sensor-batch/1.0`
   - `readings[]`: 센서 ID(`s`), 지표(`m`), 값(`v`), 단위(`u`), 기준 시계 µs 타임스탬프(`ts`), 동기 잔차 µs(`e`)
   - `hops`: 엣지, 게이트웨이, 존 서버, 공장 중앙을 지난 시각
-- 센서 메타: `metafactory/sensors/v1/{zone}/{cell}/birth` — retain으로 발행 (Sparkplug B의 BIRTH 개념)
+- 센서 메타: `darkfactory/sensors/v1/{zone}/{cell}/birth` — retain으로 발행 (Sparkplug B의 BIRTH 개념)
 
 ## 시간 동기
 

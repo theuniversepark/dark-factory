@@ -17,9 +17,9 @@ for (let t = 0; t < 3 * 3600 || ((s.trace.cases.length < 2 || !closedN()) && t <
 const Q = s.qcomm, cms = [...Q.cases.values()], cm = cms[0];
 check('불량 사례마다 리포트 전송', cms.length > 0 && cms.length === s.trace.cases.length, `사례 ${s.trace.cases.length} · 리포트 ${cms.length}`);
 const kinds = cm.msgs.map((m) => `${m.proto}:${m.ref.replace(/NG-\d+-\d+|RCA-\d+-\d+/g, '#')}`);
-check('① 엣지 → 메인 서버 MQTT (불량 판정 리포트)', kinds[0] === 'MQTT:metafactory/quality/v1/defect/main/' + cm.edge.st, kinds[0]);
+check('① 엣지 → 메인 서버 MQTT (불량 판정 리포트)', kinds[0] === 'MQTT:darkfactory/quality/v1/defect/main/' + cm.edge.st, kinds[0]);
 check('② 메인 서버 → RCA 서버 HTTP POST · 202 티켓', kinds[1] === 'HTTP:POST /api/rca/v1/reports' && /^RCA-\d{8}-\d{4}$/.test(cm.ticket), cm.ticket);
-check('③ RCA 결과 · ④ 봉쇄 지시 · 수신 확인 (MQTT)', kinds.slice(2, 5).join(' | ') === 'MQTT:metafactory/quality/v1/rca/#/result | MQTT:metafactory/quality/v1/action/' + cm.edge.st + ' | MQTT:metafactory/quality/v1/ack/#', kinds.slice(2, 5).join(' | '));
+check('③ RCA 결과 · ④ 봉쇄 지시 · 수신 확인 (MQTT)', kinds.slice(2, 5).join(' | ') === 'MQTT:darkfactory/quality/v1/rca/#/result | MQTT:darkfactory/quality/v1/action/' + cm.edge.st + ' | MQTT:darkfactory/quality/v1/ack/#', kinds.slice(2, 5).join(' | '));
 const closed = cms.filter((x) => x.status === 'closed'), capaDone = s.capa.list.filter((k) => k.status === 'closed' || k.status === 'held');
 check('⑤ 8D 종결 → RCA 서버 종결 보고 (HTTP)', closed.length > 0 && closed.every((x) => x.msgs.at(-1).ref.endsWith('/close')) && Q.core.stats().byStatus.closed === closed.length, `종결 8D ${capaDone.length} · 종결 보고 ${closed.length}`);
 check('리포트에 계보 정답 라벨(불량이 생긴 셀) 없음', cms.every((x) => !JSON.stringify(x.report).includes('"defect":') && !('truth' in x.report)));

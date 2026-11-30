@@ -1,6 +1,6 @@
 # 오픈소스 고지 (Open Source Notices)
 
-피지컬AI 실증 메타팩토리(메타팩토리 정밀조립Zone 디지털트윈)를 만들고 배포하는 데 사용한 오픈소스 라이브러리, 개발 도구, 외부 사이트·서비스, 참고 표준을 정리합니다. 버전·라이선스는 프로젝트에 설치된 각 패키지의 `package.json` 기준입니다.
+피지컬AI 실증 다크팩토리(다크팩토리 정밀조립Zone 디지털트윈)를 만들고 배포하는 데 사용한 오픈소스 라이브러리, 개발 도구, 외부 사이트·서비스, 참고 표준을 정리합니다. 버전·라이선스는 프로젝트에 설치된 각 패키지의 `package.json` 기준입니다.
 
 ## 1. 오픈소스 라이브러리 (앱에 포함되어 동작)
 
@@ -10,7 +10,7 @@
 | └ OrbitControls · CSS2DRenderer · EffectComposer · RenderPass · UnrealBloomPass · OutputPass | (three.js `examples/jsm`) | MIT | 같은 저장소 | 시점 조작, 라벨, 발광·후처리 |
 | └ WebGLRenderTarget · readRenderTargetPixels | (three.js 코어) | MIT | 같은 저장소 | 로봇 카메라 영상(관제 디스플레이 8분할, 로봇 정보 창 실시간 영상) |
 | └ GLTFLoader · RoomEnvironment (+ BufferGeometryUtils · SkeletonUtils) | (three.js `examples/jsm`) | MIT | 같은 저장소 | Blender 모델 렌더(기본) — glTF 모델 불러오기·실내 환경광 (`vendor/three/addons`) |
-| Electron | 44.5.1 | MIT | https://github.com/electron/electron | Mac 앱 셸 (Meta-Factory.app) |
+| Electron | 44.5.1 | MIT | https://github.com/electron/electron | Mac 앱 셸 (Dark-Factory.app) |
 | @electron/packager | 20.3.0 | BSD-2-Clause | https://github.com/electron/packager | Mac 앱 패키징 (`npm run package`) |
 | @anthropic-ai/sdk | 0.131.0 | MIT | https://github.com/anthropics/anthropic-sdk-typescript | Agent(Claude API) 호출 서버 |
 | aedes | 1.2.0 | MIT | https://github.com/moscajs/aedes | 내장 MQTT 브로커 |
@@ -43,8 +43,8 @@
 
 | 사이트·서비스 | 용도 |
 |---|---|
-| GitHub — https://github.com/theuniversepark/meta-factory | 소스 저장소 |
-| GitHub Pages — https://theuniversepark.github.io/meta-factory/ | 웹 버전 배포 |
+| GitHub — https://github.com/theuniversepark/dark-factory | 소스 저장소 |
+| GitHub Pages — https://theuniversepark.github.io/dark-factory/ | 웹 버전 배포 |
 | jsDelivr CDN — https://cdn.jsdelivr.net/npm/three@0.186.1/ | 공유 페이지(Claude 아티팩트)에서 three.js 로드 |
 | Claude 아티팩트 (claude.ai) | 공유 페이지 호스팅 |
 | Anthropic Claude API (모델 `claude-opus-5-5`) | 대화 기반 Agent 해석, 자연어 공정 설계 (API 키가 있을 때만) |
@@ -54,7 +54,7 @@
 | 사용자 제공 이미지 (캐릭터) | 안내 아바타 토리 — 공장장 캐릭터 이미지 `assets/tori/manager.png` (원본 1254px를 512px로 줄임) |
 | Microsoft 신경망 음성 (ko-KR-InJoonNeural) | 토리 안내 음성 녹음 `assets/tori/voice/*.mp3` — edge-tts로 미리 만든 파일. 앱 실행 중에는 접속하지 않음. 공개 배포물에 넣는 것에 대한 이용 조건은 확인되지 않음(정식 Azure Speech 등으로 다시 만들 수 있게 생성 도구를 분리함) |
 
-- AAS 데이터 안의 `https://admin-shell.io/...`, `https://camtic.or.kr/aas/metafactory/...` 등은 의미 식별자(semanticId·id)이며 실행 중 접속하지 않습니다.
+- AAS 데이터 안의 `https://admin-shell.io/...`, `https://camtic.or.kr/aas/darkfactory/...` 등은 의미 식별자(semanticId·id)이며 실행 중 접속하지 않습니다.
 - 폰트는 외부에서 받지 않고 운영체제 기본 폰트(Apple SD Gothic Neo, 대체 Noto Sans KR·맑은 고딕)를 씁니다.
 
 ## 4. 참고·준수한 표준 (규격 문서 — 구현 코드는 직접 작성)

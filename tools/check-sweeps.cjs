@@ -14,7 +14,7 @@
 // 실행: npm run check:sweeps   결과: outputs/sweeps/report.json
 const { app, BrowserWindow } = require('electron');
 const fs = require('node:fs'), path = require('node:path');
-const out = path.resolve(__dirname, '../outputs/sweeps'); fs.mkdirSync(out, { recursive: true }); process.env.METAFACTORY_DATA_DIR = path.join(out, 'runtime');
+const out = path.resolve(__dirname, '../outputs/sweeps'); fs.mkdirSync(out, { recursive: true }); process.env.DARKFACTORY_DATA_DIR = path.join(out, 'runtime');
 const PEN = 0.05, wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const timer = setTimeout(() => { console.error('TIMEOUT'); app.exit(1); }, 900000);
 // 형상 판정 함수(가시성·OBB·SAT·원통 보정)는 check-collisions.cjs 그대로 — 두 검사가 같은 기준으로 잰다

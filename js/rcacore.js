@@ -2,8 +2,8 @@
 // 받는 것: 메인 서버(FacOS 품질 모듈)가 올린 불량 판정 리포트 (POST /api/rca/v1/reports)
 // 하는 일: ① 접수(티켓 발급 · 스키마 확인) → ② 분석(재발 횟수 · 원인 확정/재검토 · 우선순위 · 기한) → ③ 조치안(봉쇄 · 8D 대책 후보) → ④ 종결(8D 요약 수신)
 // 분석은 현장 엣지의 계보 분석(rca.causes)을 받아 서버 쪽 근거(같은 원인 재발 · 봉쇄 범위 · 유출 여부)로 확정하거나 사람 재검토로 돌린다 — 더미라 학습 모델은 없다.
-export const RCA_SCHEMA = 'metafactory/quality-defect-report/1.0';
-export const RCA_ENGINE = 'meta-factory dummy RCA server 1.0';
+export const RCA_SCHEMA = 'darkfactory/quality-defect-report/1.0';
+export const RCA_ENGINE = 'dark-factory dummy RCA server 1.0';
 const DUE_H = { P1: 1, P2: 4, P3: 24 };   // 우선순위별 대책 기한 (시간)
 const ACTION = {
   health: { d5: '예지정비 착수 건강도 상향 · 해당 셀 즉시 점검', owner: '정비' },

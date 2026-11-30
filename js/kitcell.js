@@ -5,12 +5,12 @@
 //                    ⑥ 보울 피더 감시(진동·레벨로 막힘을 미리 알고 쉬는 동안 처리)
 //    자동화(smart): 레일 협동로봇 · 표시등 피킹(pick-to-light, 칸이 정해진 부품만) · 무게 검증(같은 무게의 다른 사양은 못 잡음 → C01에서 발견해 다시 가져옴) · 칸반 카드 보충 · 피더 막히면 멈춤
 //    레거시: 작업자 키팅 · 육안 확인 · 빈 칸이 보여야 보충
-//  · 데이터: 가공기 감시(js/machmon.js)와 같은 묶음 → 서버 저장 · 내장 MQTT(metafactory/kit/v1/flex/C01) · 패킷 캡처
+//  · 데이터: 가공기 감시(js/machmon.js)와 같은 묶음 → 서버 저장 · 내장 MQTT(darkfactory/kit/v1/flex/C01) · 패킷 캡처
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const r2 = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 
 export const KIT_CELL = 'C01';
-export const KIT_TOPIC = `metafactory/kit/v1/flex/${KIT_CELL}`;
+export const KIT_TOPIC = `darkfactory/kit/v1/flex/${KIT_CELL}`;
 // 부품 (판넬 한 대분 · 흐름 랙 번호 · 무게 g) — 같은 무게의 다른 사양(좌/우 · 차종)이 섞여 있어 무게만으로는 못 가른다
 export const KIT_PARTS = {
   hood: [['힌지 보강판 L', 0, 420], ['힌지 보강판 R', 0, 420], ['래치 브래킷', 1, 260], ['스트라이커 보강재', 1, 310], ['실러 받침 브래킷', 2, 140], ['범퍼 스토퍼 브래킷', 2, 120]],

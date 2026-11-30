@@ -28,7 +28,7 @@ export function passwdLine(name, pw) {
 }
 // ACL 파일 — 앞부분(user 없음) = 익명, user 블록마다 읽기 전체 + 역할별 쓰기
 export function aclText({ anonymous = 'observer', users = [] }) {
-  const L = ['# 메타팩토리 UNS ACL (server/uns-acl.mjs 역할표에서 자동 생성 — 손으로 고치지 마세요)'];
+  const L = ['# 다크팩토리 UNS ACL (server/uns-acl.mjs 역할표에서 자동 생성 — 손으로 고치지 마세요)'];
   if (anonymous === 'all') L.push('# 접근 권한 꺼짐 (UNS_ACL=off) — 익명도 읽기 · 쓰기', 'topic readwrite #', 'topic read $SYS/#');
   else if (anonymous !== 'none') L.push('# 익명 = 관찰 (읽기 전용)', 'topic read #', 'topic read $SYS/#');
   for (const u of users) {
@@ -60,7 +60,7 @@ export async function startMosquitto({ bin, host = '127.0.0.1', port, dir, anony
   writePriv(pw, `${users.map((u) => passwdLine(u.name, u.password)).join('\n')}\n`);
   writePriv(acl, aclText({ anonymous, users }));
   const q = (p) => (/\s/.test(p) ? `"${p}"` : p);
-  writePriv(conf, [`# 메타팩토리 내장 MQTT 5 브로커 (server/mosquitto.mjs 자동 생성)`, 'per_listener_settings false', `listener ${port} ${host}`, 'protocol mqtt',
+  writePriv(conf, [`# 다크팩토리 내장 MQTT 5 브로커 (server/mosquitto.mjs 자동 생성)`, 'per_listener_settings false', `listener ${port} ${host}`, 'protocol mqtt',
     `allow_anonymous ${anonymous === 'none' ? 'false' : 'true'}`, `password_file ${q(pw)}`, `acl_file ${q(acl)}`, 'persistence false', 'log_dest stderr', 'log_type error', 'log_type warning', 'log_type notice', 'log_type information',
     'sys_interval 5', 'max_queued_messages 5000', ''].join('\n'));
   const binDir = path.dirname(bin);

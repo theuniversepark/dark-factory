@@ -1,5 +1,5 @@
 // UNS (Unified Namespace) — FacOS가 UNS 위에서 동작하도록, 공장 상태·결정·A2A·셀 OCS·명령을 ISA-95 계층 토픽 하나의 트리로 발행한다.
-//   camtic/metafactory                               Enterprise / Site
+//   camtic/darkfactory                               Enterprise / Site
 //     _meta/namespace                                토픽 규칙 (retain · 탄생 메시지)
 //     _facos/state                                   공장 오케스트레이터 상태 (retain)
 //     _facos/order/{오더}                            오더 (ISA-95 Part 2 OperationsRequest 꼴 · retain)
@@ -15,7 +15,7 @@
 import { ZONE_ORCH_KEYS, ocsState, zoneOfEp } from './factoryos.js';
 import { COMMANDS } from './commands.js';
 
-export const UNS_ROOT = 'camtic/metafactory';
+export const UNS_ROOT = 'camtic/darkfactory';
 export const UNS_VERSION = 'v1';
 export const UNS_AREAS = { main: '정밀조립', flex: '유연생산', adapt: '적응가공', insp: '정밀검사' };
 const seg = (s) => String(s ?? '').replace(/[^\w.-]/g, '_') || '_';   // MQTT 토픽 금지 문자(+ # /)와 공백 제거
@@ -115,9 +115,9 @@ export class UnsNamespace {
       if (m.seq <= this.fieldSeq) continue; this.fieldSeq = m.seq;
       this.put(out, fieldTopic(m, this.root), { event: m.ev, role: m.role, robot: m.robot, assetId: m.uid, ...m.body }, { kind: 'field', t: m.t, retain: m.kind === 'status' });
     }
-    for (const m of telemetry) { const x = /^metafactory\/telemetry\/v1\/([^/]+)\/([^/]+)$/.exec(m.topic); if (x) this.put(out, this.t(x[1], x[2], 'telemetry'), null, { raw: m.payload, kind: 'telemetry' }); }
-    for (const m of kpi) { const x = /^metafactory\/oee\/v1\/([^/]+)$/.exec(m.topic); if (x) this.put(out, this.t(x[1], '_zone', 'kpi'), null, { raw: m.payload, kind: 'kpi' }); }
-    for (const m of kpi) { const x = /^metafactory\/quality\/v1\/([^/]+)$/.exec(m.topic); if (x) this.put(out, this.t(x[1], '_zone', 'quality'), null, { raw: m.payload, kind: 'quality' }); }   // 품질 표본 (제품 1개 판정마다)
+    for (const m of telemetry) { const x = /^darkfactory\/telemetry\/v1\/([^/]+)\/([^/]+)$/.exec(m.topic); if (x) this.put(out, this.t(x[1], x[2], 'telemetry'), null, { raw: m.payload, kind: 'telemetry' }); }
+    for (const m of kpi) { const x = /^darkfactory\/oee\/v1\/([^/]+)$/.exec(m.topic); if (x) this.put(out, this.t(x[1], '_zone', 'kpi'), null, { raw: m.payload, kind: 'kpi' }); }
+    for (const m of kpi) { const x = /^darkfactory\/quality\/v1\/([^/]+)$/.exec(m.topic); if (x) this.put(out, this.t(x[1], '_zone', 'quality'), null, { raw: m.payload, kind: 'quality' }); }   // 품질 표본 (제품 1개 판정마다)
     return out;
   }
 
@@ -152,9 +152,9 @@ export class UnsNamespace {
     return { version: UNS_VERSION, root: this.root, run: this.runOf?.() ?? null, standard: 'ISA-95 Part 1 장비 계층 (Enterprise/Site → Area → Work Unit → Equipment)', levels: ISA95, areas: UNS_AREAS,
       namespaces: { _meta: '토픽 규칙', _facos: '공장 오케스트레이터 · Agent Gateway (상태·오더·결정·A2A)', _zone: '존 오케스트레이터 (상태·KPI·품질 표본·존 전체 명령)' },
       commandRequest: { topic: `${this.root}/{존}/{셀|_zone}/cmd/request`, body: { code: 'COMMANDS 코드 (SPEED · CYCLE_STOP · RESUME …)', arg: '인자 (SPEED는 50·75·100·110)', reason: '사유', correlationId: 'Correlation ID (MQTT 5는 Correlation Data)', responseTopic: '응답 토픽 (선택 · MQTT 5는 Response Topic)', expirySec: '만료 초 (기본 30 · 최대 300 · MQTT 5는 Message Expiry)' }, accounts: 'operator(모든 존) · zone-{존}(자기 존만) — 익명은 읽기 전용' },
-      sparkplug: { group: 'metafactory', edges: 'edge-{존}', devices: '셀', host: 'metafactory-uns-bridge', bridgeTo: `${this.root}/{존}/{셀}/telemetry · edge` },
+      sparkplug: { group: 'darkfactory', edges: 'edge-{존}', devices: '셀', host: 'darkfactory-uns-bridge', bridgeTo: `${this.root}/{존}/{셀}/telemetry · edge` },
       rules: ['상태(state · order)는 retain + 값이 바뀔 때만 발행 (Report by Exception)', '이벤트(decision · a2a · cmd)는 retain 없음', '명령은 correlationId로 cmd → cmd/ack → cmd/exec → cmd/done을 묶음 — 접수 ACK만으로 재개하지 않음', '읽기(구독)는 모두 허용 · 쓰기(발행)는 역할·존별 ACL — UNS 상태 토픽은 앱만 발행', '발행이 끊기면 게이트웨이가 _facos/state를 online:false로 바꾸고 다시 붙으면 rebirth로 모든 상태를 다시 발행'],
-      legacy: ['opcua/json/# (OPC UA PubSub Part 14)', 'aas/metafactory/# (AAS)', 'metafactory/{telemetry|events|oee|quality|sensors|machmon|washer}/v1/# (평면 · 대시보드용) — 그대로 병행 발행'] };
+      legacy: ['opcua/json/# (OPC UA PubSub Part 14)', 'aas/darkfactory/# (AAS)', 'darkfactory/{telemetry|events|oee|quality|sensors|machmon|washer}/v1/# (평면 · 대시보드용) — 그대로 병행 발행'] };
   }
 
   // 트리 보기용 요약

@@ -5,7 +5,7 @@
 // 실행: npm run check:collisions  (단계당 초: COLLIDE_SECS, 기본 90 · 재생 배속 3×)
 const { app, BrowserWindow } = require('electron');
 const fs = require('node:fs'), path = require('node:path');
-const out = path.resolve(__dirname, '../outputs/collisions'); fs.mkdirSync(out, { recursive: true }); process.env.METAFACTORY_DATA_DIR = path.join(out, 'runtime');
+const out = path.resolve(__dirname, '../outputs/collisions'); fs.mkdirSync(out, { recursive: true }); process.env.DARKFACTORY_DATA_DIR = path.join(out, 'runtime');
 const SECS = +(process.env.COLLIDE_SECS ?? 90), PEN = 0.05;   // 5cm 넘게 겹치면 간섭 (OBB라 원통·대각 링크는 조금 크게 잡힌다)
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const timer = setTimeout(() => { console.error('TIMEOUT'); app.exit(1); }, (SECS * 6 + 300) * 1000);

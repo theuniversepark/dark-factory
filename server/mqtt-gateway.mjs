@@ -9,7 +9,7 @@
 //     (내장 aedes 1.2는 MQTT 3.1.1만 받는다 — 같은 정보가 본문 필드 correlationId · responseTopic · expirySec 로도 들어 있다)
 // UNS 계층별 접근 권한(ACL): server/uns-acl.mjs — 읽기는 모두, 쓰기는 역할·존별 · UNS_ACL=off로 끔 · UNS_ACL_ANON=observer|none
 // Sparkplug B: server/sparkplug-edge.mjs — 설비 요약을 존별 엣지 노드가 Sparkplug로 내보내고 주 호스트가 ISA-95 트리로 옮긴다 · UNS_SPARKPLUG=off로 끔
-// 외부 명령 요청: camtic/metafactory/{존}/{셀|_zone}/cmd/request (operator · zone 계정) → 대기열 → 화면이 /api/uns/commands/take로 가져가 FacOS 명령 경로로 실행
+// 외부 명령 요청: camtic/darkfactory/{존}/{셀|_zone}/cmd/request (operator · zone 계정) → 대기열 → 화면이 /api/uns/commands/take로 가져가 FacOS 명령 경로로 실행
 import net from 'node:net';
 import { Aedes } from 'aedes';
 import { makeAcl } from './uns-acl.mjs';
@@ -26,12 +26,12 @@ const state = { listening: false, host: null, port: null, error: null, engine: n
 // UNS (js/uns.js) 생존 관리 — 화면(시뮬레이션)은 MQTT 클라이언트가 아니라 HTTP로 발행하므로 LWT를 걸 수 없다.
 // 게이트웨이가 대신 마지막 발행 시각을 보고, UNS_DEAD_S초 동안 UNS 발행이 없으면 _facos/state를 online:false(retain)로 바꾼다 (Sparkplug NDEATH · MQTT LWT와 같은 뜻).
 // 다시 발행이 오면 rebirth 요청을 응답 상태에 실어, 화면이 모든 retain 상태(_meta · state · order)를 다시 발행하게 한다.
-export const UNS_ROOT = 'camtic/metafactory';
+export const UNS_ROOT = 'camtic/darkfactory';
 const UNS_DEAD_S = Number(process.env.UNS_DEAD_S) || 15;
 const uns = { root: UNS_ROOT, alive: false, lastAt: 0, deaths: 0, rebirth: true, births: 0 };   // 시작 직후는 retain 저장소가 비어 있다 — 화면이 아직 탄생 메시지를 보내지 않았으면 rebirth
 // 외부 명령 요청 대기열
-const CMD_REQ = /^camtic\/metafactory\/([\w.-]+)\/([\w.-]+)\/cmd\/request$/;
-const RESERVED = ['camtic/metafactory/', 'spBv1.0/', 'metafactory/', 'opcua/', 'aas/', '$'];
+const CMD_REQ = /^camtic\/darkfactory\/([\w.-]+)\/([\w.-]+)\/cmd\/request$/;
+const RESERVED = ['camtic/darkfactory/', 'spBv1.0/', 'darkfactory/', 'opcua/', 'aas/', '$'];
 const cmdq = { queue: [], received: 0, rejected: 0, taken: 0, expired: 0, last: null };
 // UNS 메시지를 받아 볼 곳 (server/facos-store.mjs — FacOS 기록 서버 저장)
 let unsTap = null;
@@ -60,7 +60,7 @@ export async function startMqtt({ host = process.env.MQTT_HOST || '127.0.0.1', p
     if (bridgeConf.cfg.enabled && bridgeConf.cfg.url) await connectBridge(bridgeConf.cfg);
   }
   if (sparkplug && state.listening) {
-    sp = makeSparkplug({ url: () => `mqtt://127.0.0.1:${state.port}`, creds: (role, id) => acl.mint(role, id, { group: 'metafactory' }), uns: (msgs) => { for (const m of msgs) publishOne(m); } });
+    sp = makeSparkplug({ url: () => `mqtt://127.0.0.1:${state.port}`, creds: (role, id) => acl.mint(role, id, { group: 'darkfactory' }), uns: (msgs) => { for (const m of msgs) publishOne(m); } });
   }
   if (!unsTimer) { unsTimer = setInterval(unsWatch, 2000); unsTimer.unref?.(); }
   return state;
@@ -70,18 +70,18 @@ const portFree = (host, port) => new Promise((r) => { const t = net.createServer
 const freePort = () => new Promise((r) => { const t = net.createServer(); t.listen(0, '127.0.0.1', () => { const p = t.address().port; t.close(() => r(p)); }); });
 async function startMosq(found, { host, port, aclFile, sparkplug }) {
   let h = host, p = port;
-  const dir = aclFile ? path.join(path.dirname(aclFile), 'mosquitto') : path.join(os.tmpdir(), `metafactory-mosquitto-${process.pid}`);
+  const dir = aclFile ? path.join(path.dirname(aclFile), 'mosquitto') : path.join(os.tmpdir(), `darkfactory-mosquitto-${process.pid}`);
   if (cleanupStale(dir)) for (let i = 0; i < 40 && !(await portFree(host, port)); i++) await new Promise((r) => setTimeout(r, 50));   // 지난 실행(강제 종료)이 남긴 브로커를 먼저 끝내고 포트가 풀리기를 기다린다
   if (!(await portFree(host, port))) {   // 포트가 막혀도 앱 안의 구독자(센서 서버)는 붙어야 한다 — 127.0.0.1의 빈 포트로
     h = '127.0.0.1'; p = await freePort(); state.fallback = true;
-    state.error = `포트 ${port}이(가) 이미 사용 중입니다 (다른 피지컬AI 실증 메타팩토리 앱이나 브로커가 실행 중일 수 있음) — 빈 포트 ${p}로 대신 열었습니다`;
+    state.error = `포트 ${port}이(가) 이미 사용 중입니다 (다른 피지컬AI 실증 다크팩토리 앱이나 브로커가 실행 중일 수 있음) — 빈 포트 ${p}로 대신 열었습니다`;
   }
   // 앱 안 클라이언트 계정을 미리 만든다 (Mosquitto 계정 파일은 시작할 때 한 번 읽음): 앱 서버 발행자 · Sparkplug 엣지(존마다) · 주 호스트
   const app = acl.mint('admin', 'app');
-  if (sparkplug) { for (const z of ZONES) acl.mint('edge', `edge-${z}`, { group: 'metafactory' }); acl.mint('host', SP_HOST, { group: 'metafactory' }); }
+  if (sparkplug) { for (const z of ZONES) acl.mint('edge', `edge-${z}`, { group: 'darkfactory' }); acl.mint('host', SP_HOST, { group: 'darkfactory' }); }
   mosq = await startMosquitto({ bin: found.bin, host: h, port: p, dir, anonymous: acl.enabled ? acl.anonymous : 'all', users: acl.brokerUsers() });
   const { connect } = await import('mqtt');
-  pub = connect(`mqtt://127.0.0.1:${p}`, { protocolVersion: 5, clientId: `metafactory-app-${process.pid}`, reconnectPeriod: 1000, connectTimeout: 5000, ...app,
+  pub = connect(`mqtt://127.0.0.1:${p}`, { protocolVersion: 5, clientId: `darkfactory-app-${process.pid}`, reconnectPeriod: 1000, connectTimeout: 5000, ...app,
     will: { topic: `${UNS_ROOT}/_facos/state`, payload: Buffer.from(JSON.stringify({ online: false, reason: '앱 서버 MQTT 연결 끊김 (LWT)' })), qos: 1, retain: true, properties: { contentType: 'application/json' } } });
   await new Promise((resolve, reject) => { const to = setTimeout(() => reject(new Error('앱 서버 MQTT 5 접속 시간 초과')), 5000); pub.once('connect', () => { clearTimeout(to); resolve(); }); pub.once('error', (e) => { clearTimeout(to); reject(e); }); });
   pub.subscribe([`${UNS_ROOT}/+/+/cmd/request`, '$SYS/broker/clients/connected']);
@@ -109,7 +109,7 @@ async function startAedes(host, port) {
   tcp = net.createServer(broker.handle);
   await new Promise((resolve) => {
     tcp.once('error', (err) => {
-      state.error = err.code === 'EADDRINUSE' ? `포트 ${port}이(가) 이미 사용 중입니다 (다른 피지컬AI 실증 메타팩토리 앱이나 브로커가 실행 중일 수 있음)` : err.message;
+      state.error = err.code === 'EADDRINUSE' ? `포트 ${port}이(가) 이미 사용 중입니다 (다른 피지컬AI 실증 다크팩토리 앱이나 브로커가 실행 중일 수 있음)` : err.message;
       // 포트가 막혀도 앱 안의 구독자(센서 서버)는 이 브로커에 붙어야 한다 — 127.0.0.1의 빈 포트로 다시 연다 (외부 클라이언트는 표시된 포트로 접속)
       if (err.code !== 'EADDRINUSE') return resolve();
       tcp = net.createServer(broker.handle);
@@ -126,7 +126,7 @@ async function connectBridge({ url, version = 5, username = '', password = '' })
   Object.assign(state, { bridgeUrl: url.replace(/\/\/[^@/]*@/, '//***@'), bridgeVersion: Number(version) === 4 ? 4 : 5, bridgeConnected: false, bridgeError: null, bridgeSince: null });   // 자격 증명은 상태에 노출하지 않는다
   try {
     const { connect } = await import('mqtt');
-    const b = connect(url, { clientId: `metafactory-bridge-${process.pid}`, reconnectPeriod: 5000, connectTimeout: 8000, protocolVersion: state.bridgeVersion, ...(username ? { username, password } : {}) });
+    const b = connect(url, { clientId: `darkfactory-bridge-${process.pid}`, reconnectPeriod: 5000, connectTimeout: 8000, protocolVersion: state.bridgeVersion, ...(username ? { username, password } : {}) });
     bridge = b;
     b.on('connect', () => { if (bridge !== b) return; Object.assign(state, { bridgeConnected: true, bridgeError: null, bridgeSince: new Date().toISOString() }); b.subscribe(`${UNS_ROOT}/+/+/cmd/request`); });
     b.on('close', () => { if (bridge === b) state.bridgeConnected = false; });
@@ -193,7 +193,7 @@ export function mqttPublish(messages) {
       if (m.topic === `${UNS_ROOT}/_meta/namespace`) { uns.rebirth = false; uns.births++; }   // 탄생 메시지 = rebirth 끝
     }
     // 설비 요약(평면 토픽) → Sparkplug 엣지 노드 (존 = 엣지 · 셀 = 디바이스)
-    if (sp) { const x = /^metafactory\/telemetry\/v1\/([\w.-]+)\/([\w.-]+)$/.exec(m.topic); if (x) { try { sp.ingest(x[1], x[2], JSON.parse(m.payload)); } catch { /* 형식 오류 무시 */ } } }
+    if (sp) { const x = /^darkfactory\/telemetry\/v1\/([\w.-]+)\/([\w.-]+)$/.exec(m.topic); if (x) { try { sp.ingest(x[1], x[2], JSON.parse(m.payload)); } catch { /* 형식 오류 무시 */ } } }
     publishOne(m); tapUns(m); n++;
   }
   return n;

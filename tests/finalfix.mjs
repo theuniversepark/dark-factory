@@ -136,9 +136,9 @@ console.log('== 센서 서버 — 다시 켠 뒤 정상값이 오면 이전 경�
   const factory = new Function('fs', 'path', 'DatabaseSync', 'process', 'setInterval', body + '\nreturn { ingest, route, close: () => db.close() };');
   const make = () => factory(fs, path, DatabaseSync, { argv: [], env: { SENSOR_DB: path.join(tmp, 'sensors.db') } }, () => ({ unref() {} }));
   const birth = { zone: 'main', cell: 'C1', cellName: 'cell', edge: 'edge', gateway: 'gw', zoneServer: 'zone', sensors: [{ id: 'S1', type: 'temp', cat: 'env', label: 'Temp', metric: 'temp', unit: 'C', iface: 'wired', rate: 1, x: 0, z: 0, warn: { hi: 5 }, alarm: { hi: 10 } }] };
-  const batch = (v, ts) => ({ spec: 'metafactory/sensor-batch/1.0', run: 't', seq: ts, zone: 'main', cell: 'C1', edge: 'edge', gateway: 'gw', zoneServer: 'zone', hops: { edge: ts, gateway: ts, zone: ts, central: ts, ingest: ts }, readings: [{ s: 'S1', m: 'temp', v, u: 'C', ts, e: 0 }] });
-  let S = make(); S.ingest('metafactory/sensors/v1/main/C1/birth', JSON.stringify(birth)); S.ingest('metafactory/sensors/v1/main/C1', JSON.stringify(batch(20, 1e6))); S.close();
-  S = make(); S.ingest('metafactory/sensors/v1/main/C1', JSON.stringify(batch(1, 2e6)));
+  const batch = (v, ts) => ({ spec: 'darkfactory/sensor-batch/1.0', run: 't', seq: ts, zone: 'main', cell: 'C1', edge: 'edge', gateway: 'gw', zoneServer: 'zone', hops: { edge: ts, gateway: ts, zone: ts, central: ts, ingest: ts }, readings: [{ s: 'S1', m: 'temp', v, u: 'C', ts, e: 0 }] });
+  let S = make(); S.ingest('darkfactory/sensors/v1/main/C1/birth', JSON.stringify(birth)); S.ingest('darkfactory/sensors/v1/main/C1', JSON.stringify(batch(20, 1e6))); S.close();
+  S = make(); S.ingest('darkfactory/sensors/v1/main/C1', JSON.stringify(batch(1, 2e6)));
   const active = S.route('GET', '/api/sensors/v1/alarms', new URLSearchParams({ active: '1' })).body.alarms; S.close();
   check('활성 경보 0', active.length === 0, `활성 ${active.length}`);
 }

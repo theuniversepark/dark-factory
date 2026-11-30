@@ -1,35 +1,35 @@
-# 피지컬AI 실증 메타팩토리 — 레거시 → 자동화 → 피지컬AI 자율공장 시뮬레이터
+# 피지컬AI 실증 다크팩토리 — 레거시 → 자동화 → 피지컬AI 자율공장 시뮬레이터
 
-**▶ 웹 버전 바로 실행: https://theuniversepark.github.io/meta-factory/** (설치 없이 브라우저에서 실행 · Claude 연동과 MQTT 발행은 맥·윈도우 앱 또는 `npm start`에서)
+**▶ 웹 버전 바로 실행: https://theuniversepark.github.io/dark-factory/** (설치 없이 브라우저에서 실행 · Claude 연동과 MQTT 발행은 맥·윈도우 앱 또는 `npm start`에서)
 
 웹 브라우저에서 실행되는 3D 공장 시뮬레이션 에이전트입니다. 사용한 오픈소스와 출처는 [OPEN_SOURCE.md](OPEN_SOURCE.md)를 보세요.
 
-## 맥 앱 (Meta-Factory.app)
+## 맥 앱 (Dark-Factory.app)
 ```bash
-npm run package     # → dist/Meta-Factory-darwin-arm64/Meta-Factory.app (Apple Silicon)
+npm run package     # → dist/Dark-Factory-darwin-arm64/Dark-Factory.app (Apple Silicon)
 npm run app         # 패키징 없이 개발용으로 바로 실행
 ```
-- `Meta-Factory.app`을 응용 프로그램 폴더로 옮겨 쓰면 됩니다. 앱 안에 서버와 Three.js가 모두 들어 있어 따로 설치할 것이 없습니다.
-- Claude API 키는 **⚙ 버튼 또는 ⌘,** 에서 입력합니다. 키는 macOS 키체인(safeStorage)으로 암호화되어 `~/Library/Application Support/Meta-Factory/`에 저장되고, 화면(렌더러)으로는 전달되지 않습니다.
+- `Dark-Factory.app`을 응용 프로그램 폴더로 옮겨 쓰면 됩니다. 앱 안에 서버와 Three.js가 모두 들어 있어 따로 설치할 것이 없습니다.
+- Claude API 키는 **⚙ 버튼 또는 ⌘,** 에서 입력합니다. 키는 macOS 키체인(safeStorage)으로 암호화되어 `~/Library/Application Support/Dark-Factory/`에 저장되고, 화면(렌더러)으로는 전달되지 않습니다.
 - 내장 서버는 127.0.0.1의 임의 포트에서만 열립니다.
 - 개발자 서명이 없는 ad-hoc 서명 앱입니다. 이 Mac에서 직접 빌드한 앱은 바로 열립니다. 다른 Mac으로 옮기면 처음 한 번은 Finder에서 우클릭 → 열기가 필요합니다.
 
-## 윈도우 앱 (Meta-Factory.exe)
+## 윈도우 앱 (Dark-Factory.exe)
 
-**⬇ 내려받기: [Meta-Factory-win32-x64.zip](https://github.com/theuniversepark/meta-factory/releases/latest/download/Meta-Factory-win32-x64.zip)** (64비트 윈도우 10·11 · 약 214MB · [릴리스 페이지](https://github.com/theuniversepark/meta-factory/releases/latest))
+**⬇ 내려받기: [Dark-Factory-win32-x64.zip](https://github.com/theuniversepark/dark-factory/releases/latest/download/Dark-Factory-win32-x64.zip)** (64비트 윈도우 10·11 · 약 214MB · [릴리스 페이지](https://github.com/theuniversepark/dark-factory/releases/latest))
 
 1. zip을 우클릭 → **모두 압축 풀기** 합니다.
-2. `Meta-Factory-win32-x64` 폴더를 **통째로** 원하는 곳(예: `C:\Meta-Factory`)에 둡니다. `Meta-Factory.exe`만 따로 복사하면 실행되지 않습니다(같은 폴더의 `resources`·DLL이 필요).
-3. `Meta-Factory.exe`를 실행합니다. 처음 한 번 **「Windows의 PC 보호」** 창이 뜨면 **추가 정보 → 실행** 을 누릅니다(코드 서명 인증서가 없는 앱이라 뜨는 경고).
+2. `Dark-Factory-win32-x64` 폴더를 **통째로** 원하는 곳(예: `C:\Dark-Factory`)에 둡니다. `Dark-Factory.exe`만 따로 복사하면 실행되지 않습니다(같은 폴더의 `resources`·DLL이 필요).
+3. `Dark-Factory.exe`를 실행합니다. 처음 한 번 **「Windows의 PC 보호」** 창이 뜨면 **추가 정보 → 실행** 을 누릅니다(코드 서명 인증서가 없는 앱이라 뜨는 경고).
 
 - 설치 프로그램이 아니라 관리자 권한·Node.js 설치가 필요 없습니다. 앱 안에 서버와 Three.js가 모두 들어 있습니다.
-- Claude API 키는 **⚙ 버튼 또는 Ctrl+,** (메뉴 파일 › Agent API 키 설정…)에서 입력합니다. 키는 윈도우 데이터 보호(DPAPI)로 암호화되어 `%APPDATA%\Meta-Factory\`에 저장됩니다. 녹화·에피소드·센서 DB는 `%APPDATA%\Meta-Factory\data\`에 쌓입니다.
+- Claude API 키는 **⚙ 버튼 또는 Ctrl+,** (메뉴 파일 › Agent API 키 설정…)에서 입력합니다. 키는 윈도우 데이터 보호(DPAPI)로 암호화되어 `%APPDATA%\Dark-Factory\`에 저장됩니다. 녹화·에피소드·센서 DB는 `%APPDATA%\Dark-Factory\data\`에 쌓입니다.
 - 내장 서버는 127.0.0.1에서만 열려 보통 방화벽 허용 창이 뜨지 않습니다.
 - 영상을 MP4로 저장하려면 ffmpeg를 설치합니다: `winget install Gyan.FFmpeg` (없으면 WebM으로 저장).
-- 직접 빌드: `npm run package:win` → `dist/Meta-Factory-win32-x64/` (맥에서도 빌드됩니다).
+- 직접 빌드: `npm run package:win` → `dist/Dark-Factory-win32-x64/` (맥에서도 빌드됩니다).
 - ※ 맥에서 빌드해 앱 내용이 맥 앱과 같음을 확인한 상태이며, 실제 윈도우 PC 실행 확인은 진행 중입니다. 자세한 설치·제거·문제 해결은 [사용자 가이드 1.3절](docs/USER_GUIDE.md#13-윈도우-앱-설치첫-실행)을 보세요.
 
-## 메타팩토리 3 Zone 배치 (서버실 ↔ AMR 스테이션 사이)
+## 다크팩토리 3 Zone 배치 (서버실 ↔ AMR 스테이션 사이)
 서버실(뒤)과 AMR 스테이션(앞) 사이에 Zone 세 개가 앞뒤로 공존하도록 건물을 넓혔습니다 (배치 상수: `js/zonedefs.js`, 3D·흐름: `js/zones.js`).
 
 ```
@@ -52,18 +52,18 @@ npm run app         # 패키징 없이 개발용으로 바로 실행
 - **셀 배치 기준 (왼쪽 AMR 도로)**: 세 Zone의 AMR 진입로를 왼쪽 세로 통로(x −35.5) 바로 오른쪽 줄에 맞췄습니다 — 정밀조립·유연생산은 진입로 x −30.6 · 투입구 x −28, 적응가공은 정밀조립Zone AMR 출동로(x −30.6)가 바로 왼쪽을 지나므로 다음 줄(진입로 x −27.6 · 투입구 x −25).
   셀 중심 간격은 극단적으로 줄이지 않고 8 ~ 11.5m(셀 4.6m 사이 통로 3.4m 이상, 대각 이동·합류 차로 확보)로 맞췄습니다. 정밀조립Zone은 10 ~ 13m → 9 ~ 11.5m로 줄여 투입~적재가 56m → 51m, AMR 복귀로가 x 31.2 → 26.2로 당겨졌고, 적응가공Zone은 정밀조립Zone 복귀로와 2.7m 떨어지도록 함께 줄였습니다.
   시간당 생산(정밀조립Zone, 1시간 × 시드 2): 레거시 315 → 324 · 자동화 415 → 417 · 피지컬AI 451 → 468, 적응가공Zone 196 → 199(자동화). 유연생산Zone은 용접 셀 사이클(109초)이 병목이라 그대로입니다.
-- 왼쪽 패널 **메타팩토리 3 Zone** 카드: 전체 · 유연생산 · 정밀조립 · 적응가공 카메라 바로가기와 Zone별 생산 현황.
+- 왼쪽 패널 **다크팩토리 3 Zone** 카드: 전체 · 유연생산 · 정밀조립 · 적응가공 카메라 바로가기와 Zone별 생산 현황.
 - CCTV·5G 배치는 넓어진 건물 전체와 확장 Zone 셀(시야 가림)을 반영해 다시 계산합니다. 에이전트 판단·KPI·AAS/MQTT 발행은 지금처럼 정밀조립Zone 대상입니다.
 
 ## 웹 버전 (GitHub Pages)
-설치 없이 브라우저에서 바로 실행: **https://theuniversepark.github.io/meta-factory/**
+설치 없이 브라우저에서 바로 실행: **https://theuniversepark.github.io/dark-factory/**
 - `main` 브랜치 루트를 그대로 서비스합니다(`.nojekyll`). 푸시하면 1~2분 뒤 반영됩니다.
 - 서버가 없으므로 Claude 연동(운영 에이전트·자연어 공정 설계)과 MQTT 발행은 쓸 수 없고, 정책 기반 에이전트로 운영합니다(`*.github.io`에서 열면 자동으로 이 모드).
 - 3D 운영, 단계 전환, 로봇 텔레메트리, 데이터 수집, 파일 저장(JSON·XML·RDF·CSV·AutomationML, 로봇별 AASX 등)은 모두 됩니다.
 
 ## 브라우저로 실행
 ```bash
-cd /Users/jin/Projects/meta-factory
+cd /Users/jin/Projects/dark-factory
 cp .env.example .env            # ANTHROPIC_API_KEY=sk-ant-... 입력 (Claude 에이전트용, 선택)
 npm start                       # = node server.mjs → http://localhost:8780
 ```
@@ -141,12 +141,12 @@ ES 모듈을 쓰기 때문에 `index.html`을 파일로 바로 열면 동작하�
 - **인시던트도 FacOS A2A로** (1.0.87): 존 오케스트레이터(`js/orchestrator.js`, 이전 표기 「공장 오케스트레이터」)가 인시던트를 맡고, 단계마다 A2A에 남김 — 셀 OCS → 존 보고(`incident.report`) · 존 → 셀/실행 자원(`res:{존}`) 명령 · 존 → 공장 종료 보고(`incident.close`) · P1·P2는 열리는 즉시 공장 보고, P1이면 공장이 다른 존에 방송. 존 간 메시지 탭 「인시던트」 필터.
 - **FacOS 기록 서버 저장** (1.0.87, `server/facos-store.mjs`): UNS로 나가는 FacOS 메시지(실행 시작 · 계획 버전 · 오더 · 결정 · A2A)를 데이터 폴더 `facos/<run>.jsonl`에 실행별로 쌓음(최근 50개 실행 · `FACOS_KEEP_RUNS`). 조회 `GET /api/facos/v1/status · runs · events?run=&type=&since=&limit= · decisions · orders · plans · export` · 존 간 메시지 탭 「⬇ 서버 기록」.
 - **표기 통일** (1.0.87): FACOS · facOS · Factory OS 계층 → **FacOS** · 인시던트 쪽 오케스트레이터 → **존 오케스트레이터**.
-- **UNS (ISA-95 통합 네임스페이스)**: FacOS 상태·오더(OperationsRequest)·결정·A2A · 존 · 셀 OCS · 명령 4단(`cmd → cmd/ack → cmd/exec → cmd/done`, 같은 correlationId) · 설비 요약을 `camtic/metafactory/{존}/{셀}/…` 트리로 발행(`js/uns.js`). 상태는 retain + 바뀔 때만(Report by Exception). 발행이 15초(`UNS_DEAD_S`) 끊기면 게이트웨이가 `_facos/state`를 online:false로 바꾸고, 다시 붙으면 rebirth로 모든 상태를 다시 보냄. 오케스트레이터 창 「UNS 토픽 트리」 탭에서 트리·마지막 메시지 확인(웹 버전은 발행 없이 트리만). 기존 OPC UA·AAS·평면 토픽은 그대로 병행.
+- **UNS (ISA-95 통합 네임스페이스)**: FacOS 상태·오더(OperationsRequest)·결정·A2A · 존 · 셀 OCS · 명령 4단(`cmd → cmd/ack → cmd/exec → cmd/done`, 같은 correlationId) · 설비 요약을 `camtic/darkfactory/{존}/{셀}/…` 트리로 발행(`js/uns.js`). 상태는 retain + 바뀔 때만(Report by Exception). 발행이 15초(`UNS_DEAD_S`) 끊기면 게이트웨이가 `_facos/state`를 online:false로 바꾸고, 다시 붙으면 rebirth로 모든 상태를 다시 보냄. 오케스트레이터 창 「UNS 토픽 트리」 탭에서 트리·마지막 메시지 확인(웹 버전은 발행 없이 트리만). 기존 OPC UA·AAS·평면 토픽은 그대로 병행.
   - **현장 로봇 업링크** (1.0.96): 현장 이벤트를 감지한 로봇 · 대응 로봇 · 추적 사족보행이 보낸 메시지를 `{존}/_field/{자산 ID}/detect · clip · ack · status · track · done`으로 발행(`sim.fieldTx` → `js/uns.js`). 감지는 추론 결과 · 위치를 바로, 앞뒤 10초 영상 클립을 10초 뒤 · 대응 로봇은 배정 응답 뒤 2초마다 status(retain · 위치 · 속도 · 배터리 · 현장까지 거리) · 추적 사족보행 status에는 진입자 거리 · 최소 거리 · 행동 · 동선 · 출구, 행동 보고마다 track · 끝나면 done.
   - **현장 대응 팝업** (`js/fieldpop.js`): 현장 이벤트가 감지되면 화면 아래에 🔍 감지 로봇(처음 본 로봇 카메라 · CCTV 실시간 영상) · 🚑 대응 로봇 · 🐕 추적 사족보행 창을 띄워 영상 · 상태 · 「📡 서버 전송」(위 업링크 메시지 · 토픽 · 크기)을 보여 줌. 추적 창에는 진입자 동선 지도. 해결 8초 뒤 닫힘 · 창마다 접기(–) · 닫기(✕).
-  - **Sparkplug B 엣지** (`server/sparkplug-b.mjs` · `server/sparkplug-edge.mjs`): 존마다 엣지 노드(edge-main …)가 셀을 디바이스로 NBIRTH → DBIRTH → DDATA(바뀐 메트릭만 · alias) · NDEATH는 LWT. 주 호스트 `metafactory-uns-bridge`(STATE retain)가 seq 누락이면 Rebirth를 요청하고, `{존}/{셀}/telemetry`(값 + `_sparkplug` 출처) · `{존}/{셀}/edge`(online)로 옮김. `UNS_SPARKPLUG=off`로 끔.
+  - **Sparkplug B 엣지** (`server/sparkplug-b.mjs` · `server/sparkplug-edge.mjs`): 존마다 엣지 노드(edge-main …)가 셀을 디바이스로 NBIRTH → DBIRTH → DDATA(바뀐 메트릭만 · alias) · NDEATH는 LWT. 주 호스트 `darkfactory-uns-bridge`(STATE retain)가 seq 누락이면 Rebirth를 요청하고, `{존}/{셀}/telemetry`(값 + `_sparkplug` 출처) · `{존}/{셀}/edge`(online)로 옮김. `UNS_SPARKPLUG=off`로 끔.
   - **접근 권한(ACL)** (`server/uns-acl.mjs`): 읽기는 모두, 쓰기는 역할·존별 — 익명 = 읽기 전용 · `operator` = 모든 존 명령 요청 · `zone-{존}` = 자기 존만 · 엣지·호스트 = 자기 Sparkplug 토픽만. UNS 상태 토픽은 앱만 발행(위조 불가). 계정은 데이터 폴더 `uns/acl.json`(처음 실행 때 무작위 비밀번호 · 앱은 키체인·DPAPI 암호화) · UNS 탭에서 비밀번호 보기. `UNS_ACL=off` · `UNS_ACL_ANON=none`.
-  - **외부 명령 요청**: `camtic/metafactory/{존}/{셀|_zone}/cmd/request` `{"code":"SPEED","arg":75,"reason":"…","correlationId":"OP-1","responseTopic":"…","expirySec":30}` → 게이트웨이 대기열 → 화면 FacOS 명령 경로(셀 OCS 검증) → 명령 4단(같은 correlationId · 요청자 응답 토픽에도 접수·완료). 잘못된 요청 · 다른 존 · 만료는 `cmd/done` result:rejected + 사유. 명령은 정밀조립Zone만.
+  - **외부 명령 요청**: `camtic/darkfactory/{존}/{셀|_zone}/cmd/request` `{"code":"SPEED","arg":75,"reason":"…","correlationId":"OP-1","responseTopic":"…","expirySec":30}` → 게이트웨이 대기열 → 화면 FacOS 명령 경로(셀 OCS 검증) → 명령 4단(같은 correlationId · 요청자 응답 토픽에도 접수·완료). 잘못된 요청 · 다른 존 · 만료는 `cmd/done` result:rejected + 사유. 명령은 정밀조립Zone만.
   - **MQTT 5**: 내장 aedes는 MQTT 3.1.1만 받으므로 외부 브로커(Mosquitto 2 · HiveMQ 등)로 MQTT 5 브리지 — 앱 UNS 탭 「MQTT 5 브로커 연결」에서 주소 · 계정 · 비밀번호 · 버전을 넣고 켬(데이터 폴더 `uns/bridge.json`, 비밀번호는 키체인·DPAPI 암호화 · 내장 브로커 자신에는 연결 금지). 환경변수 `MQTT_BRIDGE_URL`(+ `MQTT_BRIDGE_VERSION` · `MQTT_BRIDGE_USER` · `MQTT_BRIDGE_PASSWORD`)이 있으면 그것이 우선. 맥 시험: `brew install mosquitto && brew services start mosquitto` → `mqtt://127.0.0.1:1883` — Correlation Data · Response Topic · Message Expiry · Content Type · User Property를 싣고, 외부 브로커로 들어온 MQTT 5 명령 요청의 속성을 읽음.
   - **품질 표본**: 제품 판정마다 `{존}/_zone/quality`.
 - **Manufacturing Agent (정밀조립 로컬 오케스트레이터)**: 존 에이전트 Field Logistics(운반 AMR) · 정비 · 품질 · 흐름(혼합형 다중일 때) + 반사 규칙의 제안을 승인 · **수량 정산** `고유 투입 = 공정중 + 합격대기 + HOLD·재작업 + 인계완료 + 폐기`(시리얼 단위) · 오더 진행·납기 위험 감시 · 공장 에스컬레이션. 불량 보충 투입은 같은 오더(예: 투입 103 = 양품 100 + 폐기 3).
@@ -281,7 +281,7 @@ AMR이 구분 적재장 입구(경로 끝)에서 **가운데 정지 구간까지
 - Claude 해석 경로: 브라우저가 공장 스냅샷(JSON)과 해석 못 한 문장을 서버로 보내고, 서버(`server/llm-agent.mjs`)가 strict 도구(issue_command·set_mix·투입·정비 등)로 Claude와 도구 루프를 돌리며 스냅샷 기준으로 조치를 검증합니다. 승인된 조치는 브라우저가 다시 검증한 뒤 적용합니다. effort `medium`, 거절 대비 서버측 폴백(`fallbacks: "default"`). 해석 횟수와 추정 비용이 패널에 표시되고, API 키는 서버에만 있습니다.
 - "3단계 8시간 비교"는 속도 때문에 정책 기반 에이전트로 계산합니다.
 
-## 메타팩토리 테스트베드 · 정밀조립Zone (기본 라인, 혼류)
+## 다크팩토리 테스트베드 · 정밀조립Zone (기본 라인, 혼류)
 도어트림과 e-axle을 한 Zone에서 동시에 생산합니다.
 
 ```
@@ -317,12 +317,12 @@ AMR이 구분 적재장 입구(경로 끝)에서 **가운데 정지 구간까지
 - **이동 로봇 전송 경로 (Private 5G)**: AMR·AGV·자율 지게차·휴머노이드·사족보행·드론·AMMR의 AAS·OPC UA 메시지는 그 로봇의 5G 모뎀 → Private 5G 업링크 → 5GC UPF → MQTT 브로커로 갑니다(DAPS 핸드오버로 끊김·유실 0, 아래 'Private 5G 특화망'). 설비·셀처럼 고정된 자산은 유선(공장 LAN)입니다.
 - **수집**: 수집 주기(기본 10초, 시뮬레이션 시간)마다 모든 자산의 값을 한 시각으로 묶어 기록하고, 운영 로그는 발생 시각 그대로 이벤트로 기록합니다. 최근 6000회차를 보관합니다.
 - **AAS 스키마 설계 기준**: 어떤 규격·기준으로 서브모델과 속성을 정했는지, 한계와 다음 단계는 [docs/AAS_SCHEMA.md](docs/AAS_SCHEMA.md)에 정리했습니다.
-- **AAS 모델** (IDTA Part 1 메타모델 — 기본 **v3.1**, 저장 옵션 v3.0): 자산마다 AAS 하나 — 라인, 설비·셀, 셀 로봇(관절·TCP), 운반 AMR, AGV/지게차, 휴머노이드, 사족보행, 정비로봇. 서브모델은 Nameplate · TechnicalData · OperationalData(실시간 값) · TimeSeries(IDTA 02008). 제조사명은 "Meta-Factory 가상 자산"입니다.
+- **AAS 모델** (IDTA Part 1 메타모델 — 기본 **v3.1**, 저장 옵션 v3.0): 자산마다 AAS 하나 — 라인, 설비·셀, 셀 로봇(관절·TCP), 운반 AMR, AGV/지게차, 휴머노이드, 사족보행, 정비로봇. 서브모델은 Nameplate · TechnicalData · OperationalData(실시간 값) · TimeSeries(IDTA 02008). 제조사명은 "Dark-Factory 가상 자산"입니다.
 - **OPC UA PubSub over MQTT** (OPC UA Part 14, JSON 인코딩, MQTT 전송): 서버에 내장 MQTT 브로커(aedes)가 `mqtt://127.0.0.1:1885`에서 실행됩니다.
-  - 데이터: `opcua/json/data/metafactory/MetaFactory/<자산 id>` — NetworkMessage(`ua-data`) 안의 DataSetMessage(`ua-keyframe`), 필드마다 `Value`·`SourceTimestamp`
-  - 메타데이터: `opcua/json/metadata/metafactory/MetaFactory/<자산 id>` (retain) — DataSetMetaData(필드 이름·BuiltInType·단위)와 AAS id·서브모델 id·idShort·semanticId
-  - 이벤트: `opcua/json/data/metafactory/MetaFactory/Events` (`ua-event`), AAS 구조: `aas/metafactory/environment` (retain)
-  - 상위 명령: `opcua/json/data/metafactory/MetaFactory/Commands` — 명령 상태가 바뀔 때마다(전송·수신 확인·실행·완료/거부) CommandId·Code·Target·Argument·Issuer·Reason·State 필드
+  - 데이터: `opcua/json/data/darkfactory/DarkFactory/<자산 id>` — NetworkMessage(`ua-data`) 안의 DataSetMessage(`ua-keyframe`), 필드마다 `Value`·`SourceTimestamp`
+  - 메타데이터: `opcua/json/metadata/darkfactory/DarkFactory/<자산 id>` (retain) — DataSetMetaData(필드 이름·BuiltInType·단위)와 AAS id·서브모델 id·idShort·semanticId
+  - 이벤트: `opcua/json/data/darkfactory/DarkFactory/Events` (`ua-event`), AAS 구조: `aas/darkfactory/environment` (retain)
+  - 상위 명령: `opcua/json/data/darkfactory/DarkFactory/Commands` — 명령 상태가 바뀔 때마다(전송·수신 확인·실행·완료/거부) CommandId·Code·Target·Argument·Issuer·Reason·State 필드
   - 외부 PC에서 받으려면 `MQTT_HOST=0.0.0.0 npm start`, 사내 브로커로도 보내려면 `MQTT_BRIDGE_URL=mqtt://브로커:1883`. 포트는 `MQTT_PORT`. MQTT Explorer 등에서 `opcua/json/#`를 구독해 확인합니다.
   - 서버 없이(정적 파일로) 열면 수집·저장만 합니다.
 - **저장**: 현재까지 수집한 데이터를 파일로 내려받습니다.
@@ -342,8 +342,8 @@ AMR이 구분 적재장 입구(경로 끝)에서 **가운데 정지 구간까지
 
 ### 영상 MP4 저장 (ffmpeg)
 `server/video-convert.mjs` — 로봇 카메라·CCTV 영상을 ffmpeg로 **MP4(H.264 · yuv420p · faststart)**로 저장합니다. 이 컴퓨터에 설치된 ffmpeg를 씁니다(`FFMPEG_PATH` → Homebrew `/opt/homebrew/bin/ffmpeg` → `~/.local/bin` → PATH, 앱에 포함하지 않음). ffmpeg가 없으면 지금처럼 WebM으로만 저장합니다.
-- **녹화 영상 보관 한도** (`server/app-server.mjs` `VIDEO_LIMITS`, 환경 변수로 변경): 원본 WebM 구간 수 — CCTV `METAFACTORY_CCTV_KEEP` · 로봇 카메라 `METAFACTORY_ROBOTCAM_KEEP`(기본 각 576구간 ≈ 48시간), MP4(전체 + 카메라별) 구간 수 `METAFACTORY_MP4_KEEP`(기본 144구간 ≈ 12시간), **전체 용량**(원본 + MP4 + 색인) — CCTV `METAFACTORY_CCTV_MAX_MB`(기본 4GB) · 로봇 카메라 `METAFACTORY_ROBOTCAM_MAX_MB`(기본 8GB). 용량을 넘으면 오래된 구간의 MP4부터 지우고, 그래도 넘으면 오래된 구간을 통째로 지웁니다(저장·변환할 때마다, 서버 시작 3초 뒤). 실제 5분 구간 크기(CCTV 약 20MB · 로봇 카메라 약 44MB)로 한도까지 쌓이면 CCTV 약 4.0GB · 로봇 카메라 약 8.2GB → 용량 한도가 그 안으로 묶습니다. 서버 시작 때 MP4가 없는 구간(변환 기능 이전 녹화 등)은 차례로 MP4로 변환합니다. `/api/cctv` · `/api/robotcam`은 **실제 용량**(원본 · MP4 · 카메라별 MP4)과 구간 수 · MP4 구간 수 · 한도를 돌려주고, CCTV 정보 창 아래 줄과 로봇 정보 창 영상 아래에 "서버 보관 N구간 · 용량 / 한도"로 표시됩니다. 검증: `tests/episodekeep.mjs`(녹화 영상 3개 항목).
-- **자동 녹화 구간 → MP4**: 로봇 카메라(`data/robotcam/`)·CCTV(`data/cctv/`) 5분 구간이 서버에 저장되면 차례로(한 번에 하나씩) 변환합니다 — ① 전체 분할 영상 `<구간>.mp4`, ② 칸 색인대로 잘라 낸 **카메라별 MP4** `<구간>/<로봇>_<카메라>.mp4`(예: `HM-M1_handL.mp4` · `AM-01_front.mp4` · `CC-04_view.mp4`, 칸 크기 그대로 256×144·288×162), 변환 결과 `<구간>.mp4.json`. 한 번 디코드해 split → crop으로 카메라 여럿을 함께 만듭니다. 크기: 비트레이트 상한(전체 400kbps · 카메라 칸 40kbps, 2fps)으로 5분 구간 전체 약 9MB + 카메라별 합 약 37MB. MP4는 144구간(약 12시간, `METAFACTORY_MP4_KEEP`) 보관하고 원본 WebM은 576구간 보관합니다.
+- **녹화 영상 보관 한도** (`server/app-server.mjs` `VIDEO_LIMITS`, 환경 변수로 변경): 원본 WebM 구간 수 — CCTV `DARKFACTORY_CCTV_KEEP` · 로봇 카메라 `DARKFACTORY_ROBOTCAM_KEEP`(기본 각 576구간 ≈ 48시간), MP4(전체 + 카메라별) 구간 수 `DARKFACTORY_MP4_KEEP`(기본 144구간 ≈ 12시간), **전체 용량**(원본 + MP4 + 색인) — CCTV `DARKFACTORY_CCTV_MAX_MB`(기본 4GB) · 로봇 카메라 `DARKFACTORY_ROBOTCAM_MAX_MB`(기본 8GB). 용량을 넘으면 오래된 구간의 MP4부터 지우고, 그래도 넘으면 오래된 구간을 통째로 지웁니다(저장·변환할 때마다, 서버 시작 3초 뒤). 실제 5분 구간 크기(CCTV 약 20MB · 로봇 카메라 약 44MB)로 한도까지 쌓이면 CCTV 약 4.0GB · 로봇 카메라 약 8.2GB → 용량 한도가 그 안으로 묶습니다. 서버 시작 때 MP4가 없는 구간(변환 기능 이전 녹화 등)은 차례로 MP4로 변환합니다. `/api/cctv` · `/api/robotcam`은 **실제 용량**(원본 · MP4 · 카메라별 MP4)과 구간 수 · MP4 구간 수 · 한도를 돌려주고, CCTV 정보 창 아래 줄과 로봇 정보 창 영상 아래에 "서버 보관 N구간 · 용량 / 한도"로 표시됩니다. 검증: `tests/episodekeep.mjs`(녹화 영상 3개 항목).
+- **자동 녹화 구간 → MP4**: 로봇 카메라(`data/robotcam/`)·CCTV(`data/cctv/`) 5분 구간이 서버에 저장되면 차례로(한 번에 하나씩) 변환합니다 — ① 전체 분할 영상 `<구간>.mp4`, ② 칸 색인대로 잘라 낸 **카메라별 MP4** `<구간>/<로봇>_<카메라>.mp4`(예: `HM-M1_handL.mp4` · `AM-01_front.mp4` · `CC-04_view.mp4`, 칸 크기 그대로 256×144·288×162), 변환 결과 `<구간>.mp4.json`. 한 번 디코드해 split → crop으로 카메라 여럿을 함께 만듭니다. 크기: 비트레이트 상한(전체 400kbps · 카메라 칸 40kbps, 2fps)으로 5분 구간 전체 약 9MB + 카메라별 합 약 37MB. MP4는 144구간(약 12시간, `DARKFACTORY_MP4_KEEP`) 보관하고 원본 WebM은 576구간 보관합니다.
 - **AAS 영상 링크 = MP4**: AAS 저장 때 진행 중 구간을 마감하고 MP4 변환이 끝나기를 기다린 뒤, VideoRecordings의 File `Video`를 **그 카메라만 잘라 낸 MP4**(video/mp4, `http://127.0.0.1:47625/videos/robotcam/<구간>/<로봇>_<카메라>.mp4`)로, 원본 분할 WebM은 File `SourceVideo`로 넣습니다. `LocalPath`는 MP4 로컬 경로, AASX 링크 파일(.url)도 MP4를 가리킵니다 — 받는 쪽은 칸을 자르지 않고 바로 재생합니다. 공장 자산(CCTV)에는 전체 분할 MP4와 카메라 44대 각각의 MP4 링크가 들어갑니다.
 - **CCTV 정보 창**: **⏺ 이 카메라 녹화**는 정지하면 서버 ffmpeg로 `CCTV_<카메라>_<날짜시각>.mp4`(화질 우선 CRF 23)로 바꿔 로컬 파일로 저장하고, **⬇ 전체 CCTV 최근 녹화 (MP4)**는 최근 구간 MP4와 색인을 저장합니다. 창 아래 줄에 "MP4 저장 (ffmpeg 버전 — 전체 + 카메라별)"이 표시됩니다. 서버 API: `GET /api/convert?kind=robotcam|cctv&id=<구간>`(변환 완료까지 대기), `POST /api/clip-mp4`(WebM → MP4), `GET /videos/<종류>/<구간>/<파일>.mp4`, `/api/status`의 `ffmpeg`(사용 가능 · 버전).
 - 검증: `npm test`(tests/mp4.mjs, 10개 항목 · ffmpeg 없으면 건너뜀) — ffmpeg 찾기, 카메라별 파일 이름 규칙(서버 = 화면), 상태 표시, 구간 변환(전체 + 카메라별), H.264·yuv420p, 카메라별 MP4 = 칸 크기, 링크 주소로 내려받기, 재변환 안 함, 개별 녹화 → MP4, 잘못된 경로 거부. 맥 앱 화면에서 로봇 카메라 70대 구간마다 카메라별 MP4 70개가 만들어지고 AAS JSON 영상 링크가 카메라별 MP4를 가리키는 것, CCTV 개별 녹화(640×360)·전체 최근 녹화(2592×844)가 H.264 MP4로 저장되는 것을 ffprobe로 확인했습니다.
@@ -399,7 +399,7 @@ AMR이 구분 적재장 입구(경로 끝)에서 **가운데 정지 구간까지
 ### CCTV 영상 저장 — 전체 자동 녹화(NVR) · 개별 저장
 `js/cctvrec.js` — 영상은 시뮬레이션 장면을 각 CCTV 시점으로 렌더한 것을 브라우저 MediaRecorder로 WebM(VP9) 파일로 만듭니다.
 - **전체 자동 녹화 (NVR)**: 운전을 시작하면 설치된 CCTV **전체(정밀조립Zone 44대)**의 분할 화면을 그대로 계속 녹화합니다. 전광판과 같은 배치이고, AI 검출 상자·카메라 ID·위치·시각이 영상에 함께 들어가며, 머리 띠에 REC · 카메라 수 · 공장 단계 · UTC 시각 · 구간 번호를 표시합니다. 2fps · 가로 2592px(칸 288×162) · **5분 구간 파일**로 끊어 저장합니다(구간 약 40MB).
-  - 맥 앱·`node server.mjs`: 구간이 끝날 때마다 서버 `data/cctv/<실행ID>_cctv_<번호>.webm`에 저장합니다(맥 앱은 `~/Library/Application Support/Meta-Factory/data/cctv/`, `METAFACTORY_DATA_DIR`로 변경). 보관 한도(원본 576구간 · MP4 144구간 · 전체 4GB — 아래 '녹화 영상 보관 한도')를 넘으면 오래된 것부터 지웁니다. `GET /api/cctv`로 구간 수·용량을 봅니다.
+  - 맥 앱·`node server.mjs`: 구간이 끝날 때마다 서버 `data/cctv/<실행ID>_cctv_<번호>.webm`에 저장합니다(맥 앱은 `~/Library/Application Support/Dark-Factory/data/cctv/`, `DARKFACTORY_DATA_DIR`로 변경). 보관 한도(원본 576구간 · MP4 144구간 · 전체 4GB — 아래 '녹화 영상 보관 한도')를 넘으면 오래된 것부터 지웁니다. `GET /api/cctv`로 구간 수·용량을 봅니다.
   - 구간마다 **카메라 배치 색인** `<구간>.json`을 같이 남깁니다 — 카메라 ID · 위치 · 영상 속 칸 좌표(`rect` = x, y, 폭, 높이 px) · 시작·끝 시각 · fps. 칸을 잘라 카메라별 영상으로 나눌 수 있습니다(예: `ffmpeg -i 구간.webm -filter:v "crop=288:162:0:34" CC-01.mp4`).
   - 서버가 없는 웹 버전(GitHub Pages)은 브라우저에 최근 2구간을 보관하고 CCTV 정보 창에서 내려받습니다. 레거시 공장(전광판 없음)도 CCTV 녹화는 같이 합니다. 공유 페이지(Claude 아티팩트)는 파일 저장이 막혀 녹화하지 않습니다.
 - **개별 저장 (CCTV 정보 창)**: CCTV를 누르면 뜨는 창의 영상 아래에 저장 버튼이 있습니다.
@@ -529,10 +529,10 @@ AMR이 구분 적재장 입구(경로 끝)에서 **가운데 정지 구간까지
 ## 패킷 덤프 (pcap · Wireshark) — AAS → OPC UA → MQTT → TCP/IP
 **📡 데이터 연동 → 📦 패킷 덤프**에서 캡처를 시작하면, 로봇·설비·CCTV가 보내는 데이터(영상 포함)를 **AAS → OPC UA PubSub JSON → MQTT 5 → TCP → IPv4 → Ethernet** 패킷으로 만들어 기록하고 **`.pcap`(libpcap) 파일**로 저장합니다 (`js/pcap.js`). Wireshark·tcpdump에서 그대로 열리고 포트 1883이 MQTT로 디코딩됩니다.
 - **캡처 지점**: MQTT 브로커 NIC `10.20.0.10:1883` — **양방향** 전부.
-  - 클라이언트 → 브로커: TCP 3-way 핸드셰이크(SYN, MSS 1460 옵션), CONNECT(클라이언트 ID `metafactory-<자산>`), SUBSCRIBE, PUBLISH(QoS 1), PINGREQ.
+  - 클라이언트 → 브로커: TCP 3-way 핸드셰이크(SYN, MSS 1460 옵션), CONNECT(클라이언트 ID `darkfactory-<자산>`), SUBSCRIBE, PUBLISH(QoS 1), PINGREQ.
   - 브로커 → 클라이언트: SYN/ACK, CONNACK, SUBACK, PUBACK, **구독자에게 PUBLISH 전달**(QoS 1, 구독자 PUBACK), PINGRESP.
 - **MQTT 5 형식**(1.0.89, 내장 브로커 Mosquitto MQTT 5와 맞춤): CONNECT 프로토콜 레벨 5 · 모든 가변 헤더에 속성 영역 · CONNACK(사유 0x00 · Topic Alias Maximum 10) · PUBACK 사유 코드 · SUBSCRIBE 구독 옵션 · SUBACK 사유 0x01. PUBLISH 속성 = Payload Format Indicator 1(UTF-8) + Content Type `application/json`(품질 리포트는 `application/cloudevents+json`), 상위 명령(`…/Commands`)은 Message Expiry 30초. 브로커는 속성을 그대로 실어 구독자에게 전달. Wireshark는 같은 연결의 CONNECT를 보고 MQTT v5로 해석합니다.
-- **흐름**: 각 자산이 자기 데이터(`opcua/json/data/metafactory/MetaFactory/<자산>`)를 발행 → 브로커 PUBACK → FacOS(구독 `opcua/json/#` · `aas/#`)에게 전달 → FacOS PUBACK. FacOS가 이벤트(`…/Events`)·**상위 명령**(`…/Commands`)을 발행하면 명령 토픽을 구독한 셀·로봇들에게 **다운링크** 전달. 60초 넘게 조용하면 keep-alive.
+- **흐름**: 각 자산이 자기 데이터(`opcua/json/data/darkfactory/DarkFactory/<자산>`)를 발행 → 브로커 PUBACK → FacOS(구독 `opcua/json/#` · `aas/#`)에게 전달 → FacOS PUBACK. FacOS가 이벤트(`…/Events`)·**상위 명령**(`…/Commands`)을 발행하면 명령 토픽을 구독한 셀·로봇들에게 **다운링크** 전달. 60초 넘게 조용하면 keep-alive.
 - **영상**: 캡처 중 1초마다 CCTV 한 대(320×180, AI 오버레이 포함)와 로봇 카메라 한 대(160×120)를 JPEG로 찍어 **OPC UA ua-data의 ByteString(base64)** 으로 발행(`…/Video_CCTV_CC-nn` · `…/Video_Robot_<자산>`, 필드 CameraId · Encoding · Width · Height · Place · Detections · Image). 큰 메시지는 **MSS 1460B로 TCP 분할**되고 받는 쪽이 두 세그먼트마다 ACK. 끌 수 있습니다(영상 포함 체크).
 - **주소 계획**: 브로커 10.20.0.10 · FacOS 10.20.0.20 · 설비·셀(유선 LAN) 10.20.1.x · CCTV 10.20.2.x · **이동 로봇(Private 5G) 10.45.x.x**(UPF가 준 UE 주소, 출발 MAC은 UPF). 5G 로봇 패킷 시각에는 무선 지연(약 8ms, 핸드오버 중이면 버퍼 대기만큼 더)이 반영됩니다. 시각은 공장 기준 시계(마이크로초).
 - **정확성**: IPv4 헤더·TCP(의사 헤더 포함) 체크섬, 흐름마다 끊김 없는 TCP 순서·확인 번호, MQTT 가변 길이·패킷 ID(PUBLISH ↔ PUBACK 짝). 캡처는 발행할 때만 기록하며 200MB에서 자동으로 멈춥니다. 맥 앱에서 25초(30배속) 캡처 → 18,521패킷 · 11.3MB · 영상 46프레임, tcpdump 체크섬 오류 0, 파일에서 꺼낸 영상이 실제 JPEG.
@@ -613,7 +613,7 @@ AMR이 구분 적재장 입구(경로 끝)에서 **가운데 정지 구간까지
 피지컬AI 단계에서 상단 단계 선택(레거시 › 자동화 › 피지컬AI) 왼쪽의 **🧠 VLA 학습** 버튼을 누르면 7단계 흐름(로봇 수집 → AI-ready 정제 → 에피소드 → 서버 저장 → VLA 학습 → 평가 게이트 → 로봇 배포)과 학습·배포 이력, 로봇별 에피소드 표가 실시간으로 나옵니다. (`js/vla.js`)
 - **수집 · AI-ready 정제**: VLA 로봇(6축·협동로봇·AMMR) 15대가 작업 사이클 3번에 1번, 이동 휴머노이드 4대가 작업 2번에 1번 에피소드를 기록합니다. 5Hz로 관측(관절값·TCP 위치 mm·그리퍼·작업 단계)과 행동(다음 스텝 관절 목표)을 UTC 타임스탬프와 함께 남기고, 로봇 카메라 영상(JPEG 160×120)을 작업 단계가 바뀔 때와 1초마다 붙입니다. 각 에피소드에는 자연어 지시(예: "선반의 노란 부품을 집어 AMR 위 도어트림에 조립하라"), 성공 라벨(불량·중단이면 실패), 제품·아이템 ID, 그때의 모델 버전이 붙습니다.
 - **에피소드 파일(zip)**: LeRobot과 비슷한 구조 — `meta/info.json`(데이터 카드·관절 이름·단위·스키마), `meta/episodes.jsonl`(에피소드 요약), `data/<에피소드>.jsonl`(스텝), `videos/<에피소드>/frame_*.jpg`(카메라), `README.txt`. 표의 **⬇ 전체**(보관 중인 최근 30개)·**⬇ 1개**(최근 에피소드)로 로봇별로 내려받습니다. 공유 페이지(Claude 아티팩트)에서는 다운로드가 막혀 있어 맥 앱·웹 버전에서 받습니다.
-- **서버 저장**: 맥 앱·`node server.mjs`로 실행하면 에피소드가 끝날 때마다 서버로 올라가 `data/episodes/<로봇 ID>/<실행ID>_<에피소드>.zip`에 쌓입니다. **보관 한도**: 로봇마다 최근 500개(`METAFACTORY_EPISODE_KEEP`), 전체 3GB(`METAFACTORY_EPISODE_MAX_MB`, MB 단위) — 넘으면 오래된 것부터 지웁니다(로봇별은 저장할 때마다, 전체 용량은 서버 시작 3초 뒤와 50번 저장마다 정리 · `tests/episodekeep.mjs` — AIOS 운영 데이터 보관 한도도 같은 시험) (맥 앱은 `~/Library/Application Support/Meta-Factory/data/episodes/`, 환경 변수 `METAFACTORY_DATA_DIR`로 변경). `GET /api/episodes`로 로봇별 파일 목록을 봅니다. GitHub Pages(서버 없음)는 브라우저에 보관하고 파일로 내려받습니다.
+- **서버 저장**: 맥 앱·`node server.mjs`로 실행하면 에피소드가 끝날 때마다 서버로 올라가 `data/episodes/<로봇 ID>/<실행ID>_<에피소드>.zip`에 쌓입니다. **보관 한도**: 로봇마다 최근 500개(`DARKFACTORY_EPISODE_KEEP`), 전체 3GB(`DARKFACTORY_EPISODE_MAX_MB`, MB 단위) — 넘으면 오래된 것부터 지웁니다(로봇별은 저장할 때마다, 전체 용량은 서버 시작 3초 뒤와 50번 저장마다 정리 · `tests/episodekeep.mjs` — AIOS 운영 데이터 보관 한도도 같은 시험) (맥 앱은 `~/Library/Application Support/Dark-Factory/data/episodes/`, 환경 변수 `DARKFACTORY_DATA_DIR`로 변경). `GET /api/episodes`로 로봇별 파일 목록을 봅니다. GitHub Pages(서버 없음)는 브라우저에 보관하고 파일로 내려받습니다.
 - **학습 · 평가 · 배포 (시뮬레이션)**: 새 에피소드 200개마다(또는 **지금 학습 시작**, 5개 이상) VLA 학습 서버에서 미세조정 10 에폭(loss 곡선) → 검증 성공률이 이전 모델보다 0.3%p 이상 좋아야 통과 → 카나리 로봇 1대에 먼저 배포해 40초 모니터링 → 나머지 로봇에 3초 간격 OTA 배포. 미달이면 배포하지 않고 현재 모델을 유지하며 더 많은 에피소드를 모은 뒤 재학습합니다. 모델은 v1.0 → v1.1 → … 로 올라가고, 버전마다 VLA 셀 사이클 1.5%·불량 10%가 개선됩니다(최대 5단계). 에이전트 로그에 학습 시작·평가 결과·배포 진행이 남습니다.
 - **에피소드 카메라 영상 = MP4** (VLA 학습용): 맥 앱·`node server.mjs`(서버 + ffmpeg)에서는 에피소드를 기록하는 동안 카메라 프레임을 **스텝마다** 캡처(셀 로봇 5fps · 이동 휴머노이드 2.5fps)하고, 에피소드가 끝나면 카메라별로 서버 ffmpeg가 **H.264 MP4**(160×120 · yuv420p · 고정 fps — 캡처 사이 실제 시각 간격을 그대로 지킴, 빠진 프레임은 앞 프레임 반복)로 묶습니다. zip 안 `videos/<에피소드>/<카메라>.mp4`(6축 `wrist.mp4`, 휴머노이드·AMMR `head · handL · handR · back.mp4`), 스텝(`data/*.jsonl`)의 `observation.images.<카메라>` = **`{path, timestamp(초)}`**로 영상 프레임을 가리키고, `meta/info.json` 특징은 `dtype: video` · `video.fps` · `video.codec: h264` · `video.pix_fmt: yuv420p`(LeRobot 형식, 데이터셋 형식 v2). 서버 ffmpeg가 없으면(웹 버전) 이전처럼 JPEG 사진으로 저장합니다. 서버 API `POST /api/frames-mp4?fps=`(무압축 zip: frame_*.jpg + durations.json → MP4). 맥 앱에서 1분 남짓 운전한 에피소드 55개가 모두 카메라별 MP4가 됐습니다(예: 정비 휴머노이드 2.5fps 66초 · 셀 6축 손목 5fps 9.4초).
 - **휴머노이드·AMMR 카메라 4대 (머리 · 왼손 · 오른손 · 등)**: 셀 AMMR·휴머노이드와 이동 휴머노이드(정비·물류)에 머리 스테레오 카메라 · 양손 손목 카메라(그리퍼·손가락 쪽) · 등 카메라(몸통 뒤 — 뒤쪽 선반·통로)를 달았습니다(3D 모델에 하우징·렌즈가 보이고, 카메라는 머리·손목·몸통 관절을 따라 움직입니다 · `js/factory.js` `ROBOT_CAMS`). 에피소드 카메라 프레임마다 **네 카메라를 같은 시각으로 함께** 저장합니다 — `videos/<에피소드>/<head|handL|handR|back>/frame_*.jpg`, 스텝에 `observation.images.head · handL · handR · back`, `meta/info.json` 스키마·카메라 목록. 6축·협동로봇은 손목 카메라 하나 그대로(`observation.image`). 빠른 배속으로 캡처가 밀리면 그 프레임은 건너뛰어 없는 파일을 가리키지 않습니다.
@@ -669,7 +669,7 @@ AMR이 구분 적재장 입구(경로 끝)에서 **가운데 정지 구간까지
 ### 피지컬AI: AIOS 공장 운영 AI (FacOS)
 VLA가 끝단 로봇의 추론 모델이라면, **AIOS**는 공장 운영 시스템(FacOS) 관점에서 공장 오케스트레이터가 쓰는 운영 정책 모델입니다. 피지컬AI 단계에서 상단 단계 선택 왼쪽의 **🏭 AIOS 학습** 버튼(VLA 학습 옆)을 누르면 7단계 흐름(현장 데이터 수집 → AI-ready 정제 → 운영 데이터셋 → 서버 저장 → AIOS 학습 → 트윈 검증 → 오케스트레이터 배포)과 운영 정책·학습 이력·최근 운영 데이터·인시던트가 실시간으로 나옵니다. (`js/aios.js`)
 - **수집 · AI-ready 정제**: 10초마다 공장 전체를 한 샘플로 남깁니다 — 시간당 생산·OEE(가동률·양품률)·재공·자재·완제품 재고·전력·구간 양품·에너지·고장·예지정비, 투입 스테이션 빈 AMR 대기 시간, AMR 상태별 대수, AGV 배터리·유휴, 셀별 [상태·이용률·건강도·대기열·자재대기 비율], 열린 인시던트, 공급 차질, 적용 중인 정책·모델 버전(특징 23종). 여기에 끝난 인시던트(감지 → 판단 → 완료 시간)와 에이전트·오케스트레이터의 운영 의사결정을 이벤트로 붙이고, 보상(구간 양품 − 3×고장 − 0.5×kWh)과 전이(상태 → 행동 → 보상 → 다음 상태)를 만듭니다.
-- **운영 데이터셋 · 서버 저장**: 10분(60샘플)마다 묶음 zip을 서버 `data/aios/<실행ID>_aios_NNNN.zip`에 올립니다 — **보관 한도**: 최근 1,008묶음(10분 묶음 7일분 · `METAFACTORY_AIOS_KEEP`), 전체 1GB(`METAFACTORY_AIOS_MAX_MB`) — 넘으면 오래된 것부터 지웁니다(저장할 때마다 · 서버 시작 3초 뒤) (맥 앱은 `~/Library/Application Support/Meta-Factory/data/aios/`, `GET /api/aios`로 목록). zip 구성: `meta/info.json`(스키마·특징·정책 헤드), `data/timeseries.jsonl`, `data/events.jsonl`(인시던트), `data/decisions.jsonl`(의사결정), `data/transitions.jsonl`, `models/registry.json`(모델 이력·정책 값), `README.txt`. 창의 **⬇ 운영 데이터셋**(브라우저 보관 최대 6시간)·**⬇ 최근 10분**으로 내려받습니다(공유 페이지에서는 다운로드 불가).
+- **운영 데이터셋 · 서버 저장**: 10분(60샘플)마다 묶음 zip을 서버 `data/aios/<실행ID>_aios_NNNN.zip`에 올립니다 — **보관 한도**: 최근 1,008묶음(10분 묶음 7일분 · `DARKFACTORY_AIOS_KEEP`), 전체 1GB(`DARKFACTORY_AIOS_MAX_MB`) — 넘으면 오래된 것부터 지웁니다(저장할 때마다 · 서버 시작 3초 뒤) (맥 앱은 `~/Library/Application Support/Dark-Factory/data/aios/`, `GET /api/aios`로 목록). zip 구성: `meta/info.json`(스키마·특징·정책 헤드), `data/timeseries.jsonl`, `data/events.jsonl`(인시던트), `data/decisions.jsonl`(의사결정), `data/transitions.jsonl`, `models/registry.json`(모델 이력·정책 값), `README.txt`. 창의 **⬇ 운영 데이터셋**(브라우저 보관 최대 6시간)·**⬇ 최근 10분**으로 내려받습니다(공유 페이지에서는 다운로드 불가).
 - **학습 (운영 정책 헤드 3개)**: 새 샘플 180개(30분)마다(또는 **지금 학습 시작**, 30개 이상) 데이터에서 정책 후보를 찾습니다 — **AMR 선행 배차**(투입 스테이션이 빈 AMR을 기다린 시간이 길면 다음 AMR을 미리 불러 진입로에서 대기, 1 → 2대 — 진입로가 한 줄이라 3대 이상은 대기열·주차열 AMR끼리 교착될 수 있어 2대까지), **셀 절전 진입**(자재대기 비율이 높으면 절전 진입 대기 25초 → 15초 → 9초), **인시던트 판단 지연**(대응한 인시던트 패턴으로 1.5초 → 최소 0.8초). 학습은 데이터 기반 정책 탐색이며 신경망 학습은 아닙니다.
 - **트윈 검증**: 같은 라인·혼류 조건의 디지털트윈 시뮬레이션을 현재 정책과 후보 정책으로 각각 20분 × 시드 2개 실제로 돌려 생산량·kWh/개를 비교합니다(화면이 끊기지 않게 프레임마다 나눠 계산). 생산 + 0.5×에너지 개선이 0.5% 이상이어야 통과하고, 못 미치면 배포하지 않고 더 많은 데이터를 모읍니다.
 - **오케스트레이터 배포**: 섀도 모드 60초(추천만) → 운영 정책 적용(오케스트레이터 이름에 `AIOS v1.x` 표시) → 10분 동안 실측 UPH를 배포 전과 비교, 5% 넘게 나빠지면 이전 모델로 자동 롤백. 에이전트 로그에 학습·검증·배포·효과 확인이 남습니다.
@@ -733,8 +733,8 @@ VLA가 끝단 로봇의 추론 모델이라면, **AIOS**는 공장 운영 시스
 - 앞쪽 바닥(AGV 충전소와 정비실 사이 가운데) 12×5.4m 바닥 표시(바탕 판 없이 바닥색 위)에 두 줄로 과학기술정보통신부·정보통신산업진흥원 CI 가로형 시그니처(상징 + 로고타입, 공식 색 — 과기정통부 남색 #003764·빨강 #E4032E·회색 #575757, NIPA 남색·빨강·회색 #636463)를 넣었습니다. 위에서 내려다봐도 선명하도록 로고타입은 진한 회색(#3a3a3a)으로 굵게 했습니다(상징은 공식 색 그대로). 두 줄 간격은 정보통신산업진흥원 줄을 1/3칸(약 0.33m) 올려 좁혔습니다. 뒷벽 관제 서버 랙 양옆(랙과 같은 줄, 관제 화면 아래)에도 로고 스탠드를 세웠습니다 — 왼쪽 과학기술정보통신부, 오른쪽 정보통신산업진흥원(세로형 로고·이름). 로고는 모든 단계(레거시 포함)에 보입니다. (뒷벽 관제 화면 왼쪽에 있던 사인 자리는 CCTV 전광판으로 바뀌었습니다.) 로고 파일: `assets/msit_nipa_ci_v2.png`(바닥) · `assets/msit_logo.png` · `assets/nipa_logo.png`(스탠드)
 
 ## 건물 외벽 사인 · 크롤 글씨
-- 건물 외벽 2면(뒷벽·오른쪽 벽 바깥, 높이 약 5.7m)에 **"피지컬AI 실증 메타팩토리"** 사인을 붙였습니다. 남색 백보드에 흰 글자, 아래 하늘색 띠이며 바깥을 향해 있습니다. **피지컬AI 단계에서만** 보입니다(레거시·자동화 공장에는 없음).
-- **왼쪽 외벽 크롤 글씨**(피지컬AI): 사인 대신 30m × 7.2m 영역(입고 도크 문을 비켜 z −11.2 ~ 18.8)에 **스타워즈 오프닝 크롤** 효과로 "피지컬AI 제조데이터 수집-관리-학습-활용 아키텍처"가 **끝없이 올라갑니다** — 바탕은 건물 외벽 색 그대로(테두리 없이 외벽에 바로 쓴 글자), **검은 글자**가 아래에서 올라오며 멀어질수록 좁고 작아지고 위쪽에서 서서히 사라지며, 끝나면 처음부터 다시 이어집니다. 내용: 제목(피지컬AI 실증 메타팩토리 · 피지컬AI 제조 데이터 구축) → 데이터·모델 선순환 체계 → 1. 데이터 발생·수집 → 2. 데이터 저장·관리(레이크하우스 Raw → Refined → Curated) → 3. 데이터 정제·표준화·제공 → 4. AI 모델 학습·운영(MLOps) → 5. 피지컬AI 서비스·현장 환류 → 운영성과·현장데이터 환류 → 표준연계(AAS IEC 63278 · OPC UA · MQTT · ISA-95 · CDM · NTP/PTP) → 공통운영. 긴 글을 세로로 그린 원본에서 화면 줄마다 원근에 맞는 줄을 사다리꼴 폭으로 옮겨 그립니다(초당 약 30번, `js/factory.js` `buildCrawl`·`drawCrawl`).
+- 건물 외벽 2면(뒷벽·오른쪽 벽 바깥, 높이 약 5.7m)에 **"피지컬AI 실증 다크팩토리"** 사인을 붙였습니다. 남색 백보드에 흰 글자, 아래 하늘색 띠이며 바깥을 향해 있습니다. **피지컬AI 단계에서만** 보입니다(레거시·자동화 공장에는 없음).
+- **왼쪽 외벽 크롤 글씨**(피지컬AI): 사인 대신 30m × 7.2m 영역(입고 도크 문을 비켜 z −11.2 ~ 18.8)에 **스타워즈 오프닝 크롤** 효과로 "피지컬AI 제조데이터 수집-관리-학습-활용 아키텍처"가 **끝없이 올라갑니다** — 바탕은 건물 외벽 색 그대로(테두리 없이 외벽에 바로 쓴 글자), **검은 글자**가 아래에서 올라오며 멀어질수록 좁고 작아지고 위쪽에서 서서히 사라지며, 끝나면 처음부터 다시 이어집니다. 내용: 제목(피지컬AI 실증 다크팩토리 · 피지컬AI 제조 데이터 구축) → 데이터·모델 선순환 체계 → 1. 데이터 발생·수집 → 2. 데이터 저장·관리(레이크하우스 Raw → Refined → Curated) → 3. 데이터 정제·표준화·제공 → 4. AI 모델 학습·운영(MLOps) → 5. 피지컬AI 서비스·현장 환류 → 운영성과·현장데이터 환류 → 표준연계(AAS IEC 63278 · OPC UA · MQTT · ISA-95 · CDM · NTP/PTP) → 공통운영. 긴 글을 세로로 그린 원본에서 화면 줄마다 원근에 맞는 줄을 사다리꼴 폭으로 옮겨 그립니다(초당 약 30번, `js/factory.js` `buildCrawl`·`drawCrawl`).
 
 ## AMR·AGV
 하단 **🚚 AMR·AGV** 버튼(자동화·피지컬AI)으로 운반 AMR과 자재 공급 AGV를 한 화면에서 관제합니다(`js/fleet.js`). 설정은 단계·라인을 바꿔도 유지됩니다.

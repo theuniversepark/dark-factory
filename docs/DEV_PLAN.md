@@ -1,4 +1,4 @@
-# [개발 계획서] 피지컬AI 실증 메타팩토리 재구축 — 적용 오픈소스·라이브러리·표준 기준
+# [개발 계획서] 피지컬AI 실증 다크팩토리 재구축 — 적용 오픈소스·라이브러리·표준 기준
 
 2026-10-19 · 작성 Jin Park · 근거 문서: [R1] `docs/DESIGN.md` · [R2] `OPEN_SOURCE.md` · [R3] `package.json` · [R4] `deploy/sensors/` · [R5] `analysis/rca/requirements.txt` · [R6] `README.md`
 

@@ -4,12 +4,12 @@
 //  · 피지컬AI(dark): ① 이송 6축 범용 파지(VLA — 손목 카메라로 제품·놓인 자세 인식 → 파지 자세 후보 중 선택 · 지그 핀 끼움 힘 제어)
 //                    ② 양팔 로봇 접촉 리워크(한 손 고정 · 한 손 힘 제어 연마) ④ 온도 보정 AI(가공·세척 직후 소재 온도 → 20℃ 기준 치수, 식힘 대기 없음)
 //    자동화(smart): ① 제품별 티칭 파지점 · 위치 제어 끼움 ② 협동로봇 디버링 툴 ④ 열팽창 계수식 보정(선형 — 소재 속 온도 차는 못 봄) / 레거시: 작업자 · 온도 보정 없음
-//  · 데이터: 가공기 감시(js/machmon.js)와 같은 묶음 → 서버 저장 · 내장 MQTT(metafactory/cmm/v1/adapt/CMM) · 패킷 캡처
+//  · 데이터: 가공기 감시(js/machmon.js)와 같은 묶음 → 서버 저장 · 내장 MQTT(darkfactory/cmm/v1/adapt/CMM) · 패킷 캡처
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const r2 = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 
 export const CMM_CELL = 'CMM';
-export const CMM_TOPIC = `metafactory/cmm/v1/adapt/${CMM_CELL}`;
+export const CMM_TOPIC = `darkfactory/cmm/v1/adapt/${CMM_CELL}`;
 export const CMM_SPEC = {
   model: '브리지형 CMM · 항온 측정실 (20 ± 1℃)', asset: `ADP-${CMM_CELL}-CMM`, range: '1200 × 1000 × 800 mm', mpe: 'MPE_E 1.8 + L/300 µm', room: 20,
   // 소재: 열팽창계수(µm/m·K) · 대표 길이(mm — 보어 간 거리) · 셀 도착 온도 상승(평균·표준편차 ℃ — 유압블록은 60℃ 세척 직후, 리어커버는 선삭 직후)

@@ -27,7 +27,7 @@ function gltfJsonToGlb(json) {
 }
 const loadModel = (loader, url) => (!url.endsWith('.gltf.json') ? loader.loadAsync(url)
   : fetch(url).then((r) => { if (!r.ok) throw new Error(`${url} ${r.status}`); return r.json(); }).then((j) => loader.parseAsync(gltfJsonToGlb(j), url.replace(/[^/]*$/, ''))));
-export function loadBlenderAssets(base = 'assets/blender/', ext = globalThis.window?.METAFACTORY_SHARED ? '.gltf.json' : '.glb') {
+export function loadBlenderAssets(base = 'assets/blender/', ext = globalThis.window?.DARKFACTORY_SHARED ? '.gltf.json' : '.glb') {
   if (RENDER.loaded) return Promise.resolve(RENDER.assets);
   if (loading) return loading;
   const loader = new GLTFLoader();

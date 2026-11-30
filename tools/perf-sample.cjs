@@ -3,7 +3,7 @@
 // 실행: npm run perf   결과: outputs/perf/report-<시각>.json   (PERF_SEC=초 로 측정 시간 변경, 기본 12초)
 const { app, BrowserWindow } = require('electron');
 const fs = require('node:fs'), path = require('node:path');
-const out = path.resolve(__dirname, '../outputs/perf'); fs.mkdirSync(out, { recursive: true }); process.env.METAFACTORY_DATA_DIR = path.join(out, 'runtime');
+const out = path.resolve(__dirname, '../outputs/perf'); fs.mkdirSync(out, { recursive: true }); process.env.DARKFACTORY_DATA_DIR = path.join(out, 'runtime');
 const wait = (ms) => new Promise((r) => setTimeout(r, ms)), SEC = +(process.env.PERF_SEC || 12);
 const timer = setTimeout(() => { console.error('TIMEOUT'); app.exit(1); }, 900000);
 

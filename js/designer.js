@@ -6,7 +6,7 @@ import { RECIPE_ZONES, ZR_KINDS, recipeOf, defaultRecipe, normalizeRecipe, diffR
 
 const $ = (id) => document.getElementById(id);
 // 설정 단축키 표기 — 윈도우 앱은 Ctrl+, · 그 밖(맥 앱·브라우저)은 ⌘,
-const SETTINGS_KEY = globalThis.window?.metafactory?.platform && globalThis.window.metafactory.platform !== 'darwin' ? 'Ctrl+,' : '⌘,';
+const SETTINGS_KEY = globalThis.window?.darkfactory?.platform && globalThis.window.darkfactory.platform !== 'darwin' ? 'Ctrl+,' : '⌘,';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const opts = (obj, sel) => Object.entries(obj).map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.label)}</option>`).join('');
 
@@ -143,7 +143,7 @@ export class LineDesigner {
     if (this.llm.available) return { errors: ['웹 버전에서는 공정 설계 자연어 요청과 파일 분석을 지원하지 않습니다 (맥·윈도우 앱 또는 npm start에서 사용). 아래 목록을 직접 편집하세요 — 대화 기반 운영 지시는 오른쪽 입력창에서 쓸 수 있습니다.'], noLLM: true };
     return {
       errors: ['Agent가 연결되어 있지 않아 자연어 요청과 파일 분석을 할 수 없습니다. 아래 목록을 직접 편집하거나 API 키를 설정하세요.'],
-      needKey: !!window.metafactory,
+      needKey: !!window.darkfactory,
       noLLM: true,
     };
   }

@@ -4,7 +4,7 @@
 //  · 블록마다 청정도(ISO 16232 · VDA 19.1): 최대 금속 입자 크기(µm) · 잔류 오염량(mg) — 필터가 막히고 세척액이 오염될수록 나빠진다 → 규격 밖이면 한 번 더 세척(재세척)
 //  · 필터 정비: 차압이 기준을 넘으면 정비 요청(sim.requestTech 'filter') → 정비 인력 출동 → 교체(셀 정지) → FAC 설비보전 기록. 세척액이 오염됐으면 그때 같이 교체
 //    레거시: 차압 센서·데이터 수집이 없어 작업자가 압력계로 알아챌 때(차압 경보선) 교체
-//  · 데이터: 가공기 감시(js/machmon.js)와 같은 묶음 → 서버 저장 · 내장 MQTT(metafactory/washer/v1/adapt/HB_DEBR) · 패킷 캡처
+//  · 데이터: 가공기 감시(js/machmon.js)와 같은 묶음 → 서버 저장 · 내장 MQTT(darkfactory/washer/v1/adapt/HB_DEBR) · 패킷 캡처
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const r2 = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 
@@ -26,7 +26,7 @@ export const WASH_SENSORS = [
   { key: 'dp', label: '백필터 차압', unit: 'bar', dev: '차압 트랜스미터 (필터 전·후)', warn: { hi: 0.8 }, alarm: { hi: 1.2 } },
   { key: 'dryTemp', label: '건조 열풍 온도', unit: '°C', dev: '열전대', warn: { lo: 70 }, alarm: { lo: 60 } },
 ];
-export const WASH_TOPIC = `metafactory/washer/v1/adapt/${WASH_CELL}`;
+export const WASH_TOPIC = `darkfactory/washer/v1/adapt/${WASH_CELL}`;
 // 셀 진행률(p) → 이송 진행률(q): 앞 절반(XFER_START)은 사선홀 머신텐딩이라 0, 그 뒤 0 ~ 1 — 이송 6축 경로(zones.js XFER_SEQ)와 같은 진행률
 //  q 0.3 ~ 0.41 워터젯 디버링 부스 · 0.72 ~ 0.85 세척기 (문이 다 닫힌 뒤 · 문은 로봇이 드나드는 동안만 열림)
 export const XFER_START = 0.5;

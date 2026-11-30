@@ -73,7 +73,7 @@ const stateChip = (u) => {
   return `${chip(l, tone)}${u.hold ? ` ${chip(HOLD_KO(u.hold), 'warn')}` : ''}${u.recall ? ` ${chip('회수 대상', 'bad')}` : ''}`;
 };
 function serialTab(sim) {
-  const H = sim.serials; if (!H) return '<p class="vla-note">시리얼 서비스는 메타팩토리(정밀조립Zone) 레이아웃에서 동작합니다.</p>';
+  const H = sim.serials; if (!H) return '<p class="vla-note">시리얼 서비스는 다크팩토리(정밀조립Zone) 레이아웃에서 동작합니다.</p>';
   const st = traceState, q = st.q.trim().toUpperCase(), zf = st.zf;
   let us = zf === 'all' ? H.units : H.units.filter((u) => u.zone === zf);
   if (q) us = us.filter((u) => (u.serial ?? '').includes(q) || u.wip.includes(q) || (u.ship?.sscc ?? '').includes(q) || String(u.ship?.truck ?? '').toUpperCase().includes(q));
@@ -125,7 +125,7 @@ function epcisHTML(u) {
 const LOT_ST = { hold: ['판정 대기 (출하 보류)', 'warn'], released: ['OK — 보류 해제', 'good'], contain: ['NG — 봉쇄 · 처분 판정 대기', 'bad'], sorting: ['선별검사 중', 'warn'], done: ['처분 완료', 'muted'] };
 const ZQ_ST = { open: ['진행 중', 'info'], verify: ['효과 검증 (강화 샘플링)', 'warn'], closed: ['종결', 'good'] };
 function holdTab(sim) {
-  const H = sim.serials; if (!H) return '<p class="vla-note">시리얼 서비스는 메타팩토리(정밀조립Zone) 레이아웃에서 동작합니다.</p>';
+  const H = sim.serials; if (!H) return '<p class="vla-note">시리얼 서비스는 다크팩토리(정밀조립Zone) 레이아웃에서 동작합니다.</p>';
   const S = H.stats, mode = sim.mode?.key ?? 'smart', held = ['main', 'flex', 'adapt'].map((z) => [z, H.zoneCounts(z)]);
   const tight = Object.entries(H.tight).filter(([, v]) => v > 0).map(([z, v]) => `${ZONE_KO[z]} (남은 ${v}회)`).join(' · ');
   const tiles = `<div class="imp-tiles">${tile('샘플 로트', S.lots, `출하 보류 누적 ${S.held}개 · 해제 ${S.released}`)}${tile('지금 출하 보류', held.reduce((a, [, c]) => a + c.hold, 0), held.map(([z, c]) => `${ZONE_KO[z]} ${c.hold}`).join(' · '))}${tile('처분', `재작업 ${S.rework} · 폐기 ${S.scrap}`, `선별검사 ${S.sorted}개 · 불량 ${S.caught}`)}${tile('유출 의심 (회수 대상)', S.recall, 'NG 판정 전에 이미 출하된 같은 시간대 시리얼')}${tile('샘플링 강화', tight || '없음', `NG 뒤 ${TIGHT_N}회 N/2 · 연속 OK면 복귀`)}</div>`;
@@ -144,7 +144,7 @@ const QST = { sent: ['메인 서버 전송', 'info'], received: ['RCA 접수', '
 const ipS = (ip) => ip.join('.');
 const kst = (iso) => new Date(Date.parse(iso) + 9 * 3600e3).toISOString().slice(5, 16).replace('T', ' ');   // 화면 시계와 같은 한국 시각 (MM-DD HH:MM)
 function commTab(sim) {
-  const Q = sim.qcomm, T = sim.trace, st = traceState, shared = !!globalThis.window?.METAFACTORY_SHARED; if (!Q) return '<p class="vla-note">품질 통신이 없습니다.</p>';
+  const Q = sim.qcomm, T = sim.trace, st = traceState, shared = !!globalThis.window?.DARKFACTORY_SHARED; if (!Q) return '<p class="vla-note">품질 통신이 없습니다.</p>';
   const S = Q.stats, list = Q.order.slice().reverse().map((id) => Q.cases.get(id)).filter(Boolean);
   const cm = Q.cases.get(st.caseId) ?? list[0];
   const live = Q.live ? `<b class="qt-chip good">실서버 연결</b> 앱 서버 <code>/api/rca/v1</code>에 같은 리포트 전송 · 성공 ${S.liveOk} · 실패 ${S.liveFail}` : '<b class="qt-chip muted">시뮬레이션</b> 서버가 없는 화면(웹·공유 페이지)이라 RCA 서버 처리를 화면 안에서 같은 코드(js/rcacore.js)로 재현';
@@ -171,7 +171,7 @@ function commTab(sim) {
 
 // ── 불량 분석 ─────────────────
 function ngTab(sim) {
-  const T = sim.trace, st = traceState, shared = !!globalThis.window?.METAFACTORY_SHARED;
+  const T = sim.trace, st = traceState, shared = !!globalThis.window?.DARKFACTORY_SHARED;
   const c = T.cases.find((x) => x.id === st.caseId) ?? T.cases[0];
   const rows = T.cases.slice(0, 40).map((x) => `<tr data-qt-case="${x.id}" class="${x === c ? 'sel' : ''}"><td><b>${x.id}</b></td><td class="uidc">${x.serial}</td><td>${clk(x.t)}</td><td>${esc(x.detectedName)}</td><td>${esc(x.rca.top?.label ?? '-')}</td><td>${x.capa ? `${x.capa.id}` : '-'}</td></tr>`).join('');
   const dl = `<div class="qt-dl"><button data-qt-dl="case" ${!c || shared ? 'disabled' : ''}>⬇ 이 사례 RCA 데이터 (.zip)</button><button data-qt-dl="all" ${!T.recent.length || shared ? 'disabled' : ''}>⬇ 전체 데이터셋 (.zip)</button><span class="vla-note">${shared ? '공유 페이지에서는 내려받을 수 없습니다 (맥 앱·웹 버전에서). ' : ''}EPCIS 2.0 이벤트 · ISA-95 계보 · 특징 표(CSV, label_ng · 원인 셀 정답) · 환경 시계열 · 설비 상태 · 인과 그래프 · 8D · LLM 분석 요청문</span></div>`;

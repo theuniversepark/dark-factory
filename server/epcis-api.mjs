@@ -19,7 +19,7 @@ import { configFile } from './secrets.mjs';
 import { loadJsonl } from './jsonl.mjs';
 
 const MAX_EVENTS = 200000, MAX_FILE = 200 * 1024 * 1024, BATCH = 100;   // 한 번에 보낼 이벤트 — 저장소가 413(본문 너무 큼)이면 절반씩 줄인다
-const MF_SCHEMA = { $schema: 'http://json-schema.org/draft-07/schema#', title: 'Meta-Factory EPCIS extension (mf:)', type: 'object', additionalProperties: true,
+const MF_SCHEMA = { $schema: 'http://json-schema.org/draft-07/schema#', title: 'Dark-Factory EPCIS extension (mf:)', type: 'object', additionalProperties: true,
   properties: { wip: { type: 'string' }, product: { type: 'string' }, gtin: { type: 'string' }, symbol: { type: 'string' }, verifyGrade: { type: 'string' }, markTries: { type: 'integer' }, sscc: { type: 'string' }, truck: { type: 'string' }, quantity: { type: 'integer' }, lot: { type: 'string' }, productionDate: { type: 'string' }, reason: { type: 'string' }, result: { type: 'string' }, note: { type: 'string' } } };
 
 export function makeEpcisApi({ dir, fetchImpl = globalThis.fetch, interval = 5000 } = {}) {

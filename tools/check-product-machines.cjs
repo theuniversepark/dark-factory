@@ -1,5 +1,5 @@
 const {app,BrowserWindow}=require('electron');
-const fs=require('node:fs'),path=require('node:path');const out=path.resolve(__dirname,'../outputs/machine-upgrade');fs.mkdirSync(out,{recursive:true});process.env.METAFACTORY_DATA_DIR=path.join(out,'runtime');
+const fs=require('node:fs'),path=require('node:path');const out=path.resolve(__dirname,'../outputs/machine-upgrade');fs.mkdirSync(out,{recursive:true});process.env.DARKFACTORY_DATA_DIR=path.join(out,'runtime');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));const timer=setTimeout(()=>{console.error('TIMEOUT');app.exit(1)},150000);
 app.whenReady().then(async()=>{try{
  const {startServer}=await import(path.resolve(__dirname,'../server/app-server.mjs'));const {port}=await startServer({port:0});

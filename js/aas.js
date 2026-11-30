@@ -9,15 +9,15 @@ export const AAS_VERSIONS = { '3.1': 'https://admin-shell.io/aas/3/1', '3.0': 'h
 export let AAS_VERSION = '3.1';
 export let AAS_NS = AAS_VERSIONS['3.1'];
 export function setAasVersion(v) { AAS_VERSION = AAS_VERSIONS[v] ? v : '3.1'; AAS_NS = AAS_VERSIONS[AAS_VERSION]; return AAS_VERSION; }
-const BASE = 'https://camtic.or.kr/aas/metafactory';
+const BASE = 'https://camtic.or.kr/aas/darkfactory';
 export const SEM = {
   nameplate: 'https://admin-shell.io/zvei/nameplate/2/0/Nameplate',
   technical: 'https://admin-shell.io/ZVEI/TechnicalData/Submodel/1/2',
   timeseries: 'https://admin-shell.io/idta/TimeSeries/1/1',
-  operational: 'https://camtic.or.kr/sm/metafactory/OperationalData/1/0',
-  events: 'https://camtic.or.kr/sm/metafactory/Events/1/0',
-  videos: 'https://camtic.or.kr/sm/metafactory/VideoRecordings/1/0',
-  cd: (name) => `https://camtic.or.kr/cd/metafactory/${name}`,
+  operational: 'https://camtic.or.kr/sm/darkfactory/OperationalData/1/0',
+  events: 'https://camtic.or.kr/sm/darkfactory/Events/1/0',
+  videos: 'https://camtic.or.kr/sm/darkfactory/VideoRecordings/1/0',
+  cd: (name) => `https://camtic.or.kr/cd/darkfactory/${name}`,
 };
 export const aasId = (assetId) => `${BASE}/${assetId}`;
 export const smId = (assetId, sm) => `${BASE}/${assetId}/sm/${sm}`;
@@ -180,7 +180,7 @@ export function toTurtle(env) {
 const csvq = (s) => { const t = String(s ?? ''); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
 // 자산 id → AAS id, idShort → semanticId 규칙은 머리말(#)에 한 번만 적는다
 export function toCSV(assets, samples, events, runId) {
-  const rows = [`# 피지컬AI 실증 메타팩토리 운영 데이터 · run ${runId} · 시각: 기준 시계 ISO 8601 UTC`,
+  const rows = [`# 피지컬AI 실증 다크팩토리 운영 데이터 · run ${runId} · 시각: 기준 시계 ISO 8601 UTC`,
     `# aas_id = ${aasId('{asset_id}')} · submodel = ${smId('{asset_id}', 'OperationalData')} · semantic_id = ${SEM.cd('{id_short}')}`,
     'record_type,timestamp_utc,sim_time_s,asset_id,id_short,value,unit'];
   for (const s of samples) {
@@ -208,7 +208,7 @@ export function toAutomationML(assets, last, meta) {
       + `${pad}  <Attribute Name="OperationalData" AttributeDataType="xs:string">\n${pad}    <Value>${xesc(last?.t ?? '')}</Value>\n`
       + a.fields.map((f, i) => attr(f.idShort, cur ? fmt(cur[i], f.type) : '', f.unit, ind + 3, XSD[f.type])).join('')
       + `${pad}  </Attribute>\n`
-      + `${pad}  <RoleRequirements RefBaseRoleClassPath="MetaFactoryRoleClassLib/${role[a.kind] ?? 'Asset'}" />\n${children}${pad}</InternalElement>\n`;
+      + `${pad}  <RoleRequirements RefBaseRoleClassPath="DarkFactoryRoleClassLib/${role[a.kind] ?? 'Asset'}" />\n${children}${pad}</InternalElement>\n`;
   };
   const by = (k) => assets.filter((a) => a.kind === k);
   const factory = assets.find((a) => a.kind === 'Factory');
@@ -218,8 +218,8 @@ export function toAutomationML(assets, last, meta) {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <CAEXFile xmlns="http://www.dke.de/CAEX" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" SchemaVersion="3.0" FileName="${xesc(meta.fileName)}">
   <SuperiorStandardVersion>AutomationML 2.10</SuperiorStandardVersion>
-  <SourceDocumentInformation OriginName="피지컬AI 실증 메타팩토리" OriginID="urn:camtic:metafactory" OriginVersion="1.0" LastWritingDateTime="${xesc(meta.writtenAt)}" OriginRelease="1.0" />
-  <InstanceHierarchy Name="MetaFactoryTestbed">
+  <SourceDocumentInformation OriginName="피지컬AI 실증 다크팩토리" OriginID="urn:camtic:darkfactory" OriginVersion="1.0" LastWritingDateTime="${xesc(meta.writtenAt)}" OriginRelease="1.0" />
+  <InstanceHierarchy Name="DarkFactoryTestbed">
     <InternalElement Name="${xesc(factory?.id ?? 'Factory')}" ID="${xesc(aasId(factory?.id ?? 'Factory'))}">
 ${factory ? attr('Description', factory.name, null, 3) + attr('AAS_Id', aasId(factory.id), null, 3) + attr('ReferenceClockUTC', last?.t ?? '', null, 3) + attr('RunId', meta.runId, null, 3) : ''}      <ExternalInterface Name="TimeSeriesData" ID="${xesc(`${BASE}/timeseries/${meta.runId}`)}" RefBaseClassPath="AutomationMLInterfaceClassLib/AutomationMLBaseInterface/ExternalDataConnector/ExternalDataReference">
         <Attribute Name="refURI" AttributeDataType="xs:anyURI"><Value>${xesc(meta.csvName)}</Value></Attribute>
@@ -229,10 +229,10 @@ ${factory ? attr('Description', factory.name, null, 3) + attr('AAS_Id', aasId(fa
 ${stations}      </InternalElement>
       <InternalElement Name="MobileRobots" ID="${xesc(`${BASE}/group/mobile`)}">
 ${mobiles}      </InternalElement>
-      <RoleRequirements RefBaseRoleClassPath="MetaFactoryRoleClassLib/ProductionLine" />
+      <RoleRequirements RefBaseRoleClassPath="DarkFactoryRoleClassLib/ProductionLine" />
     </InternalElement>
   </InstanceHierarchy>
-  <RoleClassLib Name="MetaFactoryRoleClassLib">
+  <RoleClassLib Name="DarkFactoryRoleClassLib">
 ${roles}  </RoleClassLib>
 </CAEXFile>
 `;
@@ -325,7 +325,7 @@ export function buildRobotEnvironment({ asset, samples, detail, last, opts = {} 
   return env;
 }
 export function detailCSV(assetId, detail) {
-  const rows = [`# 피지컬AI 실증 메타팩토리 로봇 정밀 기록 · ${assetId} · 시각: 기준 시계 ISO 8601 UTC`, ['timestamp_utc', 'sim_time_s', ...detail.fields.map((f) => (f.unit ? `${f.idShort} [${f.unit}]` : f.idShort))].join(',')];
+  const rows = [`# 피지컬AI 실증 다크팩토리 로봇 정밀 기록 · ${assetId} · 시각: 기준 시계 ISO 8601 UTC`, ['timestamp_utc', 'sim_time_s', ...detail.fields.map((f) => (f.unit ? `${f.idShort} [${f.unit}]` : f.idShort))].join(',')];
   for (const r of detail.rows) rows.push([r.t, r.simT.toFixed(1), ...r.v.map((x, i) => csvq(fmt(x, detail.fields[i].type)))].join(','));
   return '﻿' + rows.join('\n') + '\n';
 }

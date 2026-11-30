@@ -1,5 +1,5 @@
 // FacOS 기록 저장 — UNS로 나가는 FacOS 메시지를 실행별 JSONL 파일로 쌓고 REST로 조회한다 (A2A · 결정 · 오더 · 계획 버전)
-//   원천: 게이트웨이가 받은 UNS 메시지 (server/mqtt-gateway.mjs setUnsTap) — 화면(시뮬레이션)이 2초마다 발행하는 camtic/metafactory/…
+//   원천: 게이트웨이가 받은 UNS 메시지 (server/mqtt-gateway.mjs setUnsTap) — 화면(시뮬레이션)이 2초마다 발행하는 camtic/darkfactory/…
 //     _meta/namespace          → 새 실행 시작 (run ID가 바뀌면 새 파일)
 //     _facos/state             → 계획 버전 · 상위망 · 온라인 상태가 바뀔 때만 'plan' 한 줄 (메시지 수 같은 카운터 변화는 남기지 않음)
 //     _facos/order/{오더}       → 'order' (바뀔 때마다 — 조회는 오더마다 마지막 것)
@@ -12,7 +12,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadJsonl } from './jsonl.mjs';
 
-const ROOT = 'camtic/metafactory';
+const ROOT = 'camtic/darkfactory';
 const TYPES = ['run', 'plan', 'order', 'decision', 'a2a'];
 const safeRun = (r) => (typeof r === 'string' && /^[\w.-]{1,80}$/.test(r) ? r : null);
 

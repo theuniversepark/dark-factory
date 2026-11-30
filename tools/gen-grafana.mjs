@@ -31,16 +31,16 @@ const annotations = (zoneVar = false) => ({ list: [
 ] });
 const zoneVar = { name: 'zone', label: 'Zone', type: 'custom', query: 'all,main,flex,adapt,insp', current: { text: 'all', value: 'all' }, options: [], includeAll: false, multi: false };
 const dash = (uid, title, panels, { vars = [], desc, zoneAnno = false, from = 'now-30m', refresh = '10s' } = {}) => ({
-  uid, title, description: desc, tags: ['메타팩토리'], timezone: 'browser', refresh, time: { from, to: 'now' }, schemaVersion: 41, version: 1, editable: false,
+  uid, title, description: desc, tags: ['다크팩토리'], timezone: 'browser', refresh, time: { from, to: 'now' }, schemaVersion: 41, version: 1, editable: false,
   templating: { list: vars }, annotations: annotations(zoneAnno), panels,
-  links: [{ title: '메타팩토리 대시보드', type: 'dashboards', tags: ['메타팩토리'], asDropdown: true, includeVars: false, keepTime: true }],
+  links: [{ title: '다크팩토리 대시보드', type: 'dashboards', tags: ['다크팩토리'], asDropdown: true, includeVars: false, keepTime: true }],
 });
 const zoneF = '(r.zone == "${zone}" or "${zone}" == "all")';
 const lastEq = (field) => `from(bucket: "raw") |> range(start: -2m) |> filter(fn: (r) => r._measurement == "equipment" and r._field == "${field}" and ${zoneF}) |> last()`;
 
 // ① 공장 개요
 pid = 0;
-const overview = dash('mf-overview', '메타팩토리 · 공장 개요', [
+const overview = dash('mf-overview', '다크팩토리 · 공장 개요', [
   stat('가동 중 셀', { x: 0, y: 0, w: 6, h: 5 }, `${lastEq('busy')} |> group() |> sum() |> map(fn: (r) => ({ r with _field: "가동 중" }))`, { color: 'green' }),
   stat('고장·정비 중 셀', { x: 6, y: 0, w: 6, h: 5 }, `${lastEq('down')} |> group() |> sum() |> map(fn: (r) => ({ r with _field: "고장·정비" }))`, { thresholds: [{ color: 'green', value: null }, { color: 'orange', value: 1 }, { color: 'red', value: 3 }] }),
   stat('평균 건강도', { x: 12, y: 0, w: 6, h: 5 }, `${lastEq('health')} |> group() |> mean() |> map(fn: (r) => ({ r with _field: "평균 건강도" }))`, { unit: 'percent', thresholds: HEALTH_STEPS, decimals: 1 }),
@@ -59,13 +59,13 @@ const overview = dash('mf-overview', '메타팩토리 · 공장 개요', [
       { matcher: { id: 'byName', options: 'asset' }, properties: [{ id: 'displayName', value: '설비 ID' }] },
       { matcher: { id: 'byName', options: 'zone' }, properties: [{ id: 'displayName', value: 'Zone' }] }] }, options: { showHeader: true, cellHeight: 'sm' },
       transformations: [{ id: 'organize', options: { indexByName: { asset: 0, name: 1, zone: 2, health: 3, state: 4, rul_min: 5, risk10: 6, cpk: 7 } } }] }),
-], { vars: [zoneVar], zoneAnno: true, desc: '가동·고장 셀 수, Zone별 건강도, 설비 현재 상태 — 앱 MQTT(UNS) metafactory/telemetry/v1' });
+], { vars: [zoneVar], zoneAnno: true, desc: '가동·고장 셀 수, Zone별 건강도, 설비 현재 상태 — 앱 MQTT(UNS) darkfactory/telemetry/v1' });
 
 // ② 설비 건강도 · RUL
 pid = 0;
 const assetVar = { name: 'asset', label: '설비', type: 'query', datasource: DS, query: 'import "influxdata/influxdb/schema"\nschema.tagValues(bucket: "raw", tag: "name", predicate: (r) => r._measurement == "equipment" and (r.zone == "${zone}" or "${zone}" == "all"), start: -1d)', refresh: 2, includeAll: true, multi: true, current: { text: 'All', value: '$__all' }, allValue: '.*', sort: 1 };
 const eqTs = (field) => `from(bucket: "raw") |> ${R} |> filter(fn: (r) => r._measurement == "equipment" and r._field == "${field}" and ${zoneF} and r.name =~ /^\${asset:regex}$/) |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> map(fn: (r) => ({ _time: r._time, _value: r._value, _field: r.name })) |> group(columns: ["_field"])`;
-const health = dash('mf-health', '메타팩토리 · 설비 건강도 · RUL', [
+const health = dash('mf-health', '다크팩토리 · 설비 건강도 · RUL', [
   ts('건강도 (%)', { x: 0, y: 0, w: 24, h: 10 }, eqTs('health'), { unit: 'percent', min: 0, max: 100, thresholds: [{ color: 'transparent', value: null }, { color: 'red', value: 0 }, { color: 'transparent', value: 50 }], desc: '빨간 영역 = 예지정비 착수 검토 구간 (건강도 50% 미만)' }),
   ts('잔여수명 RUL (분)', { x: 0, y: 10, w: 12, h: 9 }, eqTs('rul_min'), { unit: 'm' }),
   ts('10분 고장확률', { x: 12, y: 10, w: 12, h: 9 }, eqTs('risk10'), { unit: 'percentunit' }),
@@ -79,7 +79,7 @@ const machVar = { name: 'machine', label: '가공기', type: 'query', datasource
 const mTs = (field) => `from(bucket: "raw") |> ${R} |> filter(fn: (r) => r._measurement == "machine" and r._field == "${field}" and r.asset =~ /^\${machine:regex}$/) |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> map(fn: (r) => ({ _time: r._time, _value: r._value, _field: r.asset })) |> group(columns: ["_field"])`;
 const wTs = (meas, field) => `from(bucket: "raw") |> ${R} |> filter(fn: (r) => r._measurement == "${meas}" and r._field == "${field}") |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> map(fn: (r) => ({ _time: r._time, _value: r._value, _field: r.asset })) |> group(columns: ["_field"])`;   // 세척기 (자산 1대)
 const wTs2 = (meas, fields) => `from(bucket: "raw") |> ${R} |> filter(fn: (r) => r._measurement == "${meas}" and (${fields.map((f) => `r._field == "${f}"`).join(' or ')})) |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> map(fn: (r) => ({ _time: r._time, _value: r._value, _field: r.asset + " " + r._field })) |> group(columns: ["_field"])`;   // 자산 1대 · 지표 여러 개
-const machine = dash('mf-machine', '메타팩토리 · 적응가공 가공기 상태 감시', [
+const machine = dash('mf-machine', '다크팩토리 · 적응가공 가공기 상태 감시', [
   ts('이상 점수 (엣지 AI)', { x: 0, y: 0, w: 12, h: 8 }, mTs('anomaly'), { thresholds: [{ color: 'transparent', value: null }, { color: 'orange', value: 0.6 }, { color: 'red', value: 0.8 }] }),
   ts('잔여 수명 RUL — 공구 · 주축 (분)', { x: 12, y: 0, w: 12, h: 8 }, `from(bucket: "raw") |> ${R} |> filter(fn: (r) => r._measurement == "machine" and (r._field == "rul_tool_min" or r._field == "rul_spindle_min") and r.asset =~ /^\${machine:regex}$/) |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> map(fn: (r) => ({ _time: r._time, _value: r._value, _field: r.asset + (if r._field == "rul_tool_min" then " 공구" else " 주축") })) |> group(columns: ["_field"])`, { unit: 'm' }),
   ts('주축 부하 (%)', { x: 0, y: 8, w: 8, h: 8 }, mTs('spindleLoad'), { unit: 'percent' }),
@@ -91,40 +91,40 @@ const machine = dash('mf-machine', '메타팩토리 · 적응가공 가공기 �
   ts('공구 마모율', { x: 0, y: 24, w: 12, h: 8 }, mTs('tool_wear'), { unit: 'percentunit' }),
   panel('state-timeline', '엣지 AI 판단 (정상 · 감시 · 교체 권고 · 즉시 교체 · 주축 점검)', { x: 12, y: 24, w: 12, h: 8 }, `from(bucket: "raw") |> ${R} |> filter(fn: (r) => r._measurement == "machine" and r._field == "decision" and r.asset =~ /^\${machine:regex}$/) |> map(fn: (r) => ({ _time: r._time, _value: r._value, _field: r.asset })) |> group(columns: ["_field"])`,
     { fieldConfig: { defaults: { color: { mode: 'thresholds' } }, overrides: [] }, options: { showValue: 'auto', mergeValues: true, rowHeight: 0.8 } }),
-  // 유압블록 디버링셀 세척기 (js/washer.js · metafactory/washer/v1): 공정 센서 · 블록별 청정도 — 필터 차압이 오르면 청정도가 나빠지고, 교체하면 돌아온다
+  // 유압블록 디버링셀 세척기 (js/washer.js · darkfactory/washer/v1): 공정 센서 · 블록별 청정도 — 필터 차압이 오르면 청정도가 나빠지고, 교체하면 돌아온다
   ts('세척기 고압 펌프 압력 (bar)', { x: 0, y: 32, w: 8, h: 8 }, wTs('washer', 'pressure'), { thresholds: [{ color: 'transparent', value: null }, { color: 'orange', value: 540 }] }),
   ts('세척기 백필터 차압 (bar)', { x: 8, y: 32, w: 8, h: 8 }, wTs('washer', 'dp'), { thresholds: [{ color: 'transparent', value: null }, { color: 'orange', value: 0.8 }, { color: 'red', value: 1.2 }] }),
   ts('세척액 전도도 (µS/cm)', { x: 16, y: 32, w: 8, h: 8 }, wTs('washer', 'cond'), { thresholds: [{ color: 'transparent', value: null }, { color: 'orange', value: 900 }, { color: 'red', value: 1200 }] }),
   ts('청정도 — 최대 금속 입자 (µm · 블록마다 · 규격 ≤ 400)', { x: 0, y: 40, w: 12, h: 8 }, wTs('cleanliness', 'maxParticle_um'), { thresholds: [{ color: 'transparent', value: null }, { color: 'red', value: 400 }] }),
   ts('청정도 — 잔류 오염량 (mg · 블록마다 · 규격 ≤ 2.0)', { x: 12, y: 40, w: 12, h: 8 }, wTs('cleanliness', 'residue_mg'), { thresholds: [{ color: 'transparent', value: null }, { color: 'red', value: 2 }] }),
-  // CMM 셀 (js/cmmcell.js · metafactory/cmm/v1): 항온 측정실 온도 · 소재 온도와 온도 보정 뒤 남은 오차 (피지컬AI < 1µm · 자동화 선형식 수 µm)
+  // CMM 셀 (js/cmmcell.js · darkfactory/cmm/v1): 항온 측정실 온도 · 소재 온도와 온도 보정 뒤 남은 오차 (피지컬AI < 1µm · 자동화 선형식 수 µm)
   ts('CMM 측정실 온도 (°C · 20 ± 1)', { x: 0, y: 48, w: 8, h: 8 }, wTs('cmm', 'room'), { thresholds: [{ color: 'transparent', value: null }, { color: 'orange', value: 20.6 }, { color: 'red', value: 21 }] }),
   ts('CMM 소재 온도 (°C · 소재마다)', { x: 8, y: 48, w: 8, h: 8 }, wTs('cmm_part', 'partTemp_C')),
   ts('CMM 온도 보정 뒤 남은 오차 (µm · 소재마다)', { x: 16, y: 48, w: 8, h: 8 }, wTs('cmm_part', 'residual_um')),
-  // 소재 식별셀 (js/matlcell.js · metafactory/matl/v1): 소재별 최소 가공 여유 · 스캔 뷰 수(피지컬AI 능동 스캔 5~9 · 자동화 12) · 무게
+  // 소재 식별셀 (js/matlcell.js · darkfactory/matl/v1): 소재별 최소 가공 여유 · 스캔 뷰 수(피지컬AI 능동 스캔 5~9 · 자동화 12) · 무게
   ts('소재 최소 가공 여유 (mm · 소재마다)', { x: 0, y: 56, w: 8, h: 8 }, wTs('matl_part', 'minAllow_mm'), { thresholds: [{ color: 'transparent', value: null }, { color: 'red', value: 0.6 }] }),
   ts('소재 3D 스캔 뷰 수 (소재마다)', { x: 8, y: 56, w: 8, h: 8 }, wTs('matl_part', 'views')),
   ts('소재 무게 (kg · 소재마다)', { x: 16, y: 56, w: 8, h: 8 }, wTs('matl_part', 'weight_kg')),
-], { vars: [machVar], from: 'now-30m', desc: '적응가공 가공기 4대 — 주축 부하·진동·AE·베어링 온도·공구 마모 → 엣지 AI 이상 점수·RUL·판단 (metafactory/machmon/v1) · 유압블록 세척기 공정·청정도 (metafactory/washer/v1) · CMM 측정실·온도 보정 (metafactory/cmm/v1) · 소재 식별·가공 여유 (metafactory/matl/v1)' });
+], { vars: [machVar], from: 'now-30m', desc: '적응가공 가공기 4대 — 주축 부하·진동·AE·베어링 온도·공구 마모 → 엣지 AI 이상 점수·RUL·판단 (darkfactory/machmon/v1) · 유압블록 세척기 공정·청정도 (darkfactory/washer/v1) · CMM 측정실·온도 보정 (darkfactory/cmm/v1) · 소재 식별·가공 여유 (darkfactory/matl/v1)' });
 
 // ④ 환경 · 설비 센서
 pid = 0;
 const metricVar = { name: 'metric', label: '지표', type: 'query', datasource: DS, query: 'import "influxdata/influxdb/schema"\nschema.tagValues(bucket: "raw", tag: "m", predicate: (r) => r._measurement == "sensor" and (r.zone == "${zone}" or "${zone}" == "all"), start: -1d)', refresh: 2, includeAll: true, multi: true, current: { text: 'All', value: '$__all' }, allValue: '.*', sort: 1 };
-const sensor = dash('mf-sensors', '메타팩토리 · 환경 · 설비 센서', [
+const sensor = dash('mf-sensors', '다크팩토리 · 환경 · 설비 센서', [
   ts('센서 측정값 (지표별 · 센서별)', { x: 0, y: 0, w: 24, h: 14 }, `from(bucket: "raw") |> ${R} |> filter(fn: (r) => r._measurement == "sensor" and r._field == "v" and ${zoneF} and r.m =~ /^\${metric:regex}$/) |> aggregateWindow(every: v.windowPeriod, fn: mean, createEmpty: false) |> map(fn: (r) => ({ _time: r._time, _value: r._value, _field: r.m + " · " + r.s + " (" + r.u + ")" })) |> group(columns: ["_field"])`),
   panel('table', '센서 최신값', { x: 0, y: 14, w: 24, h: 12 }, `from(bucket: "raw") |> range(start: -5m) |> filter(fn: (r) => r._measurement == "sensor" and r._field == "v" and ${zoneF} and r.m =~ /^\${metric:regex}$/) |> last() |> group() |> keep(columns: ["zone", "cell", "s", "m", "u", "_value", "_time"]) |> sort(columns: ["zone", "cell", "m"])`,
     { fieldConfig: { defaults: {}, overrides: [{ matcher: { id: 'byName', options: '_value' }, properties: [{ id: 'displayName', value: '값' }, { id: 'decimals', value: 2 }] }, { matcher: { id: 'byName', options: 's' }, properties: [{ id: 'displayName', value: '센서' }] }, { matcher: { id: 'byName', options: 'm' }, properties: [{ id: 'displayName', value: '지표' }] }, { matcher: { id: 'byName', options: 'u' }, properties: [{ id: 'displayName', value: '단위' }] }, { matcher: { id: 'byName', options: '_time' }, properties: [{ id: 'displayName', value: '수신' }] }] }, options: { showHeader: true, cellHeight: 'sm' } }),
-  // 유연생산 C01 공급·키팅 (js/kitcell.js · metafactory/kit/v1): 보울 피더 진동(막힘 전조) · 흐름 랙 최소 재고 · 키트별 무게
+  // 유연생산 C01 공급·키팅 (js/kitcell.js · darkfactory/kit/v1): 보울 피더 진동(막힘 전조) · 흐름 랙 최소 재고 · 키트별 무게
   ts('C01 보울 피더 진동 (mm/s · 막힘 전조)', { x: 0, y: 26, w: 8, h: 8 }, wTs('kit', 'feedVib'), { thresholds: [{ color: 'transparent', value: null }, { color: 'orange', value: 9 }, { color: 'red', value: 12 }] }),
   ts('C01 흐름 랙 최소 재고 (%)', { x: 8, y: 26, w: 8, h: 8 }, wTs('kit', 'stock'), { thresholds: [{ color: 'transparent', value: null }, { color: 'red', value: 10 }, { color: 'orange', value: 25 }] }),
   ts('C01 키트 무게 (g · 키트마다)', { x: 16, y: 26, w: 8, h: 8 }, wTs('kit_part', 'weight_g')),
-  // 정밀조립Zone 서열 키팅 (js/sps.js · metafactory/sps/v1): 서열 버퍼(도어트림 · e-axle) · 흐름 랙·라인사이드 최소 재고 · e-axle 클린 부스 입자
+  // 정밀조립Zone 서열 키팅 (js/sps.js · darkfactory/sps/v1): 서열 버퍼(도어트림 · e-axle) · 흐름 랙·라인사이드 최소 재고 · e-axle 클린 부스 입자
   ts('정밀조립 서열 버퍼 (키트 수 · 도어트림 · e-axle)', { x: 0, y: 34, w: 8, h: 8 }, wTs2('sps', ['bufDT', 'bufEA']), { thresholds: [{ color: 'transparent', value: null }, { color: 'red', value: 0 }, { color: 'transparent', value: 1 }] }),
   ts('정밀조립 흐름 랙 · 라인사이드 최소 재고 (%)', { x: 8, y: 34, w: 8, h: 8 }, wTs2('sps', ['stock', 'line']), { thresholds: [{ color: 'transparent', value: null }, { color: 'red', value: 5 }, { color: 'orange', value: 20 }] }),
   ts('e-axle 클린 부스 입자 (0.5µm 개/ft³)', { x: 16, y: 34, w: 8, h: 8 }, wTs('sps', 'particle'), { thresholds: [{ color: 'transparent', value: null }, { color: 'orange', value: 8000 }, { color: 'red', value: 10000 }] }),
-], { vars: [zoneVar, metricVar], zoneAnno: true, from: 'now-15m', desc: '환경(온습도·진동·PM2.5 등)·설비 센서 — 셀 엣지 묶음 metafactory/sensors/v1 · 유연생산 C01 키팅 (metafactory/kit/v1) · 정밀조립 서열 키팅 (metafactory/sps/v1)' });
+], { vars: [zoneVar, metricVar], zoneAnno: true, from: 'now-15m', desc: '환경(온습도·진동·PM2.5 등)·설비 센서 — 셀 엣지 묶음 darkfactory/sensors/v1 · 유연생산 C01 키팅 (darkfactory/kit/v1) · 정밀조립 서열 키팅 (darkfactory/sps/v1)' });
 
-// ⑤ Zone 운영 분석 — OEE · 손실·NG 파레토 · 관리도(I-MR) · 산점도 (앱 「Zone 대시보드」 창과 같은 계산 — js/zonekpi.js가 metafactory/oee · quality로 보냄)
+// ⑤ Zone 운영 분석 — OEE · 손실·NG 파레토 · 관리도(I-MR) · 산점도 (앱 「Zone 대시보드」 창과 같은 계산 — js/zonekpi.js가 darkfactory/oee · quality로 보냄)
 pid = 0;
 const zVar = { name: 'zone', label: 'Zone', type: 'custom', query: '정밀조립 : main,유연생산 : flex,적응가공 : adapt,정밀검사 : insp', current: { text: '정밀조립', value: 'main' }, options: [], includeAll: false, multi: false };
 const keyVar = (name, label, prefix) => ({ name, label, type: 'query', datasource: DS, query: `import "influxdata/influxdb/schema"\nimport "strings"\nschema.fieldKeys(bucket: "raw", predicate: (r) => r._measurement == "quality" and r.zone == "\${zone}", start: -1d) |> filter(fn: (r) => strings.hasPrefix(v: r._value, prefix: "${prefix}"))`, refresh: 2, includeAll: false, multi: false, sort: 1 });
@@ -140,7 +140,7 @@ const paretoPanel = (title, grid, q, vName, vUnit) => panel('barchart', title, g
     { matcher: { id: 'byName', options: 'v' }, properties: [{ id: 'displayName', value: vName }] }] },
   options: { xField: 'label', orientation: 'horizontal', showValue: 'always', groupWidth: 0.75, barWidth: 0.9, legend: { displayMode: 'list', placement: 'bottom', showLegend: true }, tooltip: { mode: 'multi' } },
 });
-const zone = dash('mf-zone', '메타팩토리 · Zone 운영 분석 (OEE · 파레토 · 관리도 · 산점도)', [
+const zone = dash('mf-zone', '다크팩토리 · Zone 운영 분석 (OEE · 파레토 · 관리도 · 산점도)', [
   stat('OEE', { x: 0, y: 0, w: 5, h: 5 }, oeeLast('oee'), { unit: 'percentunit', decimals: 1, thresholds: [{ color: 'red', value: null }, { color: 'orange', value: 0.45 }, { color: 'green', value: 0.65 }] }),
   stat('가동률 A', { x: 5, y: 0, w: 5, h: 5 }, oeeLast('a'), { unit: 'percentunit', decimals: 1, color: 'green' }),
   stat('성능 P', { x: 10, y: 0, w: 5, h: 5 }, oeeLast('p'), { unit: 'percentunit', decimals: 1, color: 'blue' }),
@@ -158,7 +158,7 @@ c = if length(arr: cl) > 0 then cl[0] else 0.0
 data |> map(fn: (r) => ({ _time: r._time, value: r._value, ucl: c + 2.66 * m, cl: c, lcl: c - 2.66 * m }))`, { overrides: [['value', '측정값', '#cfe6f0'], ['ucl', 'UCL', '#ff7a7a'], ['cl', 'CL (평균)', '#7fd6ff'], ['lcl', 'LCL', '#ff7a7a']], desc: '개별값 관리도 — UCL·LCL = 평균 ± 2.66 × 평균 이동범위 (선택 기간 전체로 계산). 앱 「Zone 대시보드」는 X̄-R(부분군 5)과 Western Electric 규칙 위반도 표시' }),
   panel('xychart', '산점도 — ${xvar} × ${yvar} (양품 · NG)', { x: 14, y: 22, w: 10, h: 10 }, `from(bucket: "raw") |> ${R} |> filter(fn: (r) => r._measurement == "quality" and r.zone == "\${zone}" and (r._field == "\${xvar}" or r._field == "\${yvar}" or r._field == "ng")) |> map(fn: (r) => ({ r with _value: float(v: r._value) })) |> group() |> pivot(rowKey: ["_time"], columnKey: ["_field"], valueColumn: "_value") |> filter(fn: (r) => exists r["\${xvar}"] and exists r["\${yvar}"]) |> map(fn: (r) => ({ 판정: if exists r.ng and r.ng == 1.0 then "NG" else "양품", x: r["\${xvar}"], y: r["\${yvar}"] })) |> group(columns: ["판정"])`,
     { fieldConfig: { defaults: { custom: { show: 'points', pointSize: { fixed: 5 } } }, overrides: [] }, options: { mapping: 'auto', series: [{}], legend: { displayMode: 'list', placement: 'bottom', showLegend: true }, tooltip: { mode: 'single' } } }),
-], { vars: [zVar, keyVar('yvar', '품질 특성 (y)', 'y_'), keyVar('xvar', '공정 변수 (x)', 'x_')], zoneAnno: true, from: 'now-1h', refresh: '10s', desc: 'Zone별 OEE·6대 손실·NG 유형·관리도·공정–품질 상관 — 앱 MQTT metafactory/oee/v1 · metafactory/quality/v1' });
+], { vars: [zVar, keyVar('yvar', '품질 특성 (y)', 'y_'), keyVar('xvar', '공정 변수 (x)', 'x_')], zoneAnno: true, from: 'now-1h', refresh: '10s', desc: 'Zone별 OEE·6대 손실·NG 유형·관리도·공정–품질 상관 — 앱 MQTT darkfactory/oee/v1 · darkfactory/quality/v1' });
 
 fs.mkdirSync(OUT, { recursive: true });
 for (const [f, d] of [['mf-overview', overview], ['mf-health', health], ['mf-machine', machine], ['mf-sensors', sensor], ['mf-zone', zone]]) fs.writeFileSync(path.join(OUT, `${f}.json`), JSON.stringify(d, null, 1));

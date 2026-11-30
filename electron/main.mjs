@@ -1,4 +1,4 @@
-// 피지컬AI 실증 메타팩토리 맥·윈도우 앱 — 내장 로컬 서버를 띄우고 창에서 시뮬레이터를 연다.
+// 피지컬AI 실증 다크팩토리 맥·윈도우 앱 — 내장 로컬 서버를 띄우고 창에서 시뮬레이터를 연다.
 // Claude API 키는 safeStorage(맥 키체인 · 윈도우 DPAPI)로 암호화해 사용자 데이터 폴더에만 저장한다.
 import { app, BrowserWindow, Menu, ipcMain, safeStorage, shell, dialog } from 'electron';
 import fs from 'node:fs';
@@ -8,11 +8,11 @@ import { startServer, setApiKey, hasApiKey } from '../server/app-server.mjs';
 import { setSecretCodec } from '../server/secrets.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const APP_NAME = 'Meta-Factory';
+const APP_NAME = 'Dark-Factory';
 const IS_MAC = process.platform === 'darwin';
 app.setName(APP_NAME);
 // 사용자 데이터 폴더는 3d 원본(Jin-3D)과 분리한다 — API 키·녹화·에피소드를 따로 보관한다
-app.setPath('userData', path.join(app.getPath('appData'), 'Meta-Factory'));
+app.setPath('userData', path.join(app.getPath('appData'), 'Dark-Factory'));
 
 const keyFile = () => path.join(app.getPath('userData'), 'anthropic-key.bin');
 let win = null, origin = null, keySource = null;
@@ -156,7 +156,7 @@ async function createWindow() {
 // GPU 컨텍스트를 한 번 잃은 뒤에도 WebGL을 다시 만들 수 있게 (Chromium은 기본적으로 손실이 반복되면 3D API를 막는다)
 app.disableDomainBlockingFor3DAPIs();
 // GPU 프로세스가 죽으면 Chromium이 다시 띄우고, 페이지는 컨텍스트 손실 처리로 렌더러를 새로 만든다
-app.on('child-process-gone', (e, d) => { if (d.type === 'GPU') console.warn(`[피지컬AI 실증 메타팩토리] GPU 프로세스 종료 (${d.reason}) — 재시작`); });
+app.on('child-process-gone', (e, d) => { if (d.type === 'GPU') console.warn(`[피지컬AI 실증 다크팩토리] GPU 프로세스 종료 (${d.reason}) — 재시작`); });
 
 app.whenReady().then(async () => {
   loadStoredKey();
@@ -167,7 +167,7 @@ app.whenReady().then(async () => {
     copyright: '제조공정 · 스마트팩토리 · 다크팩토리 시뮬레이션 에이전트',
   });
   try {
-    process.env.METAFACTORY_DATA_DIR ??= path.join(app.getPath('userData'), 'data');   // VLA 에피소드 저장 위치
+    process.env.DARKFACTORY_DATA_DIR ??= path.join(app.getPath('userData'), 'data');   // VLA 에피소드 저장 위치
     // 외부 연동 키(EPCIS 전송 · ERPNext)도 API 키와 같은 safeStorage로 암호화해 설정 파일에 둔다 (server/secrets.mjs)
     if (safeStorage.isEncryptionAvailable()) setSecretCodec({ encrypt: (t) => safeStorage.encryptString(t).toString('base64'), decrypt: (b) => safeStorage.decryptString(Buffer.from(b, 'base64')) });
     // 고정 포트를 먼저 쓴다 — AAS에 넣은 영상 링크(http://127.0.0.1:47625/videos/…)가 앱을 다시 켜도 그대로 열리게. 이미 쓰이고 있으면 빈 포트

@@ -34,13 +34,13 @@ console.log('== UNS 설비 요약 · 운영 이벤트 (자동화 · 확장 존 1
 const s = new Simulation('smart', 4, { line: zoneLine(), quiet: true }), ag = new FactoryAgent(s);
 for (let t = 0; t < 3600; t += 0.1) { s.step(0.1); ag.update(0.1); }
 const tel = unsTelemetry(s), P = tel.map((m) => JSON.parse(m.payload));
-check('메인 공정 + 확장 존 설비마다 1건 · 토픽 metafactory/telemetry/v1/{존}/{설비}', tel.length === s.processing.filter((x) => !x.standby).length + s.zoneCells.length && tel.every((m, i) => m.topic === `metafactory/telemetry/v1/${P[i].zone}/${String(P[i].asset).replace(/[^\w.-]/g, '_')}`) && ['main', 'flex', 'adapt', 'insp'].every((z) => P.some((p) => p.zone === z)), `${tel.length}건`);
+check('메인 공정 + 확장 존 설비마다 1건 · 토픽 darkfactory/telemetry/v1/{존}/{설비}', tel.length === s.processing.filter((x) => !x.standby).length + s.zoneCells.length && tel.every((m, i) => m.topic === `darkfactory/telemetry/v1/${P[i].zone}/${String(P[i].asset).replace(/[^\w.-]/g, '_')}`) && ['main', 'flex', 'adapt', 'insp'].every((z) => P.some((p) => p.zone === z)), `${tel.length}건`);
 check('토픽 끝마디에 MQTT 예약 문자(+ # /) 없음 · 설비 ID 중복 없음', tel.every((m) => m.topic.split('/').length === 5 && !/[+#]/.test(m.topic)) && new Set(tel.map((m) => m.topic)).size === tel.length);
 check('필드 형식 — health·rul_min·risk10·cpk·util 숫자 또는 null · busy·down 0/1 · state 문자열', P.every((p) => ['health', 'rul_min', 'risk10', 'cpk', 'util'].every((k) => p[k] === null || Number.isFinite(p[k])) && [0, 1].includes(p.busy) && [0, 1].includes(p.down) && typeof p.state === 'string') && P.some((p) => p.health != null && p.rul_min != null));
 s.quiet = false;   // 시험 모드(quiet)는 로그를 남기지 않는다 — 대시보드로 보낼 로그를 직접 남긴다
 const before = s.logSeq; s.log('warn', '유연생산 FLX-C03 Cpk 저하'); s.log('alert', '적응가공 ADP-HB_MILL 주축 이상', { obs: '진동 7.4mm/s', dec: '정비 요청', act: 'x'.repeat(600) }); s.log('info', '정보 로그 (보내지 않음)');
 const E1 = unsEvents(s, 0), E2 = unsEvents(s, E1.next);
-check('운영 이벤트 — 경보·주의·조치만 · 다음 호출은 새 것만 (중복 없음)', E1.messages.length > 0 && E1.messages.every((m) => /^metafactory\/events\/v1\/(alert|warn|act)$/.test(m.topic)) && E2.messages.length === 0 && E1.next === s.logSeq && E1.messages.some((m) => m.topic.endsWith('/alert') && JSON.parse(m.payload).zone === 'adapt') && unsEvents(s, before).messages.length === 2 && unsEvents(s, before + 1).messages.length === 1, `${E1.messages.length}건`);
+check('운영 이벤트 — 경보·주의·조치만 · 다음 호출은 새 것만 (중복 없음)', E1.messages.length > 0 && E1.messages.every((m) => /^darkfactory\/events\/v1\/(alert|warn|act)$/.test(m.topic)) && E2.messages.length === 0 && E1.next === s.logSeq && E1.messages.some((m) => m.topic.endsWith('/alert') && JSON.parse(m.payload).zone === 'adapt') && unsEvents(s, before).messages.length === 2 && unsEvents(s, before + 1).messages.length === 1, `${E1.messages.length}건`);
 check('이벤트 본문 400자 이내 · 존 태그 main/flex/adapt/insp', E1.messages.map((m) => JSON.parse(m.payload)).every((p) => p.text.length <= 400 && ['main', 'flex', 'adapt', 'insp'].includes(p.zone) && p.title));
 
 console.log('== Telegraf 수집 규칙 ↔ 앱이 보내는 메시지');
@@ -56,12 +56,12 @@ const sn = new Simulation('dark', 5, { line: zoneLine(), quiet: true, sensors: t
 for (let t = 0; t < 30; t += 0.1) sn.step(0.1);
 const sb = sn.sensors.outbox.filter((m) => !m.topic.endsWith('/birth'));
 check('센서 묶음 → sensor 입력 · readings[] 각 항목에 s·m·u·v', sb.length > 0 && sb.every((m) => inputOf(m.topic).map((i) => i.meas).join() === 'sensor') && sb.flatMap((m) => JSON.parse(m.payload).readings).every((r) => r.s && r.m && 'u' in r && Number.isFinite(r.v)), `${sb.length}묶음`);
-check('센서 BIRTH(retain) · 가공기 이벤트·스냅숏은 수집하지 않음 (토픽 깊이 다름)', inputOf('metafactory/sensors/v1/flex/C01/birth').length === 0 && inputOf('metafactory/machmon/v1/adapt/HB_MILL/event').length === 0 && inputOf('metafactory/machmon/v1/adapt/HB_MILL/snapshot').length === 0);
+check('센서 BIRTH(retain) · 가공기 이벤트·스냅숏은 수집하지 않음 (토픽 깊이 다름)', inputOf('darkfactory/sensors/v1/flex/C01/birth').length === 0 && inputOf('darkfactory/machmon/v1/adapt/HB_MILL/event').length === 0 && inputOf('darkfactory/machmon/v1/adapt/HB_MILL/snapshot').length === 0);
 const sm = new Simulation('dark', 7, { quiet: true }), mon = sm.machmon;
 const cells = { HB_MILL: { id: 'HB_MILL', def: { type: 'mill5', cycle: 16 }, state: 'BUSY', progress: 0.5, cycle: 16 } };
 sm.xzones = { byKey: (k) => (k === 'adapt' ? { cells } : null) };
 for (let t = 0; t < 30; t += 0.5) sm.step(0.5);
-const ms = mon.outbox.filter((m) => m.kind === 'sample' && m.topic.startsWith('metafactory/machmon/')), mIn = inputs.find((i) => i.meas === 'machine');   // 같은 묶음에 세척기(js/washer.js) 샘플도 섞인다
+const ms = mon.outbox.filter((m) => m.kind === 'sample' && m.topic.startsWith('darkfactory/machmon/')), mIn = inputs.find((i) => i.meas === 'machine');   // 같은 묶음에 세척기(js/washer.js) 샘플도 섞인다
 check('가공기 감시 샘플 → machine 입력 · 필드 경로(rul.min · rul.spindleMin · tool.wear …)가 메시지에 있음', ms.length > 0 && ms.every((m) => inputOf(m.topic).map((i) => i.meas).join() === 'machine') && mIn.fields.every((f) => f.path.split('.')[0] in ms.at(-1)) && Number.isFinite(ms.at(-1).rul?.spindleMin), mIn.fields.map((f) => `${f.path}=${JSON.stringify(at(ms.at(-1), f.path))}`).join(' '));
 check('가공기 측정값 v — 센서 13종이 숫자로', MON_SENSORS.every((x) => Number.isFinite(ms.at(-1).v[x.key])));
 // 세척기: 공정 샘플 → washer 입력 (v 측정값 6종) · 블록별 청정도 → cleanliness 입력 (필드 경로가 메시지에) · 이벤트는 수집하지 않음
@@ -133,14 +133,14 @@ const fetchImpl = async (u, o = {}) => {
 const api = makeMonitorApi({ dir, src: MON, mqttPort: () => 1999, fetchImpl });
 const waitJob = async () => { for (let k = 0; k < 200 && api._rt.job?.running; k++) await new Promise((r) => setTimeout(r, 20)); return api._rt.job; };
 const r1 = await api.route('POST', '/api/monitor/v1/start'); const j1 = await waitJob();
-const calls = () => fs.readFileSync(log, 'utf8').split('\n').filter((l) => l.startsWith('compose -p')).map((l) => l.replace(/^compose -p metafactory-mon --env-file \.env -f compose\.yml /, ''));
+const calls = () => fs.readFileSync(log, 'utf8').split('\n').filter((l) => l.startsWith('compose -p')).map((l) => l.replace(/^compose -p darkfactory-mon --env-file \.env -f compose\.yml /, ''));
 check('켜기 202 · 구성 복사(compose · telegraf · 대시보드 · 초기화 스크립트 실행 권한)', r1.code === 202 && fs.existsSync(path.join(dir, 'compose.yml')) && fs.existsSync(path.join(dir, 'grafana/dashboards/mf-machine.json')) && (fs.statSync(path.join(dir, 'influxdb/init/10-downsample.sh')).mode & 0o111) !== 0, j1.error ?? j1.step);
 check('토큰 401 → 실패로 멈춤 · 데이터 볼륨 삭제(down -v) 없음 · 안내 문구 (Codex 검수 1)', j1.ok === false && j1.authMismatch === true && /지우지 않고/.test(j1.error) && calls().join(' | ') === 'up -d | restart telegraf grafana', calls().join(' | '));
 fs.writeFileSync(log, '');
 const rx = await api.route('POST', '/api/monitor/v1/reset');
 check('데이터 초기화 — 확인값 없으면 400 · 아무 명령도 안 보냄', rx.code === 400 && rx.body.ok === false && calls().length === 0);
 influxAuth = 200;   // 볼륨을 지우고 새로 켜면 지금 .env 토큰으로 초기화된다
-const rr = await api.route('POST', '/api/monitor/v1/reset', new URLSearchParams({ confirm: 'metafactory-mon' })); const jr = await waitJob();
+const rr = await api.route('POST', '/api/monitor/v1/reset', new URLSearchParams({ confirm: 'darkfactory-mon' })); const jr = await waitJob();
 check('데이터 초기화 — 확인값 있으면 down -v → up -d → restart → 완료 · 초기화 표시', rr.code === 202 && jr.ok === true && jr.reset === true && calls().join(' | ') === 'down -v | up -d | restart telegraf grafana', calls().join(' | '));
 const env1 = fs.readFileSync(path.join(dir, '.env'), 'utf8'), tok1 = env1.match(/MF_INFLUX_TOKEN=(.*)/)[1];
 check('.env — 무작위 토큰·비밀번호 · 브로커 포트 반영 · 권한 600', tok1.length >= 40 && /MF_MQTT_PORT=1999/.test(env1) && /MF_GRAFANA_PASSWORD=\S{15,}/.test(env1) && (os.platform() === 'win32' || (fs.statSync(path.join(dir, '.env')).mode & 0o777) === 0o600));
@@ -152,7 +152,7 @@ check('상태 — Docker · 컨테이너 · Grafana/InfluxDB 응답 · 최근 1�
 check('상태 응답·작업 기록에 토큰·비밀번호 없음', !JSON.stringify(st).includes(tok1) && !JSON.stringify(st).includes(env1.match(/MF_GRAFANA_PASSWORD=(.*)/)[1]));
 fs.writeFileSync(log, ''); fs.rmSync(engine);
 await api.route('POST', '/api/monitor/v1/start'); const j3 = await waitJob();
-check('엔진 꺼짐 + Colima 설치 → colima start로 켠 뒤 계속 진행', j3.ok && j3.colimaStarted === true && fs.readFileSync(log, 'utf8').split('\n').filter((l) => /^colima start$|^compose -p /.test(l)).map((l) => l.replace(/^compose -p metafactory-mon --env-file \.env -f compose\.yml /, '')).join(' | ') === 'colima start | up -d | restart telegraf grafana', j3.error ?? j3.step);
+check('엔진 꺼짐 + Colima 설치 → colima start로 켠 뒤 계속 진행', j3.ok && j3.colimaStarted === true && fs.readFileSync(log, 'utf8').split('\n').filter((l) => /^colima start$|^compose -p /.test(l)).map((l) => l.replace(/^compose -p darkfactory-mon --env-file \.env -f compose\.yml /, '')).join(' | ') === 'colima start | up -d | restart telegraf grafana', j3.error ?? j3.step);
 fs.writeFileSync(log, '');
 const sp = await api.route('POST', '/api/monitor/v1/stop');
 check('끄기 — compose stop (데이터 남김 · down 아님)', sp.body.ok && calls().join() === 'stop');

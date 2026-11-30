@@ -163,7 +163,7 @@ setInterval(async () => {
   const messages = [...tele, ...E.messages, ...kpi, ...treeOut]; if (!messages.length) return;   // + Zone OEE · 품질 표본 (js/zonekpi.js)
   unsBusy = true;
   try {
-    // 외부 명령 요청 (camtic/metafactory/{존}/{셀}/cmd/request) → FacOS 명령 경로 — 결과는 다음 주기 UNS 명령 4단으로
+    // 외부 명령 요청 (camtic/darkfactory/{존}/{셀}/cmd/request) → FacOS 명령 경로 — 결과는 다음 주기 UNS 명령 4단으로
     const q = await fetch('/api/uns/commands/take', { method: 'POST' }).then((r) => r.json()).catch(() => null);
     for (const c of q?.commands ?? []) uns.applyCommand(c);
     const r = await fetch('/api/mqtt/publish', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages }) });
@@ -226,7 +226,7 @@ const fleetCfg = { amr: { scale: 1, paused: false, count: null }, agv: { scale: 
 // v4: 정밀조립Zone이 혼류(분기·합류) 구조로 바뀌어 이전 Zone 레시피는 버리고 사용자 라인만 옮긴다
 // v5: 부품분류셀 기본 로봇이 SCARA → AMMR(AMR 기반 양팔 로봇)로 바뀌어 이전 Zone 레시피는 버린다
 // v6: 포장셀 기본 로봇도 AMMR로 바뀌어 이전 Zone 레시피는 버린다
-const LINES_KEY = 'metafactory.lines.v6', OLD_KEYS = ['metafactory.lines.v5', 'metafactory.lines.v4', 'metafactory.lines.v3', 'metafactory.lines.v2'], OLD_LINE_KEY = 'metafactory.line.v1';
+const LINES_KEY = 'darkfactory.lines.v6', OLD_KEYS = ['darkfactory.lines.v5', 'darkfactory.lines.v4', 'darkfactory.lines.v3', 'darkfactory.lines.v2'], OLD_LINE_KEY = 'darkfactory.line.v1';
 const LINE_SLOTS = ['zone', 'custom'];
 const slotDefault = (k) => (k === 'custom' ? cloneLine(DEFAULT_LINE) : zoneLine());
 function loadLines() {
@@ -387,7 +387,7 @@ function setHTML(el, html) {
 const cellBadge = (id) => `${ZONE_CELLS[id].no}.${ZONE_CELLS[id].label.replace('셀', '')}`;
 // 왼쪽 패널 위 Zone 카드: 제목 드롭다운으로 정밀조립Zone(혼류·사용자 라인) · A-1 유연생산Zone · A-2 적응가공Zone을 고른다
 // 확장 Zone은 js/zones.js 시뮬레이션(셀 상태·혼류 비율·실적)을 보여 준다 — 고른 Zone과 확장 Zone 혼류 비율은 다음 실행 때도 유지
-const ZONE_PICK_KEY = 'metafactory.zonePick.v1';
+const ZONE_PICK_KEY = 'darkfactory.zonePick.v1';
 const ZONE_PICKS = [{ key: 'precision', code: '', name: ZONE_NAME, sub: '도어트림 · e-axle 혼류 · 6셀' }, ...EXTRA_ZONES.map((Z) => ({ key: Z.key, code: Z.code, name: Z.name, sub: `${Z.sub} · ${Object.keys(Z.cells).length}셀` })), { key: 'insp', code: '정밀검사', name: '정밀검사Zone', sub: `AI정밀검사(QMS) · 샘플링 검사 · ${Object.keys(insp.Z.cells).length}셀` }];
 const XZ_CLS = { hood: 'doortrim', hblock: 'doortrim', door: 'eaxle', rcover: 'eaxle', ng: 'ng' };   // 셀 색 (주황·보라·빨강)
 const XZ_LAB = { BUSY: '가동', IDLE: '대기', BLOCKED: '출구 대기', ESTOP: '정지' };
@@ -402,7 +402,7 @@ const zonePick = (() => {
 })();
 for (const Z of EXTRA_ZONES) xzones.byKey(Z.key).setMix(Z.mixes[zonePick.mix[Z.key]].w);
 // Zone 셀 레시피 (공정 설계 도크에서 적용한 유연생산·적응가공·정밀검사 셀 구성) — 다음 실행에도 유지 (바뀐 셀만 저장)
-const ZONE_RECIPE_KEY = 'metafactory.zoneRecipes.v1';
+const ZONE_RECIPE_KEY = 'darkfactory.zoneRecipes.v1';
 try { const saved = JSON.parse(localStorage.getItem(ZONE_RECIPE_KEY) ?? '{}'); for (const k of RECIPE_ZONES) if (saved[k]?.length) applyRecipe(recipeFromPatch(k, saved[k])); } catch { /* 저장소 사용 불가 — 기본 레시피 */ }
 function saveZoneRecipe(r) { try { const all = JSON.parse(localStorage.getItem(ZONE_RECIPE_KEY) ?? '{}'); all[r.zone] = recipePatch(r); localStorage.setItem(ZONE_RECIPE_KEY, JSON.stringify(all)); } catch { /* 이번 실행에만 */ } }
 function saveZonePick() { try { localStorage.setItem(ZONE_PICK_KEY, JSON.stringify(zonePick)); } catch { /* 이번 실행에만 적용 */ } }
@@ -433,7 +433,7 @@ function renderZoneCard() {
       <div class="zc-amr" id="zcAmr"></div>
       <div class="zc-flow">투입 → 1.분류 → <span class="t-dt">도어트림 2.조립 → 3.체결</span> / <span class="t-ea">e-axle 4.조립 → 5.체결</span> → 6.포장 → 구분 적재</div>`;
   } else body = `<div class="zc-sub">${escH(currentLine.name)} · 공정 ${currentLine.stations.length}개 (공정 설계에서 편집)</div>`;
-  zoneCard.innerHTML = `<div class="zc-h">${zoneDropdown()}<small>메타팩토리 테스트베드 · 6셀 혼류</small></div>
+  zoneCard.innerHTML = `<div class="zc-h">${zoneDropdown()}<small>다크팩토리 테스트베드 · 6셀 혼류</small></div>
     <div class="seg small" id="slotSeg">${seg}</div>${body}`;
   updateZoneCard();
 }
@@ -444,7 +444,7 @@ function renderXzZoneCard() {
   const cellRow = (id) => { const c = Z.cells[id], no = c.no ?? id; return `<div class="zc-cell p-${XZ_CLS[c.product] ?? c.product}" data-xcell="${id}"><b class="${no.length > 1 ? 'wide' : ''}">${escH(no)}</b><span>${escH(c.label)}</span><em>${escH(c.use)}</em><i class="chip" data-xchip="${id}"></i></div>`; };
   const cells = Z.card.map((it) => typeof it === 'string' ? cellRow(it)
     : `<div class="zc-branch">${it.map((br) => `<div class="zc-line p-${XZ_CLS[br.product] ?? br.product}"><small>▶ ${escH(br.title)}</small>${br.cells.map(cellRow).join('')}</div>`).join('')}</div>`).join('');
-  zoneCard.innerHTML = `<div class="zc-h">${zoneDropdown()}<small>메타팩토리 테스트베드 · ${Object.keys(Z.cells).length}셀 혼류</small></div>
+  zoneCard.innerHTML = `<div class="zc-h">${zoneDropdown()}<small>다크팩토리 테스트베드 · ${Object.keys(Z.cells).length}셀 혼류</small></div>
     <div class="zc-sub">혼류 비율 (${ps.map((p) => p.label).join(' : ')})</div>
     <div class="seg small zc-mix">${mixSeg}</div>
     <div class="zc-cells">${cells}</div>
@@ -469,7 +469,7 @@ function updateXzZoneCard() {
 function renderInspZoneCard() {
   const S = insp.Z;
   const cellRow = (id) => { const c = S.cells[id]; return `<div class="zc-cell p-shared" data-icell="${id}"><b>${escH(c.no)}</b><span>${escH(c.label)}</span><em>${escH(c.use)}</em><i class="chip" data-ichip="${id}"></i></div>`; };
-  zoneCard.innerHTML = `<div class="zc-h">${zoneDropdown()}<small>메타팩토리 테스트베드 · ${Object.keys(S.cells).length}셀 샘플링 검사</small></div>
+  zoneCard.innerHTML = `<div class="zc-h">${zoneDropdown()}<small>다크팩토리 테스트베드 · ${Object.keys(S.cells).length}셀 샘플링 검사</small></div>
     <div class="zc-sub">샘플링 (양품 N개마다 1개) · 정밀조립 ${S.sample.main} · 유연생산 ${S.sample.flex} · 적응가공 ${S.sample.adapt}</div>
     <div class="zc-cells">${cellRow('DOCK')}
       <div class="zc-branch"><div class="zc-line p-doortrim"><small>▶ 비전 · 3D 스캔·UT (판넬 · 도어트림)</small>${cellRow('VIS')}${cellRow('SCAN')}</div>
@@ -537,7 +537,7 @@ function updateXzCard() {
   const prow = row('precision', '정밀조립Zone', `도어트림 <b>${pg.doortrim ?? 0}</b> · e-axle <b>${pg.eaxle ?? 0}</b>`, `UPH <b>${Math.round(sim.kpi().uphRecent || 0)}</b> · 가동 셀 <b>${P.filter((st) => st.state === 'BUSY').length}/${P.length}</b> · 불량 <b>${sim.stats.rejected ?? 0}</b>${hz('main')}`);
   const qs = insp.stats, irow = row('insp', '정밀검사Zone', `샘플 <b>${qs.samples}</b> · 판정 <b>${qs.done}</b> · OK율 <b>${qs.done ? ((qs.ok / qs.done) * 100).toFixed(1) : '0.0'}%</b>`, `가동 셀 <b>${insp.order.filter((c) => c.state === 'BUSY').length}/${insp.order.length}</b> · NG <b>${qs.ng}</b> · 대기 <b>${insp.queue.length}</b>`);
   const zs = xzones.summary(), rows = [...zs.filter((z) => z.key === 'flex').map(zrow), prow, ...zs.filter((z) => z.key !== 'flex').map(zrow), irow].join('');   // 위 유연생산 · 가운데 정밀조립 · 아래 적응가공 · 오른쪽 정밀검사   // 위 유연생산 · 가운데 정밀조립 · 아래 적응가공
-  const html = `<div class="zc-h"><b>메타팩토리 4 Zone</b></div>`
+  const html = `<div class="zc-h"><b>다크팩토리 4 Zone</b></div>`
     + `${rows}`;
   if (xzCard.dataset.h !== html) { xzCard.dataset.h = html; xzCard.innerHTML = html; }
 }
@@ -738,7 +738,7 @@ document.getElementById('engineSeg').addEventListener('click', (e) => {
 document.getElementById('pauseThink').addEventListener('change', (e) => { llm.pauseWhileThinking = e.target.checked; });
 // 오른쪽 FacOS · 공장 운영 머리를 누르면 존 요약 칩 · 존 에이전트 설정을 접고 펼친다 (이 브라우저에 기억 — 로그·입력창은 그대로)
 {
-  const head = document.getElementById('facosHead'), panel = document.getElementById('agentPanel'), KEY = 'metafactory.facosFolded';
+  const head = document.getElementById('facosHead'), panel = document.getElementById('agentPanel'), KEY = 'darkfactory.facosFolded';
   const set = (f) => { panel.classList.toggle('facos-folded', f); head.setAttribute('aria-expanded', String(!f)); try { localStorage.setItem(KEY, f ? '1' : '0'); } catch { /* 저장소 없음 */ } };
   try { set(localStorage.getItem(KEY) === '1'); } catch { /* 저장소 없음 */ }
   head.addEventListener('click', () => set(!panel.classList.contains('facos-folded')));
@@ -759,7 +759,7 @@ const dataModal = document.getElementById('datahub'), dataBody = document.getEle
 let dataTimer = null, dataNote = '';
 const kb = (n) => (n > 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
 // AAS 메타모델 버전 선택 (로봇 정보 창 · 데이터 연동 창 공통, 브라우저에 기억) — 기본 3.1
-const aasVer = () => { try { return localStorage.getItem('metafactory.aasVersion') ?? '3.1'; } catch { return '3.1'; } };
+const aasVer = () => { try { return localStorage.getItem('darkfactory.aasVersion') ?? '3.1'; } catch { return '3.1'; } };
 ui.aasVer = aasVer;   // 가공기 정보 창 AAS 버전 선택 유지
 // AASX 패키지 저장 → 앱 서버로도 전송 (data/aasx/<kind>/) — 전송 위치(서버 주소 · 저장 경로)를 돌려준다
 async function sendAasx(name, blob, kind) {
@@ -769,7 +769,7 @@ async function sendAasx(name, blob, kind) {
     return r.ok ? `서버 전송: ${location.origin}/api/aasx/v1 → ${r.file}` : `서버 전송 실패: ${r.error}`;
   } catch (e) { return `서버 전송 실패: ${e.message}`; }
 }
-document.addEventListener('change', (e) => { if (e.target?.id === 'rbVer' || e.target?.id === 'dhVer' || e.target?.id === 'mmVer') { try { localStorage.setItem('metafactory.aasVersion', e.target.value); } catch { /* 저장소 없음 */ } setAasVersion(e.target.value); } });
+document.addEventListener('change', (e) => { if (e.target?.id === 'rbVer' || e.target?.id === 'dhVer' || e.target?.id === 'mmVer') { try { localStorage.setItem('darkfactory.aasVersion', e.target.value); } catch { /* 저장소 없음 */ } setAasVersion(e.target.value); } });
 setAasVersion(aasVer());
 const FORMATS = [
   ['json', 'JSON', 'AAS JSON 직렬화 (셸·서브모델·개념 설명, 자산별 최근 60개 기록 + 전체는 CSV 참조)'],
@@ -796,7 +796,7 @@ function erpHtml() {
       <label>ERPNext 주소<input id="erpUrl" class="ep-in" placeholder="예: http://127.0.0.1:8010 — 사내·클라우드 ERPNext 주소" value="${escH(v?.url ?? '')}" /></label>
       <label>API 키<input id="erpKey" class="ep-in" type="password" autocomplete="off" placeholder="${v?.apiKey ? '저장됨 — 바꿀 때만 입력' : 'ERPNext 사용자 설정 → API Access → Generate Keys'}" /></label>
       <label>비밀 키<input id="erpSecret" class="ep-in" type="password" autocomplete="off" placeholder="${v?.apiSecret ? '저장됨 — 바꿀 때만 입력' : 'API Secret (발급 때 한 번만 보임)'}" /></label>
-      <label>회사 (선택)<input id="erpCo" class="ep-in" placeholder="비우면 첫 회사 · 초기 설정 전이면 Meta-Factory Testbed" value="${escH(v?.company ?? '')}" /></label>
+      <label>회사 (선택)<input id="erpCo" class="ep-in" placeholder="비우면 첫 회사 · 초기 설정 전이면 Dark-Factory Testbed" value="${escH(v?.company ?? '')}" /></label>
       <div class="erp-btns"><button class="ep-btn" data-erp="test">연결 시험</button><button class="ep-btn" data-erp="prepare">ERPNext 준비</button>
         <label class="chk"><input type="checkbox" id="erpOn" ${v?.enabled ? 'checked' : ''}/> 연동 켜기</label><label class="chk" title="출하 전표에 트럭 · 팔레트 SSCC · 시리얼 목록(EPCIS 저장소)을 함께 적습니다"><input type="checkbox" id="erpSer" ${v?.serials ? 'checked' : ''}/> 출하 전표에 시리얼</label>
         <button class="ep-btn" data-erp="save">저장</button></div></div>
@@ -895,7 +895,7 @@ function pcapHtml() {
     <span>패킷</span><b>${n(S.packets)}개 (→ 브로커 ${n(S.up)} · 브로커 → ${n(S.down)}) · ${kb(P.bytes)}</b>
     <span>MQTT</span><b>PUBLISH 발행 ${n(S.publishUp)} · 구독자 전달 ${n(S.publishDown)} · PUBACK ${n(S.puback)} · CONNECT ${n(S.connect)} · SUBSCRIBE ${n(S.subscribe)} · PING ${n(S.ping)}</b>
     <span>영상</span><b>${P.video === false ? '끔' : `프레임 ${n(S.video)}개`} — CCTV·로봇 카메라 JPEG를 OPC UA ua-data ByteString(base64)으로 1초마다 (<code>…/Video_&lt;카메라&gt;</code>)</b>
-    <span>가공기 감시</span><b>${n(S.machmon ?? 0)}건 — 적응가공 가공기 측정(5초)·예지보전 판단 (<code>metafactory/machmon/v1/adapt/&lt;셀&gt;</code> · <code>…/event</code>)</b>
+    <span>가공기 감시</span><b>${n(S.machmon ?? 0)}건 — 적응가공 가공기 측정(5초)·예지보전 판단 (<code>darkfactory/machmon/v1/adapt/&lt;셀&gt;</code> · <code>…/event</code>)</b>
     <span>호스트</span><b>FacOS 10.20.0.20 · 설비·셀 LAN 10.20.1.x ${H.lan} · 5G 이동 로봇 10.45.x.x ${H['5g']} · CCTV 10.20.2.x ${H.cam}</b></div>
     <div class="dh-save">
       ${P.on ? '<button data-pcap="stop"><b>⏹ 캡처 중지</b><small>지금까지 기록 유지</small></button>' : '<button data-pcap="start"><b>⏺ 캡처 시작</b><small>새로 기록 (이전 기록 지움)</small></button>'}
@@ -1031,7 +1031,7 @@ dataBody.addEventListener('click', (e) => {
     if (a === 'ask-reset' || a === 'cancel-reset') { monAskReset = a === 'ask-reset'; renderData(); return; }
     monAskReset = false;
     monNote = a === 'start' ? '대시보드 켜는 중… (처음이면 이미지 내려받기로 몇 분)' : a === 'reset' ? '대시보드 데이터를 지우고 다시 켜는 중…' : '끄는 중…'; renderData();
-    fetch(a === 'reset' ? '/api/monitor/v1/reset?confirm=metafactory-mon' : `/api/monitor/v1/${a}`, { method: 'POST' }).then((r) => r.json()).then((r) => { monNote = a === 'stop' ? (r.ok ? '껐습니다 — 쌓인 데이터는 남아 있어 다시 켜면 이어서 봅니다' : `끄기 실패 — ${r.error ?? ''}`) : ''; })
+    fetch(a === 'reset' ? '/api/monitor/v1/reset?confirm=darkfactory-mon' : `/api/monitor/v1/${a}`, { method: 'POST' }).then((r) => r.json()).then((r) => { monNote = a === 'stop' ? (r.ok ? '껐습니다 — 쌓인 데이터는 남아 있어 다시 켜면 이어서 봅니다' : `끄기 실패 — ${r.error ?? ''}`) : ''; })
       .catch((err) => { monNote = `실패 — ${err.message}`; }).finally(() => monStatus(true).then(renderData));
     // 켜는 동안 진행 단계를 따라 보여 준다
     if (a === 'start' || a === 'reset') { const iv = setInterval(() => monStatus(true).then(() => { renderData(); if (!monSt?.job?.running) { clearInterval(iv); if (monSt?.job?.ok) monNote = `켰습니다 — 「대시보드 열기」로 ${monSt.url} (데이터는 몇 초 뒤부터 쌓입니다)`; renderData(); } }), 3000); }
@@ -1259,7 +1259,7 @@ async function machmonAction(act, st) {
   const note = (text) => { ui.mmNote = { id, text }; ui.renderDetail(); };
   if (act === 'mmSend') {
     if (hub.noServer) return note('서버가 없는 화면(웹·공유 페이지)에서는 서버로 전송할 수 없습니다 — 맥·윈도우 앱이나 npm start에서 실행하세요.');
-    const snap = { topic: `metafactory/machmon/v1/adapt/${id}/snapshot`, kind: 'snapshot', ...mon.snapshot(id), history: mon.m[id].hist.slice(-150) };
+    const snap = { topic: `darkfactory/machmon/v1/adapt/${id}/snapshot`, kind: 'snapshot', ...mon.snapshot(id), history: mon.m[id].hist.slice(-150) };
     note('서버로 전송 중…');
     const r = await machmonFlush([snap]);
     return note(r ? `서버 전송 완료 — ${r.stored}건 저장 (${r.file}) · MQTT 발행 ${r.published}건` : `서버 전송 실패${mon.sent.err ? ` — ${mon.sent.err}` : ''}`);
@@ -1267,7 +1267,7 @@ async function machmonAction(act, st) {
   const fmt = document.getElementById('mmFmt')?.value ?? ui.mmFmt; ui.mmFmt = fmt;
   setAasVersion(document.getElementById('mmVer')?.value ?? aasVer());
   if (hub.shared) return note('공유 페이지에서는 브라우저 보안 정책으로 파일 내려받기가 막혀 있습니다. 맥 앱이나 npm start로 실행한 화면에서 저장하세요.');
-  const env = machineEnvironment(mon, id, { iso: (t) => hub.iso(t) }), base = `metafactory_ADP-${id}_${hub.runId}`;
+  const env = machineEnvironment(mon, id, { iso: (t) => hub.iso(t) }), base = `darkfactory_ADP-${id}_${hub.runId}`;
   const out = fmt === 'json' ? { name: `${base}.aas.json`, type: 'application/json', data: JSON.stringify(env, null, 1) }
     : fmt === 'xml' ? { name: `${base}.aas.xml`, type: 'application/xml', data: toXML(env) }
     : fmt === 'rdf' ? { name: `${base}.aas.ttl`, type: 'text/turtle', data: toTurtle(env) }
@@ -1463,7 +1463,7 @@ function renderCctvPanel(force) {
   document.getElementById('cctvTitle').textContent = `📹 ${c.id} · ${res.place}`;
   document.getElementById('cctvSub').textContent = `${c.region === 'inside' ? '천장 돔 카메라 (어안 360° · 디워핑 뷰)' : '실외 PTZ 돔 카메라'} · 설치 높이 ${c.y}m · 감시 반경 ${c.R}m · 위치 x ${c.x.toFixed(1)}, z ${c.z.toFixed(1)}`;
   // 영상 저장 줄: 개별 녹화·스냅샷 + 자동 녹화(NVR) 상태
-  const R = cctvRec.stats(), shared = !!window.METAFACTORY_SHARED, mb = (b) => `${(b / 1048576).toFixed(1)}MB`;
+  const R = cctvRec.stats(), shared = !!window.DARKFACTORY_SHARED, mb = (b) => `${(b / 1048576).toFixed(1)}MB`;
   setHTML(document.getElementById('cctvSave'), `<div class="cc-save">
     <button type="button" data-cctv="rec" class="${cctvClip.active ? 'rec' : ''}" ${shared ? 'disabled' : ''} title="이 카메라 영상을 녹화 — 다시 누르면 정지하고 로컬 파일로 저장 (서버에 ffmpeg가 있으면 MP4, 없으면 WebM)">${cctvClip.active ? `⏹ 녹화 정지·저장 (${Math.floor(cctvClip.secs)}초)` : '⏺ 이 카메라 녹화'}</button>
     <button type="button" data-cctv="snap" ${shared ? 'disabled' : ''} title="지금 화면(AI 오버레이 포함)을 JPEG 파일로 저장">📸 스냅샷</button>
@@ -1478,7 +1478,7 @@ function renderCctvPanel(force) {
   const st = ag?.stats(), hist = (ag?.history ?? []).filter((r) => !cctvOnlyThis || r.cam === c.id || r.cams?.includes(c.id)).slice(0, 40);
   setHTML(document.getElementById('cctvHist'), !ag?.on ? '<p class="vla-note">CCTV 에이전트는 피지컬AI 단계에서 동작합니다.</p>' : `
     <div class="cc-hh"><b>CCTV 에이전트 이벤트 이력</b><small>전체 ${st.total}건 · 감지·보고 ${st.reports} · 교차 확인 ${st.verify} · 영상 확보 ${st.records} · 진행 중 ${st.open} — 대응·관리는 메인 오케스트레이터</small>
-      <button type="button" data-cctv="only" class="${cctvOnlyThis ? 'on' : ''}">이 카메라만</button><button type="button" data-cctv="csv" ${window.METAFACTORY_SHARED ? 'disabled' : ''}>⬇ CSV</button></div>
+      <button type="button" data-cctv="only" class="${cctvOnlyThis ? 'on' : ''}">이 카메라만</button><button type="button" data-cctv="csv" ${window.DARKFACTORY_SHARED ? 'disabled' : ''}>⬇ CSV</button></div>
     <div class="cc-hist"><table class="vla-t"><thead><tr><th>번호</th><th>시각</th><th>구분</th><th>카메라</th><th>클래스 · 모델</th><th>신뢰도</th><th>오케스트레이터 인시던트</th><th>상태 · 처리</th></tr></thead><tbody>
     ${hist.map((r) => `<tr><td>${r.no}</td><td>${fclock(r.t)}</td><td class="${r.kind === 'report' ? 'p-rejected' : ''}">${{ report: '감지·보고', verify: '교차 확인', record: '영상 확보' }[r.kind]}</td><td><button type="button" class="cc-cam" data-cctv="go" data-cam="${r.cam}">${r.cam}</button></td><td class="ins" title="${escV(r.note)}">${escV(r.cls)} · ${escV(AI_MODELS[r.model]?.name ?? '')}</td><td>${r.conf != null ? r.conf.toFixed(2) : '-'}</td><td class="ins" title="${escV(r.inc?.title ?? '')}">${r.inc ? `#${r.inc.id} ${escV(r.inc.title)}` : '-'}</td><td class="${r.status === 'open' ? 'p-train' : 'p-done'}" title="${escV(r.result ?? '')}">${r.status === 'open' ? '진행 중' : `종료 · ${fdur(r.dur)}`}</td></tr>`).join('') || '<tr><td colspan="8">아직 없음 — 하단 "⚠ 현장 이벤트"로 발생시킬 수 있습니다</td></tr>'}</tbody></table></div>`);
 }
@@ -1490,7 +1490,7 @@ function setSide(side, hide, save = true) {   // save=false: 토리 안내가 �
   const b = sidePanels[side], name = side === 'left' ? '왼쪽 패널(정밀조립Zone)' : '오른쪽 패널(자율운영 에이전트)', key = side === 'left' ? '[' : ']';
   b.textContent = (side === 'left') === hide ? '▶' : '◀';
   b.title = `${name} ${hide ? '보이기' : '숨기기'} · 단축키 ${key}`;
-  if (save) try { localStorage.setItem(`metafactory.hide.${side}`, hide ? '1' : '0'); } catch { /* 저장소 없음 */ }
+  if (save) try { localStorage.setItem(`darkfactory.hide.${side}`, hide ? '1' : '0'); } catch { /* 저장소 없음 */ }
 }
 // 오른쪽 아래 공정 설계 — 좌우 패널처럼 오른쪽으로 숨기기/보이기 (단축키 \ · 한글 자판 ₩ · 설정 기억)
 const tglDock = document.getElementById('tglDock');
@@ -1498,12 +1498,12 @@ function setDock(hide, save = true) {
   document.body.classList.toggle('hide-dock', hide);
   tglDock.textContent = hide ? '◀' : '▶';
   tglDock.title = `공정 설계 ${hide ? '보이기' : '숨기기'} · 단축키 \\`;
-  if (save) try { localStorage.setItem('metafactory.hide.dock', hide ? '1' : '0'); } catch { /* 저장소 없음 */ }
+  if (save) try { localStorage.setItem('darkfactory.hide.dock', hide ? '1' : '0'); } catch { /* 저장소 없음 */ }
 }
-{ let h = false; try { h = localStorage.getItem('metafactory.hide.dock') === '1'; } catch { /* 무시 */ } setDock(h); }
+{ let h = false; try { h = localStorage.getItem('darkfactory.hide.dock') === '1'; } catch { /* 무시 */ } setDock(h); }
 tglDock.addEventListener('click', () => setDock(!document.body.classList.contains('hide-dock')));
 for (const side of ['left', 'right']) {
-  let h = false; try { h = localStorage.getItem(`metafactory.hide.${side}`) === '1'; } catch { /* 무시 */ }
+  let h = false; try { h = localStorage.getItem(`darkfactory.hide.${side}`) === '1'; } catch { /* 무시 */ }
   setSide(side, h);
   sidePanels[side].addEventListener('click', () => setSide(side, !document.body.classList.contains(`hide-${side}`)));
 }
@@ -1564,7 +1564,7 @@ function watchContext(r) {
     e.preventDefault();
     if (r !== renderer) return;
     glLost = true; camWall.lost = true; for (const w of zoneWalls) w.lost = true; cctvView.lost = true; glNote.hidden = false;
-    console.warn('[피지컬AI 실증 메타팩토리] WebGL 컨텍스트 손실 — 복구 대기');
+    console.warn('[피지컬AI 실증 다크팩토리] WebGL 컨텍스트 손실 — 복구 대기');
     clearTimeout(glTimer); glTimer = setTimeout(rebuildRenderer, 1500);
   });
   r.domElement.addEventListener('webglcontextrestored', () => {
@@ -1576,13 +1576,13 @@ function glRecovered(how) {
   glLost = false; camWall.lost = false; for (const w of zoneWalls) w.lost = false; cctvView.lost = false; glNote.hidden = true;
   composer.setSize(innerWidth, innerHeight);
   scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; });
-  console.info(`[피지컬AI 실증 메타팩토리] WebGL 컨텍스트 ${how} 완료`);
+  console.info(`[피지컬AI 실증 다크팩토리] WebGL 컨텍스트 ${how} 완료`);
 }
 function rebuildRenderer() {
   if (!glLost) return;
   let r;
   try { r = makeRenderer(); } catch (e) {   // GPU가 아직 준비 안 됨 — 잠시 뒤 다시
-    console.warn('[피지컬AI 실증 메타팩토리] 렌더러 재생성 실패, 재시도', e.message);
+    console.warn('[피지컬AI 실증 다크팩토리] 렌더러 재생성 실패, 재시도', e.message);
     glTimer = setTimeout(rebuildRenderer, 2000); return;
   }
   const old = renderer;
@@ -1695,7 +1695,7 @@ function frame() {
       if (scene.fog) { const d = camera.position.distanceTo(controls.target); scene.fog.near = Math.max(70, d + 40); scene.fog.far = Math.max(160, d + 160); }
       // 메인 화면도 화면에 1픽셀(기기 픽셀)보다 작게 찍힐 작은 물체는 빼고 그린다 (멀리서 볼 때 나사·케이블·라벨판) — 그룹째 숨기기는 쓰지 않음 (시야 밖 설비의 그림자가 시야 안에 드리움)
       perf.run('main', () => (mainCull.on ? withCull(scene, camera, innerHeight * renderer.getPixelRatio(), undefined, () => composer.render()) : composer.render()));
-    } catch (e) { if (!frame.errAt || performance.now() - frame.errAt > 5000) { frame.errAt = performance.now(); console.error('[피지컬AI 실증 메타팩토리] 렌더 오류', e); } }
+    } catch (e) { if (!frame.errAt || performance.now() - frame.errAt > 5000) { frame.errAt = performance.now(); console.error('[피지컬AI 실증 다크팩토리] 렌더 오류', e); } }
   }
   perf.run('labels', () => labelRenderer.render(scene, camera));
   perf.end();
@@ -1811,10 +1811,10 @@ designer = new LineDesigner({
 designer.setTarget(zonePick.view === 'precision' ? 'precision' : zonePick.view);
 llm.probe();
 // 에피소드 서버 저장이 가능한지 (맥 앱·npm start) — 정적 호스팅·공유 페이지는 브라우저 보관만
-if (!window.METAFACTORY_SHARED && !window.METAFACTORY_NO_SERVER) fetch('/api/status').then((r) => r.json()).then((j) => { epRec.server = !!j.episodes; cctvRec.server = !!j.cctv; robotRec.server = !!j.robotcam; robotRec.ffmpeg = cctvRec.ffmpeg = !!j.ffmpeg?.available; epRec.video = epRec.server && !!j.ffmpeg?.available; ffmpegVer = j.ffmpeg?.version ?? null; if (j.dataDir) { cctvRec.dir = `${j.dataDir}/cctv`; robotRec.dir = `${j.dataDir}/robotcam`; } }).catch(() => {});
+if (!window.DARKFACTORY_SHARED && !window.DARKFACTORY_NO_SERVER) fetch('/api/status').then((r) => r.json()).then((j) => { epRec.server = !!j.episodes; cctvRec.server = !!j.cctv; robotRec.server = !!j.robotcam; robotRec.ffmpeg = cctvRec.ffmpeg = !!j.ffmpeg?.available; epRec.video = epRec.server && !!j.ffmpeg?.available; ffmpegVer = j.ffmpeg?.version ?? null; if (j.dataDir) { cctvRec.dir = `${j.dataDir}/cctv`; robotRec.dir = `${j.dataDir}/robotcam`; } }).catch(() => {});
 
-// ── 맥 앱(피지컬AI 실증 메타팩토리) 전용: API 키 설정 ─────────────────
-const bridge = window.metafactory;
+// ── 맥 앱(피지컬AI 실증 다크팩토리) 전용: API 키 설정 ─────────────────
+const bridge = window.darkfactory;
 if (bridge?.isApp) {
   document.body.classList.add('app');
   // 윈도우 앱: 기본 창틀을 쓰므로 상단 바의 신호등 여백·끌기 영역을 끄고, 키 보관 문구·단축키를 윈도우에 맞춘다 (맥은 그대로)
@@ -1855,7 +1855,7 @@ if (bridge?.isApp) {
   keep.innerHTML = '<input type="checkbox" id="keyRemember" /> 이 브라우저에 기억 (끄면 이 탭을 닫을 때 지워짐 · 공용 PC에서는 끄기)';
   document.querySelector('#keyForm .key-btns').before(keep);
   const remember = document.getElementById('keyRemember');
-  if (window.METAFACTORY_SHARED) document.querySelector('#settings .key-note').insertAdjacentHTML('beforeend', ' 키를 넣지 않아도 이 공유 페이지에서는 보는 사람의 Claude 계정으로 대화 기반 Agent를 쓸 수 있습니다 (처음 한 번 허용 창이 뜸).');
+  if (window.DARKFACTORY_SHARED) document.querySelector('#settings .key-note').insertAdjacentHTML('beforeend', ' 키를 넣지 않아도 이 공유 페이지에서는 보는 사람의 Claude 계정으로 대화 기반 Agent를 쓸 수 있습니다 (처음 한 번 허용 창이 뜸).');
   const showStatus = (msg) => {
     const on = llm.available;
     statusEl.className = 'key-status ' + (msg ? 'err' : on ? 'ok' : '');
@@ -1878,11 +1878,11 @@ if (bridge?.isApp) {
 // assets/docs/USER_GUIDE.pdf (npm run guide:pdf로 docs/USER_GUIDE.docx에서 만든다). 앱·브라우저·GitHub Pages는 바로 내려받고,
 // 공유 아티팩트는 화면 안 파일 내려받기가 막혀 있어 플랫폼 내려받기 기능(보는 사람이 확인하면 저장)을 쓴다 — 지원하지 않는 화면이면 버튼을 숨긴다
 {
-  const btn = document.getElementById('btnGuide'), url = 'assets/docs/USER_GUIDE.pdf', name = '메타팩토리_사용자가이드.pdf';
+  const btn = document.getElementById('btnGuide'), url = 'assets/docs/USER_GUIDE.pdf', name = '다크팩토리_사용자가이드.pdf';
   let dl = null;
-  if (window.METAFACTORY_SHARED) { btn.hidden = true; window.claude?.use?.('downloads').then((d) => { dl = d; btn.hidden = !d; }, () => {}); }
+  if (window.DARKFACTORY_SHARED) { btn.hidden = true; window.claude?.use?.('downloads').then((d) => { dl = d; btn.hidden = !d; }, () => {}); }
   btn.addEventListener('click', async () => {
-    if (!window.METAFACTORY_SHARED) { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); return; }
+    if (!window.DARKFACTORY_SHARED) { const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); return; }
     if (!dl || btn.disabled) return;
     btn.disabled = true; const t0 = btn.title; btn.title = '가이드 PDF 준비 중…';
     try {
@@ -1898,7 +1898,7 @@ if (bridge?.isApp) {
 // ── 맥·윈도우 앱 내려받기 (상단 ⬇) — 웹 버전(GitHub Pages · claude.ai 공유 아티팩트)에서만 ─────────────────
 // 맥·윈도우 앱과 npm start(로컬 서버)에는 보이지 않는다. 링크는 GitHub 최신 릴리스 파일(latest/download)이라 릴리스마다 두 zip을 함께 올린다
 {
-  const web = !bridge?.isApp && !!(window.METAFACTORY_SHARED || window.METAFACTORY_NO_SERVER);
+  const web = !bridge?.isApp && !!(window.DARKFACTORY_SHARED || window.DARKFACTORY_NO_SERVER);
   const btn = document.getElementById('btnApps'), modal = document.getElementById('appsModal');
   btn.hidden = !web;
   if (web) {
@@ -1937,7 +1937,7 @@ function renderVla(force) {
   const okRate = P.allEps ? Math.round((P.okEps / P.allEps) * 100) : 0;
   const recNow = epRec.rec.size, frames = robots.reduce((a, R) => a + epRec.list(R.uid).reduce((b, e) => b + (e.frameCount ?? e.frames.length), 0), 0);
   const deployed = robots.filter((R) => P.versionOf(R.uid) === P.label(P.latest)).length;
-  const act = j?.phase ?? 'idle', shared = !!window.METAFACTORY_SHARED;
+  const act = j?.phase ?? 'idle', shared = !!window.DARKFACTORY_SHARED;
   const stage = (ic, title, val, sub, on) => `<div class="vs ${on ? 'on' : ''}"><i>${ic}</i><b>${title}</b><span>${val}</span><small>${sub}</small></div>`;
   const kindKo = (k) => (k === 'ammr' ? 'AMMR' : k === 'humanoid' ? '휴머노이드' : k === 'cobot' ? '협동로봇' : '6축로봇');
   setHTML(vlaBody, `
@@ -2140,7 +2140,7 @@ function renderAios(force) {
   const tw = j?.phase === 'twin' && j.twin?.total ? Math.round((j.twin.steps / j.twin.total) * 100) : null;
   const stage = (ic, title, val, sub, on) => `<div class="vs aios ${on ? 'on' : ''}"><i>${ic}</i><b>${title}</b><span>${val}</span><small>${sub}</small></div>`;
   const ph = { train: (x) => `학습 ${x.epoch}/${x.epochs}`, twin: () => '트윈 검증', shadow: () => '섀도 모드', verify: () => '적용 · 효과 확인', done: () => '배포 완료', rejected: () => '배포 안 함', rollback: () => '롤백' };
-  const S = P.samples.slice(-8).reverse(), shared = !!window.METAFACTORY_SHARED;
+  const S = P.samples.slice(-8).reverse(), shared = !!window.DARKFACTORY_SHARED;
   const dirTxt = `…/${(aiosDir?.dir ?? 'data/aios').split(/[\\/]/).slice(-2).join('/')}/*.zip · 보관 최근 ${(aiosDir?.keep ?? 1008).toLocaleString('ko-KR')}묶음 · 최대 ${((aiosDir?.maxBytes ?? 1073741824) / 1073741824).toFixed(0)}GB (오래된 것부터 정리)`;
   setHTML(aiosBody, `
     <div class="vla-flow">
@@ -2285,9 +2285,9 @@ document.getElementById('closeFleet').addEventListener('click', () => { fleetMod
 // ── FacOS 공장 운영 SW 통합 표시 (피지컬AI) ─────────────────
 // 운영자 지시 → AIOS → 오케스트레이터 → 자율 에이전트 → 명령 센터 → 셀·게이트 → VLA → 현장 감지 → DataHub 를 한 줄로, 계층마다 실시간 상태와 해당 창 바로가기
 const facosEl = document.getElementById('facos');
-try { if (localStorage.getItem('metafactory.facos.min') === '1') facosEl.classList.add('min'); } catch { /* 저장소 없음 */ }
+try { if (localStorage.getItem('darkfactory.facos.min') === '1') facosEl.classList.add('min'); } catch { /* 저장소 없음 */ }
 facosEl.addEventListener('click', (e) => {
-  if (e.target.closest('.fc-brand')) { facosEl.classList.toggle('min'); try { localStorage.setItem('metafactory.facos.min', facosEl.classList.contains('min') ? '1' : '0'); } catch { /* 무시 */ } return; }
+  if (e.target.closest('.fc-brand')) { facosEl.classList.toggle('min'); try { localStorage.setItem('darkfactory.facos.min', facosEl.classList.contains('min') ? '1' : '0'); } catch { /* 무시 */ } return; }
   const c = e.target.closest('[data-open]'); if (!c) return;
   if (c.dataset.open.startsWith('facos:')) openFacosView(c.dataset.open.slice(6)); else document.getElementById(c.dataset.open)?.click();
 });

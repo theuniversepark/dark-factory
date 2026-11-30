@@ -2,7 +2,7 @@
 //   GET  /api/monitor/v1/status   Docker · 컨테이너 · Grafana/InfluxDB 응답 · 최근 1분 수신 건수(측정 종류별) · 주소
 //   POST /api/monitor/v1/start    monitoring/ 구성을 데이터 폴더로 복사 · .env(무작위 토큰·비밀번호, 한 번 만든 것은 유지) · docker compose up -d → 준비될 때까지 확인
 //   POST /api/monitor/v1/stop     docker compose stop (데이터는 남김)
-//   POST /api/monitor/v1/reset?confirm=metafactory-mon   쌓인 데이터(InfluxDB · Grafana 볼륨)를 지우고 다시 켬 — 사용자가 확인한 경우에만 (토큰이 어긋나도 자동으로 지우지 않는다)
+//   POST /api/monitor/v1/reset?confirm=darkfactory-mon   쌓인 데이터(InfluxDB · Grafana 볼륨)를 지우고 다시 켬 — 사용자가 확인한 경우에만 (토큰이 어긋나도 자동으로 지우지 않는다)
 // Docker 실행 파일: Finder·시작 메뉴로 띄운 앱은 PATH가 짧아 흔한 위치를 직접 찾는다 (Homebrew · Docker Desktop · 윈도우)
 // Docker 엔진이 꺼져 있고 Colima가 설치돼 있으면 「대시보드 켜기」가 colima start로 먼저 켠다 (Docker Desktop은 사용자가 직접 실행)
 // 컨테이너는 host.docker.internal(host-gateway)로 앱 MQTT 브로커(127.0.0.1)에 닿는다 — 브로커를 사내망에 열지 않는다. 접속 포트도 127.0.0.1에만
@@ -11,7 +11,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
 
-export const MON_PROJECT = 'metafactory-mon';
+export const MON_PROJECT = 'darkfactory-mon';
 export const RESET_CONFIRM = MON_PROJECT;
 const PORTS = { grafana: 3300, influx: 8186 };
 const DOCKER = [process.env.DOCKER_BIN, 'docker', '/opt/homebrew/bin/docker', '/usr/local/bin/docker', '/Applications/Docker.app/Contents/Resources/bin/docker', 'C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe'].filter(Boolean);
@@ -58,7 +58,7 @@ export function makeMonitorApi({ dir, src, mqttPort = () => 1885, fetchImpl = gl
     if (!tok) return null;
     try {
       const q = 'from(bucket: "raw") |> range(start: -1m) |> group(columns: ["_measurement"]) |> count() |> keep(columns: ["_measurement", "_value"])';
-      const r = await fetchImpl(`http://127.0.0.1:${PORTS.influx}/api/v2/query?org=metafactory`, { method: 'POST', headers: { Authorization: `Token ${tok}`, 'Content-Type': 'application/vnd.flux', Accept: 'application/csv' }, body: q, signal: AbortSignal.timeout(5000) });
+      const r = await fetchImpl(`http://127.0.0.1:${PORTS.influx}/api/v2/query?org=darkfactory`, { method: 'POST', headers: { Authorization: `Token ${tok}`, 'Content-Type': 'application/vnd.flux', Accept: 'application/csv' }, body: q, signal: AbortSignal.timeout(5000) });
       if (!r.ok) return null;
       const out = {}; let hm = -1, hv = -1;   // 주석 CSV — 머리줄에서 열 위치를 찾는다 (열 순서는 정해져 있지 않다)
       for (const line of (await r.text()).split(/\r?\n/)) {
@@ -109,7 +109,7 @@ export function makeMonitorApi({ dir, src, mqttPort = () => 1885, fetchImpl = gl
         // 토큰 확인: InfluxDB 저장 공간은 처음 켤 때만 초기화된다 — 데이터 폴더의 .env가 새로 만들어졌으면 토큰이 어긋난다.
         // 쌓인 데이터를 자동으로 지우지 않는다: 멈추고 알린다 (.env 복원 또는 사용자가 확인하는 「데이터 초기화」)
         const tok = fs.readFileSync(path.join(dir, '.env'), 'utf8').match(/MF_INFLUX_TOKEN=(.*)/)?.[1];
-        const auth = await fetchImpl(`http://127.0.0.1:${PORTS.influx}/api/v2/buckets?org=metafactory`, { headers: { Authorization: `Token ${tok}` }, signal: AbortSignal.timeout(5000) }).then((r) => r.status).catch(() => 0);
+        const auth = await fetchImpl(`http://127.0.0.1:${PORTS.influx}/api/v2/buckets?org=darkfactory`, { headers: { Authorization: `Token ${tok}` }, signal: AbortSignal.timeout(5000) }).then((r) => r.status).catch(() => 0);
         if (auth === 401) {
           rt.job.authMismatch = true;
           throw new Error('저장 공간 토큰이 맞지 않습니다 — 쌓인 데이터는 지우지 않고 멈췄습니다. 데이터 폴더의 monitoring/.env를 이전 것으로 되돌리거나, 데이터를 버려도 되면 「데이터 초기화」를 누르세요');

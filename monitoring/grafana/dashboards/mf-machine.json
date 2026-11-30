@@ -1,9 +1,9 @@
 {
  "uid": "mf-machine",
- "title": "메타팩토리 · 적응가공 가공기 상태 감시",
- "description": "적응가공 가공기 4대 — 주축 부하·진동·AE·베어링 온도·공구 마모 → 엣지 AI 이상 점수·RUL·판단 (metafactory/machmon/v1) · 유압블록 세척기 공정·청정도 (metafactory/washer/v1) · CMM 측정실·온도 보정 (metafactory/cmm/v1) · 소재 식별·가공 여유 (metafactory/matl/v1)",
+ "title": "다크팩토리 · 적응가공 가공기 상태 감시",
+ "description": "적응가공 가공기 4대 — 주축 부하·진동·AE·베어링 온도·공구 마모 → 엣지 AI 이상 점수·RUL·판단 (darkfactory/machmon/v1) · 유압블록 세척기 공정·청정도 (darkfactory/washer/v1) · CMM 측정실·온도 보정 (darkfactory/cmm/v1) · 소재 식별·가공 여유 (darkfactory/matl/v1)",
  "tags": [
-  "메타팩토리"
+  "다크팩토리"
  ],
  "timezone": "browser",
  "refresh": "10s",
@@ -1334,10 +1334,10 @@
  ],
  "links": [
   {
-   "title": "메타팩토리 대시보드",
+   "title": "다크팩토리 대시보드",
    "type": "dashboards",
    "tags": [
-    "메타팩토리"
+    "다크팩토리"
    ],
    "asDropdown": true,
    "includeVars": false,

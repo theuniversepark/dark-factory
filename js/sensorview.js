@@ -11,7 +11,7 @@ export const sensorState = { tab: 'flow', zone: 'main', show3d: true };
 // 오픈소스: 앱에 직접 적용(실행 중) · 운영 배포 패키지(deploy/sensors — docker compose)
 export const OSS = [
   ['MQTT 브로커 (공장 UNS)', 'aedes (MIT)', 'Eclipse Mosquitto (EPL-2.0/EDL)', '앱 내장 브로커가 센서 묶음을 받아 센서 서버에 전달'],
-  ['MQTT 클라이언트', 'MQTT.js (MIT)', 'MQTT.js · Telegraf mqtt_consumer (MIT)', '센서 서버가 metafactory/sensors/v1/# 구독'],
+  ['MQTT 클라이언트', 'MQTT.js (MIT)', 'MQTT.js · Telegraf mqtt_consumer (MIT)', '센서 서버가 darkfactory/sensors/v1/# 구독'],
   ['센서 DB', 'SQLite · node:sqlite (Public Domain · MIT)', 'TimescaleDB (Apache-2.0 Community) · PostgreSQL', '측정값 · 1분 집계 · 경보 · 계층 지연'],
   ['엣지 흐름·프로토콜 변환', '— (화면 시뮬레이션)', 'Node-RED (Apache-2.0) · node-red-contrib-modbus', '필드버스 → MQTT · 특징 추출 · 묶음'],
   ['수집 에이전트', '—', 'Telegraf (MIT)', 'MQTT → TimescaleDB 적재'],
@@ -54,7 +54,7 @@ function flowTab(N, S, srv) {
     <table class="vla-t sn-layers"><thead><tr><th>계층</th><th>하는 일</th><th>통신</th><th>오픈소스</th></tr></thead><tbody>${LAYERS.map((L) => `<tr><td><b>${L.label}</b></td><td>${esc(L.what)}</td><td>${esc(L.proto)}</td><td>${esc(L.oss)}</td></tr>`).join('')}</tbody></table>
     <h3>계층 구성 <small>존 서버 → 엣지 게이트웨이 → 셀 엣지(센서 수) · 주소: 엣지 10.20.3.x · 게이트웨이 10.20.4.x · 존 서버 10.20.5.x · 브로커 10.20.0.10 · 센서 서버 별도 프로세스</small></h3>
     <table class="vla-t"><thead><tr><th>존 서버</th><th>엣지 게이트웨이</th><th>셀 엣지 (센서 수)</th></tr></thead><tbody>${zoneRows}</tbody></table>
-    <p class="vla-note">토픽: <code>metafactory/sensors/v1/{존}/{셀}</code>(1초 묶음 · 측정값마다 기준 시계 µs 타임스탬프·동기 잔차 · 계층별 통과 시각) · <code>…/birth</code>(센서 메타 · retain — Sparkplug B BIRTH 개념). DataHub 전체 캡처를 켜면 같은 메시지가 pcap에도 기록됩니다.</p>`;
+    <p class="vla-note">토픽: <code>darkfactory/sensors/v1/{존}/{셀}</code>(1초 묶음 · 측정값마다 기준 시계 µs 타임스탬프·동기 잔차 · 계층별 통과 시각) · <code>…/birth</code>(센서 메타 · retain — Sparkplug B BIRTH 개념). DataHub 전체 캡처를 켜면 같은 메시지가 pcap에도 기록됩니다.</p>`;
 }
 
 function zoneTab(N) {

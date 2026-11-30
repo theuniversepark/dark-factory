@@ -19,7 +19,7 @@ export class RobotVideoRecorder {
   attach(sim, runId, iso) {
     if (this.rec) this.stopSegment();   // 이전 실행의 시계로 먼저 닫는다 (새 시뮬레이션을 붙인 뒤 닫으면 종료 시각이 0초 근처로 찍혀 길이가 음수가 됐다)
     this.sim = sim; this.runId = runId; this.iso = iso;
-    this.on = recSupported() && !globalThis.window?.METAFACTORY_SHARED;
+    this.on = recSupported() && !globalThis.window?.DARKFACTORY_SHARED;
     this.acc = 1e9;
   }
   layout() {

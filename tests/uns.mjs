@@ -98,36 +98,36 @@ check('시작 직후 rebirth 요청 (retain 저장소 비어 있음)', mqttStatu
 // 처음부터 지켜보는 구독자(라이브) — Sparkplug 탄생 메시지는 retain이 아니다
 const got = new Map(), raw = [], cl = await sub();
 cl.on('message', (t, p) => { raw.push([t, p]); if (!t.startsWith('spBv1.0/') || t.includes('/STATE/')) { try { got.set(t, JSON.parse(p.toString())); } catch { /* */ } } });
-await new Promise((r) => cl.subscribe(['camtic/metafactory/#', 'spBv1.0/#'], r));
+await new Promise((r) => cl.subscribe(['camtic/darkfactory/#', 'spBv1.0/#'], r));
 U.rebirth(); const birth = U.collect({ telemetry: unsTelemetry(s) });
 mqttPublish([...unsTelemetry(s), ...birth]);
 check('탄생 메시지를 받으면 rebirth 끝 · 살아 있음', mqttStatus().uns.rebirth === false && mqttStatus().uns.alive === true);
 await wait(600);
 const ret = new Map(), clr = await sub();
 clr.on('message', (t, p) => { if (!t.startsWith('spBv1.0/') || t.includes('/STATE/')) { try { ret.set(t, JSON.parse(p.toString())); } catch { /* */ } } });
-await new Promise((r) => clr.subscribe(['camtic/metafactory/#', 'spBv1.0/STATE/#'], r));
+await new Promise((r) => clr.subscribe(['camtic/darkfactory/#', 'spBv1.0/STATE/#'], r));
 await wait(400);
 check('나중에 붙은 구독자(익명 = 관찰)가 retain 상태를 바로 받음 (_meta · FacOS · 셀 OCS)', ret.has(R('_meta/namespace')) && ret.get(R('_facos/state'))?.online === true && cells.every((x) => ret.has(R(`main/${x.uid ?? x.id}/state`))), `${ret.size}개 토픽`);
 
 console.log('== Sparkplug B 엣지 → 주 호스트 → ISA-95');
 const beat = () => mqttPublish([...unsTelemetry(s), ...U.collect({ telemetry: [] })]);
 await wait(800); beat(); await wait(600);
-const SP = _sparkplug(), sps = () => raw.filter(([t]) => t.startsWith('spBv1.0/metafactory/'));
+const SP = _sparkplug(), sps = () => raw.filter(([t]) => t.startsWith('spBv1.0/darkfactory/'));
 const types = new Set(sps().map(([t]) => t.split('/')[2]));
 check('존마다 엣지 노드 NBIRTH · 셀마다 DBIRTH', types.has('NBIRTH') && types.has('DBIRTH') && sps().filter(([t]) => t.includes('/NBIRTH/')).length >= 1, [...types].join(' · '));
 const db = sps().find(([t]) => t.includes('/DBIRTH/edge-main/')), dbp = db && decodePayload(db[1]);
 check('DBIRTH: 메트릭 8종 이름 + alias · seq', dbp && dbp.metrics.length === 8 && dbp.metrics.every((m) => m.name && m.alias > 0) && Number.isInteger(dbp.seq), dbp?.metrics.map((m) => `${m.name}#${m.alias}`).join(' '));
-check('주 호스트 STATE online (retain) · ISA-95 {존}/{셀}/telemetry에 _sparkplug 출처', ret.get('spBv1.0/STATE/metafactory-uns-bridge')?.online === true && cells.every((x) => got.get(R(`main/${String(x.uid ?? x.id).replace(/[^\w.-]/g, '_')}/telemetry`))?._sparkplug?.edge === 'edge-main'));
+check('주 호스트 STATE online (retain) · ISA-95 {존}/{셀}/telemetry에 _sparkplug 출처', ret.get('spBv1.0/STATE/darkfactory-uns-bridge')?.online === true && cells.every((x) => got.get(R(`main/${String(x.uid ?? x.id).replace(/[^\w.-]/g, '_')}/telemetry`))?._sparkplug?.edge === 'edge-main'));
 check('{존}/{셀}/edge online (retain)', cells.every((x) => got.get(R(`main/${String(x.uid ?? x.id).replace(/[^\w.-]/g, '_')}/edge`))?.online === true));
 const n0 = sps().length; run(s, ag, 120); beat(); await wait(500);
 const dd = sps().slice(n0).filter(([t]) => t.includes('/DDATA/')).map(([, p]) => decodePayload(p));
 check('DDATA: 바뀐 메트릭만 · 이름 없이 alias', dd.length > 0 && dd.every((p) => p.metrics.length >= 1 && p.metrics.length <= 8 && p.metrics.every((m) => m.name == null && m.alias > 0)), `${dd.length}건 · 평균 ${(dd.reduce((a, p) => a + p.metrics.length, 0) / Math.max(1, dd.length)).toFixed(1)}개`);
 const E = SP.edges.get('main'), H = SP.host, rb0 = E.stats.rebirths;
-H.onMessage(`spBv1.0/metafactory/DDATA/edge-main/${[...E.devices.keys()][0]}`, encodePayload({ seq: (H.nodes.get('edge-main').seq + 5) % 256, metrics: [{ alias: 1, type: DT.Double, value: 1 }] }));
+H.onMessage(`spBv1.0/darkfactory/DDATA/edge-main/${[...E.devices.keys()][0]}`, encodePayload({ seq: (H.nodes.get('edge-main').seq + 5) % 256, metrics: [{ alias: 1, type: DT.Double, value: 1 }] }));
 await wait(500);
-check('seq 누락 → 주 호스트가 NCMD Rebirth → 엣지가 NBIRTH · DBIRTH 다시', H.stats.gaps >= 1 && E.stats.rebirths === rb0 + 1 && raw.some(([t]) => t === 'spBv1.0/metafactory/NCMD/edge-main'), `누락 ${H.stats.gaps} · 재탄생 ${E.stats.rebirths}`);
+check('seq 누락 → 주 호스트가 NCMD Rebirth → 엣지가 NBIRTH · DBIRTH 다시', H.stats.gaps >= 1 && E.stats.rebirths === rb0 + 1 && raw.some(([t]) => t === 'spBv1.0/darkfactory/NCMD/edge-main'), `누락 ${H.stats.gaps} · 재탄생 ${E.stats.rebirths}`);
 const dev0 = [...E.devices.keys()][0]; E.crash(); await wait(600);
-check('엣지가 갑자기 끊기면 LWT NDEATH → {존}/{셀}/edge online:false (retain)', H.stats.ndeaths >= 1 && got.get(R(`main/${dev0}/edge`))?.online === false && raw.some(([t]) => t === 'spBv1.0/metafactory/NDEATH/edge-main'));
+check('엣지가 갑자기 끊기면 LWT NDEATH → {존}/{셀}/edge online:false (retain)', H.stats.ndeaths >= 1 && got.get(R(`main/${dev0}/edge`))?.online === false && raw.some(([t]) => t === 'spBv1.0/darkfactory/NDEATH/edge-main'));
 beat(); await wait(800);
 check('데이터가 다시 오면 새 bdSeq로 다시 탄생 · edge online', E.client?.connected && E.bdSeq >= 1 && got.get(R(`main/${dev0}/edge`))?.online === true, `bdSeq ${E.bdSeq}`);
 

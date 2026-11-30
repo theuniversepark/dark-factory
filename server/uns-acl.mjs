@@ -1,8 +1,8 @@
 // UNS 브로커 접근 권한(ACL) — 내장 브로커(aedes)의 authenticate · authorizePublish · authorizeSubscribe 에 건다.
 // 원칙: 읽기(구독)는 모두 허용 — UNS는 공장 전체가 같은 상태를 보는 공용 공간. 쓰기(발행)는 역할·존마다 정해진 토픽만.
 //   observer  (익명 기본)  발행 없음
-//   operator  사람 운전자·MES      camtic/metafactory/+/+/cmd/request  (모든 존의 셀·존 명령 요청)
-//   zone      외부 존 에이전트     camtic/metafactory/{자기 존}/+/cmd/request  — 다른 존 명령 금지 (FacOS 가드레일 「같은 계층 명령 금지」를 브로커에서도)
+//   operator  사람 운전자·MES      camtic/darkfactory/+/+/cmd/request  (모든 존의 셀·존 명령 요청)
+//   zone      외부 존 에이전트     camtic/darkfactory/{자기 존}/+/cmd/request  — 다른 존 명령 금지 (FacOS 가드레일 「같은 계층 명령 금지」를 브로커에서도)
 //   edge      Sparkplug 엣지 노드  spBv1.0/{group}/(NBIRTH|NDATA|NDEATH)/{자기 id} · (DBIRTH|DDATA|DDEATH)/{자기 id}/+
 //   host      Sparkplug 주 호스트  spBv1.0/{group}/NCMD/+ · DCMD/+/+ · spBv1.0/STATE/{자기 id}
 //   admin     유지보수               # (기본 계정 없음)
@@ -16,10 +16,10 @@ import { configFile } from './secrets.mjs';
 export const ZONES = ['main', 'flex', 'adapt', 'insp'];
 export const ROLES = {
   observer: { ko: '관찰 (읽기 전용)', pub: () => [] },
-  operator: { ko: '운전자·MES (모든 존 명령 요청)', pub: () => ['camtic/metafactory/+/+/cmd/request'] },
-  zone: { ko: '존 에이전트 (자기 존 명령 요청만)', pub: (u) => [`camtic/metafactory/${u.zone}/+/cmd/request`] },
-  edge: { ko: 'Sparkplug 엣지 노드', pub: (u) => ['NBIRTH', 'NDATA', 'NDEATH'].map((t) => `spBv1.0/${u.group ?? 'metafactory'}/${t}/${u.id}`).concat(['DBIRTH', 'DDATA', 'DDEATH'].map((t) => `spBv1.0/${u.group ?? 'metafactory'}/${t}/${u.id}/+`)) },
-  host: { ko: 'Sparkplug 주 호스트', pub: (u) => [`spBv1.0/${u.group ?? 'metafactory'}/NCMD/+`, `spBv1.0/${u.group ?? 'metafactory'}/DCMD/+/+`, `spBv1.0/STATE/${u.id}`] },
+  operator: { ko: '운전자·MES (모든 존 명령 요청)', pub: () => ['camtic/darkfactory/+/+/cmd/request'] },
+  zone: { ko: '존 에이전트 (자기 존 명령 요청만)', pub: (u) => [`camtic/darkfactory/${u.zone}/+/cmd/request`] },
+  edge: { ko: 'Sparkplug 엣지 노드', pub: (u) => ['NBIRTH', 'NDATA', 'NDEATH'].map((t) => `spBv1.0/${u.group ?? 'darkfactory'}/${t}/${u.id}`).concat(['DBIRTH', 'DDATA', 'DDEATH'].map((t) => `spBv1.0/${u.group ?? 'darkfactory'}/${t}/${u.id}/+`)) },
+  host: { ko: 'Sparkplug 주 호스트', pub: (u) => [`spBv1.0/${u.group ?? 'darkfactory'}/NCMD/+`, `spBv1.0/${u.group ?? 'darkfactory'}/DCMD/+/+`, `spBv1.0/STATE/${u.id}`] },
   admin: { ko: '유지보수 (전체)', pub: () => ['#'] },
 };
 

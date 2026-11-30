@@ -1,6 +1,6 @@
 const {app,BrowserWindow}=require('electron');
 const fs=require('node:fs'),path=require('node:path');
-const out=path.resolve(__dirname,'../outputs/robot-upgrade');fs.mkdirSync(out,{recursive:true});process.env.METAFACTORY_DATA_DIR=path.join(out,'recordings');
+const out=path.resolve(__dirname,'../outputs/robot-upgrade');fs.mkdirSync(out,{recursive:true});process.env.DARKFACTORY_DATA_DIR=path.join(out,'recordings');
 const wait=ms=>new Promise(r=>setTimeout(r,ms));let w;
 const timeout=setTimeout(()=>{console.error('TIMEOUT');app.exit(1)},180000);
 app.whenReady().then(async()=>{try{

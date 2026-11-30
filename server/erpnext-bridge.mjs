@@ -95,18 +95,18 @@ export function makeErpBridge({ dir, fetchImpl = globalThis.fetch, interval = 15
         if (!(await call('frappe.client.get_single_value', { doctype: 'System Settings', field: 'setup_complete' }))) {
           S('초기 설정 (회사 · KRW · 회계연도)');
           const y = new Date().getFullYear();
-          await call('frappe.desk.page.setup_wizard.setup_wizard.setup_complete', { args: { language: 'English', country: 'Korea, Republic of', timezone: 'Asia/Seoul', currency: 'KRW', full_name: 'Meta Factory', email: 'admin@meta-factory.example', company_name: cfg.company || 'Meta-Factory Testbed', company_abbr: 'MF', chart_of_accounts: 'Standard', fy_start_date: `${y}-01-01`, fy_end_date: `${y}-12-31`, setup_demo: 0 } });
+          await call('frappe.desk.page.setup_wizard.setup_wizard.setup_complete', { args: { language: 'English', country: 'Korea, Republic of', timezone: 'Asia/Seoul', currency: 'KRW', full_name: 'Dark Factory', email: 'admin@dark-factory.example', company_name: cfg.company || 'Dark-Factory Testbed', company_abbr: 'MF', chart_of_accounts: 'Standard', fy_start_date: `${y}-01-01`, fy_end_date: `${y}-12-31`, setup_demo: 0 } });
         }
         S('회사'); const cos = await find('Company', cfg.company ? [['name', '=', cfg.company]] : [], ['name', 'abbr']);
         if (!cos.length) throw new Error(`회사를 찾을 수 없습니다${cfg.company ? ` — ${cfg.company}` : ''}`);
         st.prepared = { company: cos[0].name, abbr: cos[0].abbr, url: base(), at: null };
         S('사용자 정의 필드 mf_ref');
-        for (const dt of REF_DOCTYPES) await ensure('Custom Field', [['dt', '=', dt], ['fieldname', '=', 'mf_ref']], { dt, fieldname: 'mf_ref', label: 'Meta-Factory Ref', fieldtype: 'Data', read_only: 1, no_copy: 1, search_index: 1, insert_after: dt === 'Asset' ? 'asset_name' : dt.startsWith('Asset') ? 'asset' : 'company' });
-        for (const [dt, fn, lb] of [['Delivery Note', 'mf_shipment', 'Meta-Factory 출하 (트럭 · SSCC)'], ['Delivery Note', 'mf_serials', 'Meta-Factory 시리얼']]) await ensure('Custom Field', [['dt', '=', dt], ['fieldname', '=', fn]], { dt, fieldname: fn, label: lb, fieldtype: fn === 'mf_serials' ? 'Small Text' : 'Data', read_only: 1, no_copy: 1, insert_after: 'mf_ref' });
+        for (const dt of REF_DOCTYPES) await ensure('Custom Field', [['dt', '=', dt], ['fieldname', '=', 'mf_ref']], { dt, fieldname: 'mf_ref', label: 'Dark-Factory Ref', fieldtype: 'Data', read_only: 1, no_copy: 1, search_index: 1, insert_after: dt === 'Asset' ? 'asset_name' : dt.startsWith('Asset') ? 'asset' : 'company' });
+        for (const [dt, fn, lb] of [['Delivery Note', 'mf_shipment', 'Dark-Factory 출하 (트럭 · SSCC)'], ['Delivery Note', 'mf_serials', 'Dark-Factory 시리얼']]) await ensure('Custom Field', [['dt', '=', dt], ['fieldname', '=', fn]], { dt, fieldname: fn, label: lb, fieldtype: fn === 'mf_serials' ? 'Small Text' : 'Data', read_only: 1, no_copy: 1, insert_after: 'mf_ref' });
         S('재고·제조 설정'); await upd('Stock Settings', 'Stock Settings', { allow_negative_stock: 1 }); await upd('Manufacturing Settings', 'Manufacturing Settings', { overproduction_percentage_for_work_order: 100, backflush_raw_materials_based_on: 'BOM' });
-        S('품목'); await ensure('Item Group', [['name', '=', 'Meta-Factory']], { item_group_name: 'Meta-Factory', parent_item_group: 'All Item Groups' });
-        for (const [k, P] of Object.entries(FAC_PRODUCTS)) await ensure('Item', [['name', '=', P.code]], { item_code: P.code, item_name: P.name, item_group: 'Meta-Factory', stock_uom: 'Nos', is_stock_item: 1, valuation_rate: P.price, standard_rate: P.price, description: `메타팩토리 ${k}` });
-        S('창고'); const grp = await ensure('Warehouse', [['warehouse_name', '=', '메타팩토리'], ['company', '=', CO()]], { warehouse_name: '메타팩토리', is_group: 1, company: CO(), parent_warehouse: `All Warehouses - ${A()}` });
+        S('품목'); await ensure('Item Group', [['name', '=', 'Dark-Factory']], { item_group_name: 'Dark-Factory', parent_item_group: 'All Item Groups' });
+        for (const [k, P] of Object.entries(FAC_PRODUCTS)) await ensure('Item', [['name', '=', P.code]], { item_code: P.code, item_name: P.name, item_group: 'Dark-Factory', stock_uom: 'Nos', is_stock_item: 1, valuation_rate: P.price, standard_rate: P.price, description: `다크팩토리 ${k}` });
+        S('창고'); const grp = await ensure('Warehouse', [['warehouse_name', '=', '다크팩토리'], ['company', '=', CO()]], { warehouse_name: '다크팩토리', is_group: 1, company: CO(), parent_warehouse: `All Warehouses - ${A()}` });
         for (const k of Object.keys(WH_NAME)) await ensure('Warehouse', [['name', '=', W(k)]], { warehouse_name: WH_NAME[k], company: CO(), parent_warehouse: grp });
         S('거래처'); await ensure('Supplier', [['name', '=', SUPPLIER]], { supplier_name: SUPPLIER, supplier_group: (await find('Supplier Group', [['is_group', '=', 0]]))[0]?.name ?? 'All Supplier Groups' });
         const terr = await find('Territory', [['is_group', '=', 0]]);
@@ -118,14 +118,14 @@ export function makeErpBridge({ dir, fetchImpl = globalThis.fetch, interval = 15
         }
         S('작업장'); for (const n of ['부품분류셀', '도어트림 조립셀', '도어트림 체결셀', 'e-axle 조립셀', 'e-axle 체결셀', '검사·포장셀']) await ensure('Workstation', [['name', '=', n]], { workstation_name: n });
         S('설비 자산 분류 · 정비팀');
-        await ensure('Location', [['name', '=', '메타팩토리']], { location_name: '메타팩토리' });
+        await ensure('Location', [['name', '=', '다크팩토리']], { location_name: '다크팩토리' });
         const acc = async (t, like) => (await find('Account', [['company', '=', CO()], ['account_type', '=', t], ['is_group', '=', 0], ...(like ? [['name', 'like', `%${like}%`]] : [])]))[0]?.name ?? (await find('Account', [['company', '=', CO()], ['account_type', '=', t], ['is_group', '=', 0]]))[0]?.name;
-        await ensure('Asset Category', [['name', '=', '메타팩토리 설비']], { asset_category_name: '메타팩토리 설비', accounts: [{ company_name: CO(), fixed_asset_account: await acc('Fixed Asset', 'Plants'), accumulated_depreciation_account: await acc('Accumulated Depreciation'), depreciation_expense_account: await acc('Depreciation') }] });
-        await ensure('Item', [['name', '=', 'MF-EQUIPMENT']], { item_code: 'MF-EQUIPMENT', item_name: '메타팩토리 설비 (셀 · 로봇 · 이동 로봇)', item_group: 'Meta-Factory', stock_uom: 'Nos', is_stock_item: 0, is_fixed_asset: 1, asset_category: '메타팩토리 설비' });
+        await ensure('Asset Category', [['name', '=', '다크팩토리 설비']], { asset_category_name: '다크팩토리 설비', accounts: [{ company_name: CO(), fixed_asset_account: await acc('Fixed Asset', 'Plants'), accumulated_depreciation_account: await acc('Accumulated Depreciation'), depreciation_expense_account: await acc('Depreciation') }] });
+        await ensure('Item', [['name', '=', 'MF-EQUIPMENT']], { item_code: 'MF-EQUIPMENT', item_name: '다크팩토리 설비 (셀 · 로봇 · 이동 로봇)', item_group: 'Dark-Factory', stock_uom: 'Nos', is_stock_item: 0, is_fixed_asset: 1, asset_category: '다크팩토리 설비' });
         const users = (await find('User', [['user_type', '=', 'System User'], ['enabled', '=', 1], ['name', 'not in', ['Administrator', 'Guest']]])).map((u) => u.name);
-        const tech = users[0] ?? (await ins('User', { email: 'maint@meta-factory.example', first_name: '메타팩토리 정비', send_welcome_email: 0, user_type: 'System User', roles: [{ role: 'Maintenance Manager' }, { role: 'Maintenance User' }] })).name;
+        const tech = users[0] ?? (await ins('User', { email: 'maint@dark-factory.example', first_name: '다크팩토리 정비', send_welcome_email: 0, user_type: 'System User', roles: [{ role: 'Maintenance Manager' }, { role: 'Maintenance User' }] })).name;
         st.prepared.tech = tech;
-        await ensure('Asset Maintenance Team', [['name', '=', '메타팩토리 정비팀']], { maintenance_team_name: '메타팩토리 정비팀', maintenance_manager: tech, company: CO(), maintenance_team_members: [{ team_member: tech, maintenance_role: 'Maintenance Manager' }] });
+        await ensure('Asset Maintenance Team', [['name', '=', '다크팩토리 정비팀']], { maintenance_team_name: '다크팩토리 정비팀', maintenance_manager: tech, company: CO(), maintenance_team_members: [{ team_member: tech, maintenance_role: 'Maintenance Manager' }] });
         S('품질 — 검사 항목 · 품질 절차');
         await ensure('Quality Inspection Parameter', [['name', '=', Q_PARAM]], { parameter: Q_PARAM, description: '정밀검사Zone AI 판정 (OK · 판정 불확실 → O-INSPECT 재측정 · NG)' });
         const PROC_STEPS = { sample: ['샘플 요청 즉시 로트 출하 보류', '샘플 → 정밀검사 (판정)', 'OK → 보류 해제 · NG → 봉쇄(±10분) · 유출 의심 회수 대상', '샘플링 강화 (N/2, 3회 연속 OK면 복귀)'], mrb: ['식별 · 격리', '처분 판정 (재작업 · 폐기 · 특채)', '재작업 → 재검 합격 시 시리얼 유지 · 폐기 → 시리얼 폐기 기록', '처분 결과 기록'], d8: ['D0 NG 판정·격리', 'D1 팀 구성', 'D2 문제 기술', 'D3 봉쇄', 'D4 근본 원인', 'D5 대책', 'D6 시행·검증', 'D7 재발 방지', 'D8 종결'] };
@@ -303,12 +303,12 @@ export function makeErpBridge({ dir, fetchImpl = globalThis.fetch, interval = 15
   async function assetOf(serial, run) {
     if (!serial) throw new Error('설비 일련번호 없음');
     const ex = await byRef('Asset', serial); if (ex) return ex;
-    const d = await ins('Asset', { asset_name: (equipName[serial] ?? serial).slice(0, 140), item_code: 'MF-EQUIPMENT', company: CO(), location: '메타팩토리', is_existing_asset: 1, purchase_date: '2026-01-01', available_for_use_date: '2026-01-01', gross_purchase_amount: 1, net_purchase_amount: 1, asset_quantity: 1, calculate_depreciation: 0, mf_ref: serial, docstatus: 1 });
+    const d = await ins('Asset', { asset_name: (equipName[serial] ?? serial).slice(0, 140), item_code: 'MF-EQUIPMENT', company: CO(), location: '다크팩토리', is_existing_asset: 1, purchase_date: '2026-01-01', available_for_use_date: '2026-01-01', gross_purchase_amount: 1, net_purchase_amount: 1, asset_quantity: 1, calculate_depreciation: 0, mf_ref: serial, docstatus: 1 });
     note('Asset', d.name, serial, `설비 등록 ${equipName[serial] ?? serial}`); return d.name;
   }
   async function maintOf(asset) {
     const ex = (await find('Asset Maintenance', [['asset_name', '=', asset]]))[0]?.name; if (ex) return ex;
-    return (await ins('Asset Maintenance', { asset_name: asset, company: CO(), maintenance_team: '메타팩토리 정비팀', asset_maintenance_tasks: [{ maintenance_task: '예지·예방 정비', maintenance_type: 'Preventive Maintenance', maintenance_status: 'Planned', periodicity: 'Monthly', start_date: now().slice(0, 10), assign_to: st.prepared?.tech }] })).name;
+    return (await ins('Asset Maintenance', { asset_name: asset, company: CO(), maintenance_team: '다크팩토리 정비팀', asset_maintenance_tasks: [{ maintenance_task: '예지·예방 정비', maintenance_type: 'Preventive Maintenance', maintenance_status: 'Planned', periodicity: 'Monthly', start_date: now().slice(0, 10), assign_to: st.prepared?.tech }] })).name;
   }
 
   // ── 대기열 ─────────────────

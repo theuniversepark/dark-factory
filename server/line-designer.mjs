@@ -112,7 +112,7 @@ export async function designLine(client, { line, request, attachments = [] }) {
   const files = attachmentBlocks(attachments);
   const fileNote = attachments.length ? `\n\n## 첨부 파일 (${attachments.length}개)\n${attachments.map((a) => `- ${a.name}${a.note ? ` (${a.note})` : ''}`).join('\n')}\n위 첨부 파일의 내용을 근거로 라인 컨셉을 잡아 주십시오.` : '';
   const zone = isZone(current);
-  const zoneNote = zone ? `\n\n## ${ZONE_NAME} 제약\n현재 라인은 메타팩토리 테스트베드 ${ZONE_NAME}의 혼류 라인(도어트림 ${ZONE_PRODUCTS.doortrim.customer} + e-axle ${ZONE_PRODUCTS.eaxle.customer})입니다. 흐름: 자재 투입 → 부품분류셀(공동)에서 부품 종류 판별·분기 → 도어트림 라인(조립셀→체결셀) / e-axle 라인(조립셀→체결셀) → 포장셀(공동)에서 합류·제품별 포장 → 구분 적재장의 제품별 구역. 6개 셀(${Object.values(ZONE_CELLS).map((c) => `${c.no}.${c.label}: ${c.use}`).join(', ')})이 바닥에 고정 배치되어 있어, stations의 id·순서·type은 그대로 두고 name·robot_kind·robot_count·cycle_s·task(셀 레시피)만 바꿀 수 있습니다. 제품 전용 셀의 부하는 사이클×혼류 비중입니다(현재 혼류 ${ZONE_MIXES[current.mix]?.label ?? '1 : 1'}). layout은 "straight"로 두면 됩니다(서버가 셀 배치로 되돌립니다). 셀 추가·삭제·순서 변경 요청이면 feasible을 false로 하고 사용자 라인에서 하도록 summary에 안내하십시오.` : '';
+  const zoneNote = zone ? `\n\n## ${ZONE_NAME} 제약\n현재 라인은 다크팩토리 테스트베드 ${ZONE_NAME}의 혼류 라인(도어트림 ${ZONE_PRODUCTS.doortrim.customer} + e-axle ${ZONE_PRODUCTS.eaxle.customer})입니다. 흐름: 자재 투입 → 부품분류셀(공동)에서 부품 종류 판별·분기 → 도어트림 라인(조립셀→체결셀) / e-axle 라인(조립셀→체결셀) → 포장셀(공동)에서 합류·제품별 포장 → 구분 적재장의 제품별 구역. 6개 셀(${Object.values(ZONE_CELLS).map((c) => `${c.no}.${c.label}: ${c.use}`).join(', ')})이 바닥에 고정 배치되어 있어, stations의 id·순서·type은 그대로 두고 name·robot_kind·robot_count·cycle_s·task(셀 레시피)만 바꿀 수 있습니다. 제품 전용 셀의 부하는 사이클×혼류 비중입니다(현재 혼류 ${ZONE_MIXES[current.mix]?.label ?? '1 : 1'}). layout은 "straight"로 두면 됩니다(서버가 셀 배치로 되돌립니다). 셀 추가·삭제·순서 변경 요청이면 feasible을 false로 하고 사용자 라인에서 하도록 summary에 안내하십시오.` : '';
   const user = `## 현재 라인 (레이아웃 ${current.layout}, 병목: ${m.bottleneck?.name}, 이론 UPH ${Math.round(m.uph)})\n\`\`\`json\n${JSON.stringify(toWire(current))}\n\`\`\`${zoneNote}${fileNote}\n\n## 운영자 요청\n${request}`;
 
   const response = await client.beta.messages.create({
@@ -151,7 +151,7 @@ export async function designLine(client, { line, request, attachments = [] }) {
 }
 
 // ── Zone 셀 레시피 설계 (유연생산 · 적응가공 · 정밀검사) — 셀 배치·유형·흐름은 고정, 셀 이름·하는 일·기준 사이클·로봇 종류·대수만 바꾼다 (js/zonerecipe.js 제약)
-const ZONE_SYSTEM = `당신은 메타팩토리 테스트베드 확장 Zone의 셀 레시피를 조정하는 제조 공정 엔지니어링 에이전트입니다.
+const ZONE_SYSTEM = `당신은 다크팩토리 테스트베드 확장 Zone의 셀 레시피를 조정하는 제조 공정 엔지니어링 에이전트입니다.
 - 셀은 바닥에 고정되어 있어 셀을 더하거나 빼거나 순서·유형·흐름(제품별 경로)을 바꿀 수 없습니다. 바꿀 수 있는 것은 셀 이름(name), 하는 일(task), 기준 사이클(cycle_s, 2~300초), 로봇 종류(robot_kind)·대수(robot_count)뿐입니다.
 - 셀마다 허용 로봇 종류와 대수 범위(allowed_kinds · min_robots ~ max_robots)를 지키십시오. 허용 범위를 벗어나는 요청은 가능한 범위로 맞추고 warnings에 적으십시오.
 - 로봇 대수 효과: 실효 사이클 = 기준 사이클 × (1 + 0.7×(기본 대수−1)) ÷ (1 + 0.7×(대수−1)). 셀 부하 = 실효 사이클 × 그 셀을 지나는 제품 비율(혼류 비율 × 경로). 부하가 가장 큰 셀이 병목이고 이론 UPH = 3600 ÷ 병목 부하입니다.

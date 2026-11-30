@@ -70,7 +70,7 @@ check('⑥ 결품: 흐름 랙 보충 문턱 피지컬AI(35%) > 자동화(25%) > 
 const wait = (m) => sum(R[m], (x) => x.sortExtra + x.assyExtra + x.fastExtra);
 check('셀 대기 시간(키트 대기 · 조립셀 키트 오류 발견 · 공용 부품 결품): 피지컬AI < 자동화 < 레거시', wait('dark') < wait('smart') && wait('smart') < wait('traditional'), `${wait('dark').toFixed(0)} / ${wait('smart').toFixed(0)} / ${wait('traditional').toFixed(0)}초`);
 check('라인사이드 투빈 칸반: 자동화·레거시는 카드로 보충(밀크런 · 작업자) · 피지컬AI는 셀 선반·물류 휴머노이드(칸반 카드 없음)', stt('smart').kanban > 0 && stt('traditional').kanban > 0 && stt('dark').kanban === 0 && Object.values(sims.smart.sps.line).every((L) => L.refills > 0), `칸반 ${stt('smart').kanban}/${stt('traditional').kanban} · 결품 ${stt('smart').lineStockouts}/${stt('traditional').lineStockouts}`);
-check('키트 기록 · MQTT (…/part · …/event) · 레거시는 전송 없음', sims.dark.sps.records.length === 60 && sent.filter((x) => x.topic === `${SPS_TOPIC}/part`).length === 3000 && sent.some((x) => x.topic === `${SPS_TOPIC}/event`) && !(sims.traditional.sps.outbox?.length) && sims.traditional.machmon.outbox.every((x) => !x.topic.startsWith('metafactory/sps/')));
+check('키트 기록 · MQTT (…/part · …/event) · 레거시는 전송 없음', sims.dark.sps.records.length === 60 && sent.filter((x) => x.topic === `${SPS_TOPIC}/part`).length === 3000 && sent.some((x) => x.topic === `${SPS_TOPIC}/event`) && !(sims.traditional.sps.outbox?.length) && sims.traditional.machmon.outbox.every((x) => !x.topic.startsWith('darkfactory/sps/')));
 
 console.log('== 센서값');
 const s = sims.dark; s.sps.acc = 1; s.sps.tick(0); const v = { ...s.sps.latest };

@@ -7,7 +7,7 @@
 //      앱 서버(server/epcis-api.mjs — 파일에 계속 보관)와 웹 버전(브라우저 메모리 — 새로고침 시 비워짐)이 같은 코드를 쓴다
 import { GS1_PREFIX, PRODUCTS } from './serial.js';
 
-export const MF_NS = 'https://meta-factory.example/epcis/ext#';
+export const MF_NS = 'https://dark-factory.example/epcis/ext#';
 export const EPCIS_CONTEXT = ['https://ref.gs1.org/standards/epcis/2.0.0/epcis-context.jsonld', { mf: MF_NS }];
 const TZ = '+09:00';
 const ZONE_LOC = { main: 'MAIN', flex: 'FLX', adapt: 'ADP' };

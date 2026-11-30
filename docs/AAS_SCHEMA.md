@@ -23,19 +23,19 @@
 
 식별자 규칙
 
-- AAS 셸 id: `https://camtic.or.kr/aas/metafactory/<자산 id>`
-- 서브모델 id: `https://camtic.or.kr/aas/metafactory/<자산 id>/sm/<서브모델 이름>`
-- 자산 id(globalAssetId): `https://camtic.or.kr/aas/metafactory/asset/<자산 id>`
+- AAS 셸 id: `https://camtic.or.kr/aas/darkfactory/<자산 id>`
+- 서브모델 id: `https://camtic.or.kr/aas/darkfactory/<자산 id>/sm/<서브모델 이름>`
+- 자산 id(globalAssetId): `https://camtic.or.kr/aas/darkfactory/asset/<자산 id>`
 - 메타모델 네임스페이스: v3.1 `https://admin-shell.io/aas/3/1` (기본) · v3.0 `https://admin-shell.io/aas/3/0`
 
 ## 2. 자체 서브모델 — 표준 템플릿이 없는 운영 데이터
 
 | 서브모델 | semanticId | 담은 것 |
 |---|---|---|
-| `OperationalData` | `https://camtic.or.kr/sm/metafactory/OperationalData/1/0` | 지금 값 — 기준 시각 + 자산별 실시간 필드 |
+| `OperationalData` | `https://camtic.or.kr/sm/darkfactory/OperationalData/1/0` | 지금 값 — 기준 시각 + 자산별 실시간 필드 |
 | `TelemetryTimeSeries` | IDTA 02008 구조 재사용 | 로봇을 선택한 뒤 1초 간격 정밀 기록 (관절 · 토크 · 온도 · TCP · 센서) |
-| `VideoRecordings` | `https://camtic.or.kr/sm/metafactory/VideoRecordings/1/0` | 카메라별 영상 링크(MP4 · 원본 WebM) · 시각 · 분할 영상 칸 좌표 · 로컬 경로 · AASX 링크 파일 |
-| 이벤트 | `https://camtic.or.kr/sm/metafactory/Events/1/0` | 인시던트 · 명령 기록 (데이터 허브 내보내기) |
+| `VideoRecordings` | `https://camtic.or.kr/sm/darkfactory/VideoRecordings/1/0` | 카메라별 영상 링크(MP4 · 원본 WebM) · 시각 · 분할 영상 칸 좌표 · 로컬 경로 · AASX 링크 파일 |
+| 이벤트 | `https://camtic.or.kr/sm/darkfactory/Events/1/0` | 인시던트 · 명령 기록 (데이터 허브 내보내기) |
 
 ### 속성을 고른 기준
 
@@ -55,7 +55,7 @@
 - **설명·단위**: 한글 설명과 단위를 description에 `설명 [단위]` 형식으로
 - **값 형식(valueType)**: AAS 규격 이름만 사용 — `xs:double` · `xs:int` · `xs:boolean` · `xs:string` · `xs:dateTime` (규격에 없는 형식은 `xs:string`으로)
 - **시각**: 모두 공장 기준 시계의 ISO 8601 UTC
-- **의미 식별자(semanticId)**: `https://camtic.or.kr/cd/metafactory/<이름>` — 같은 id의 개념 설명(ConceptDescription)을 함께 넣음
+- **의미 식별자(semanticId)**: `https://camtic.or.kr/cd/darkfactory/<이름>` — 같은 id의 개념 설명(ConceptDescription)을 함께 넣음
 
 ## 3. 호환성 기준
 
@@ -65,7 +65,7 @@
 
 ## 4. 한계
 
-- **Nameplate·TechnicalData는 간소화했습니다.** IDTA 02006 필수 항목 중 일부(제조사 상세 주소·연락처, 제품 URI, 다국어 표기 형식 등)를 넣지 않았고, 값도 시뮬레이션용 가상 값입니다("피지컬AI 실증 메타팩토리 가상 자산").
+- **Nameplate·TechnicalData는 간소화했습니다.** IDTA 02006 필수 항목 중 일부(제조사 상세 주소·연락처, 제품 URI, 다국어 표기 형식 등)를 넣지 않았고, 값도 시뮬레이션용 가상 값입니다("피지컬AI 실증 다크팩토리 가상 자산").
 - **운영 필드의 의미 식별자는 자체 정의입니다.** ECLASS나 IEC 공통 데이터 사전(CDD) 식별자, IEC 61360 데이터 사양(정의·단위 코드)을 붙이지 않아, 다른 시스템이 값의 의미를 자동으로 연결하기 어렵습니다.
 - **OPC UA 산업 표준 모델을 참고하지 않았습니다.** 로봇·설비용 companion specification(Robotics 40010, Machinery 40001 등)을 따르지 않고 속성 이름과 구조를 직접 정했습니다.
 

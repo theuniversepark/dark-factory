@@ -1,8 +1,8 @@
 // 불량 판정 리포트 전송 · RCA 서버 연동 (품질 통신) — 사례마다 메시지 흐름을 시뮬레이션하고 실제 패킷(pcap)으로 남긴다
 //  ① 검사셀 엣지 → MQTT 브로커 → 메인 서버: 불량 판정 리포트 (MQTT 5 QoS 1 · Content Type application/cloudevents+json · CloudEvents 1.0 JSON)
-//       토픽 metafactory/quality/v1/defect/{zone}/{검사셀}
+//       토픽 darkfactory/quality/v1/defect/{zone}/{검사셀}
 //  ② 메인 서버(FacOS 품질 모듈) → RCA 서버: 같은 리포트 + 메인 서버 메타 (HTTP/1.1 POST /api/rca/v1/reports → 202 Accepted · 티켓)
-//  ③ RCA 서버 분석 → 메인 서버: 원인 확정/재검토 · 우선순위 · 봉쇄 · 대책 (MQTT metafactory/quality/v1/rca/{사례}/result)
+//  ③ RCA 서버 분석 → 메인 서버: 원인 확정/재검토 · 우선순위 · 봉쇄 · 대책 (MQTT darkfactory/quality/v1/rca/{사례}/result)
 //  ④ 메인 서버 → 셀(Zone 오케스트레이터): 봉쇄 조치 지시 (MQTT …/action/{셀}) → 셀 수신 확인 (MQTT …/ack/{사례})
 //  ⑤ 8D 종결 → 메인 서버 → RCA 서버: 종결 보고 (HTTP POST /api/rca/v1/reports/{티켓}/close → 200)
 // 주소 계획(js/pcap.js와 같음): 브로커 10.20.0.10:1883 · 메인 서버 10.20.0.20 · RCA 서버 10.20.0.30:8080 · 검사셀 엣지 10.20.1.4x · 정밀검사 판정 10.20.1.60
@@ -17,7 +17,7 @@ export const QHOST = {
   rca: { name: 'RCA 서버', ip: [10, 20, 0, 30], port: 8080 },
 };
 const EDGE_IP = { DT_FAST: [10, 20, 1, 41], EA_FAST: [10, 20, 1, 42], QIS: [10, 20, 1, 60] };
-const T = 'metafactory/quality/v1';
+const T = 'darkfactory/quality/v1';
 export const QTOPIC = { defect: (z, st) => `${T}/defect/${z}/${st}`, result: (id) => `${T}/rca/${id}/result`, action: (st) => `${T}/action/${st}`, ack: (id) => `${T}/ack/${id}` };
 const RCA_PROC = 3, HOP = 0.4;   // RCA 서버 분석 시간 · 메인 서버 전달 지연 (공장 시계 초)
 const MAX_CASES = 200;
@@ -39,7 +39,7 @@ export class QualityComm {
   ms(t = this.sim.time) { return this.epochMs + t * 1000; }
   caps() { const m = this.mirror?.(); return m?.on ? [this.cap, m] : [this.cap]; }
 
-  // 리포트 본문 (스키마 metafactory/quality-defect-report/1.0) — 계보 정답 라벨(불량이 생긴 셀)은 넣지 않는다
+  // 리포트 본문 (스키마 darkfactory/quality-defect-report/1.0) — 계보 정답 라벨(불량이 생긴 셀)은 넣지 않는다
   reportOf(c) {
     const r = this.sim.trace?.byId.get(c.serial);
     return {
@@ -70,7 +70,7 @@ export class QualityComm {
   // HTTP 요청 (메인 서버 → RCA 서버)
   post(cm, path, obj, res, status, reason) {
     const body = JSON.stringify(obj), resBody = JSON.stringify(res), tMs = this.ms();
-    for (const P of this.caps()) { P.tag = cm.id; P.http({ key: 'MES-QMS', ip: QHOST.main.ip, server: QHOST.rca, method: 'POST', path, host: `rca.metafactory.local:${QHOST.rca.port}`, headers: { 'X-Correlation-Id': cm.id, 'User-Agent': 'FacOS-QMS/1.0' }, body, status, reason, resBody, tMs, srvMs: 4 }); P.tag = null; }
+    for (const P of this.caps()) { P.tag = cm.id; P.http({ key: 'MES-QMS', ip: QHOST.main.ip, server: QHOST.rca, method: 'POST', path, host: `rca.darkfactory.local:${QHOST.rca.port}`, headers: { 'X-Correlation-Id': cm.id, 'User-Agent': 'FacOS-QMS/1.0' }, body, status, reason, resBody, tMs, srvMs: 4 }); P.tag = null; }
     return new TextEncoder().encode(body).length + new TextEncoder().encode(resBody).length;
   }
 
@@ -83,7 +83,7 @@ export class QualityComm {
     if (this.order.length > MAX_CASES) { const old = this.order.shift(); this.cases.delete(old); this.cap.recs = this.cap.recs.filter((x) => x.tag !== old); }
     const edgeSubs = [[e.key, e.ip, [QTOPIC.action(e.st)]]];
     // ① 검사셀 엣지 → 브로커 → 메인 서버
-    const ev = { specversion: '1.0', type: 'kr.metafactory.quality.defect.v1', source: `urn:metafactory:edge:${e.st}`, id: c.id, time: this.iso(c.t), subject: c.serial, datacontenttype: 'application/json', dataschema: RCA_SCHEMA, data: rep };
+    const ev = { specversion: '1.0', type: 'kr.darkfactory.quality.defect.v1', source: `urn:darkfactory:edge:${e.st}`, id: c.id, time: this.iso(c.t), subject: c.serial, datacontenttype: 'application/json', dataschema: RCA_SCHEMA, data: rep };
     const n1 = this.pub(cm, e.key, e.ip, QTOPIC.defect(zone, e.st), ev, edgeSubs);
     this.log(cm, `검사셀 엣지 ${e.st} (${ipStr(e.ip)})`, '메인 서버 (브로커 경유)', 'MQTT', QTOPIC.defect(zone, e.st), n1, `불량 판정 리포트 · QoS 1 · ${c.inspection?.mode ?? 'NG'}`);
     // ② 메인 서버 → RCA 서버 (HTTP)

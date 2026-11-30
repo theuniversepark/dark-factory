@@ -23,8 +23,8 @@ const R = (p) => `${UNS_ROOT}/${p}`;
 
 console.log('== 파일 형식');
 check('비밀번호 줄 = $7$1000$<salt 64B>$<PBKDF2-SHA512 64B>', /^op:\$7\$1000\$[A-Za-z0-9+/=]{88}\$[A-Za-z0-9+/=]{88}$/.test(passwdLine('op', 'x')));
-const A = aclText({ anonymous: 'observer', users: [{ name: 'zone-main', write: ['camtic/metafactory/main/+/cmd/request'] }, { name: '_admin-app', write: ['#'] }] });
-check('ACL: 익명 읽기 · 사용자별 읽기 + 쓰기 패턴 · 관리 계정 readwrite', /^topic read #$/m.test(A.split('user ')[0]) && /user zone-main\ntopic read #\ntopic read \$SYS\/#\ntopic write camtic\/metafactory\/main\/\+\/cmd\/request/.test(A) && /user _admin-app[\s\S]*topic readwrite #/.test(A));
+const A = aclText({ anonymous: 'observer', users: [{ name: 'zone-main', write: ['camtic/darkfactory/main/+/cmd/request'] }, { name: '_admin-app', write: ['#'] }] });
+check('ACL: 익명 읽기 · 사용자별 읽기 + 쓰기 패턴 · 관리 계정 readwrite', /^topic read #$/m.test(A.split('user ')[0]) && /user zone-main\ntopic read #\ntopic read \$SYS\/#\ntopic write camtic\/darkfactory\/main\/\+\/cmd\/request/.test(A) && /user _admin-app[\s\S]*topic readwrite #/.test(A));
 
 const found = findMosquitto();
 console.log(`== Mosquitto 엔진 (${found ? found.bin : '실행 파일 없음'})`);
@@ -77,7 +77,7 @@ else {
   op.end(true);
 
   console.log('== Sparkplug · LWT');
-  check('Sparkplug 엣지 NBIRTH · DBIRTH · 주 호스트 STATE (Mosquitto 계정)', seen.some((x) => /spBv1\.0\/metafactory\/NBIRTH\/edge-main$/.test(x.t)) && seen.some((x) => /DBIRTH\/edge-main\//.test(x.t)) && seen.some((x) => x.t === 'spBv1.0/STATE/metafactory-uns-bridge'), `${seen.filter((x) => x.t.startsWith('spBv1.0/')).length}건`);
+  check('Sparkplug 엣지 NBIRTH · DBIRTH · 주 호스트 STATE (Mosquitto 계정)', seen.some((x) => /spBv1\.0\/darkfactory\/NBIRTH\/edge-main$/.test(x.t)) && seen.some((x) => /DBIRTH\/edge-main\//.test(x.t)) && seen.some((x) => x.t === 'spBv1.0/STATE/darkfactory-uns-bridge'), `${seen.filter((x) => x.t.startsWith('spBv1.0/')).length}건`);
   const n0 = seen.length; G._pubClient().stream.destroy(); await wait(1200);
   const lwt = seen.slice(n0).find((x) => x.t === R('_facos/state'));
   check('앱 서버 MQTT 연결이 끊기면 LWT → _facos/state online:false (retain)', lwt && JSON.parse(lwt.p).online === false && /LWT/.test(JSON.parse(lwt.p).reason), lwt?.p);

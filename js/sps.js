@@ -7,12 +7,12 @@
 //                    ④ 로트 추적(집으면서 베어링·오일씰 로트 판독 → 제품 계보) ⑤ 힘 제어 개봉 · 클린 부스 안 이물 없는 취급 ⑥ 결품·막힘 예측(생산 순서로 미리 보충 · 막힌 라인 키트는 덜 담음)
 //    자동화(smart): 레일 협동로봇 표시등 피킹 · 무게 검증(같은 무게의 좌/우는 못 잡음 → 조립셀에서 발견) · 검증대 고정 스캐너 · 작업자 개봉 · 칸반 카드
 //    레거시: 작업자 키팅 · 육안 확인 · 수기 로트 기록 · 빈 칸이 보여야 보충
-//  · 데이터: 가공기 감시(js/machmon.js)와 같은 묶음 → 서버 저장 · 내장 MQTT(metafactory/sps/v1/main/SORT) · 패킷 캡처
+//  · 데이터: 가공기 감시(js/machmon.js)와 같은 묶음 → 서버 저장 · 내장 MQTT(darkfactory/sps/v1/main/SORT) · 패킷 캡처
 const mulberry = (a) => () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const r2 = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 
 export const SPS_CELL = 'SORT';
-export const SPS_TOPIC = 'metafactory/sps/v1/main/SORT';
+export const SPS_TOPIC = 'darkfactory/sps/v1/main/SORT';
 // 키트 부품 (한 대분 4개 — 조립셀 로봇 i가 첫 점에서 i번째를 집는다 · 조립셀 부품 순서와 같음): [이름, 3D 부품, 흐름 랙 번호, 무게 g, 변형, 로트 추적]
 export const SPS_KITS = {
   doortrim: [['컵홀더', 'P_CupHolder', 1, 140, '색상'], ['암레스트', 'P_Armrest', 0, 620, '좌/우 · 색상'], ['스피커 그릴', 'P_Grille', 1, 180, '좌/우'], ['윈도 스위치', 'P_Switch', 2, 90, '사양']],

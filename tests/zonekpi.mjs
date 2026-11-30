@@ -93,9 +93,9 @@ const pr = K.progress('main');
 check('진행률 — 교대 계획(설계 UPH) · 현재 오더 · 경과 시간 기대치', pr.target > 0 && pr.done === s.stats.good && near(pr.expect, 3600 / 28800, 1e-3) && pr.order?.target === 100);
 check('추세 기록 30초마다', K.hist.length >= 100 && K.hist.every((h) => h.main && Number.isFinite(h.main.OEE)));
 for (const tab of ['live', 'oee', 'qa']) { zdState.tab = tab; zdState.zone = 'main'; const h = zoneDashHTML(s); check(`Zone 대시보드 「${tab}」 — 그려짐 · NaN/undefined 없음 · SVG 차트`, h.length > 5000 && !/NaN|undefined|Infinity/.test(h.replace(/<[^>]+>/g, ' ')) && /<svg/.test(h)); }
-const M = unsZoneKpi(s), oe = M.filter((m) => m.topic === 'metafactory/oee/v1/main'), q = M.filter((m) => m.topic === 'metafactory/quality/v1/main');
+const M = unsZoneKpi(s), oe = M.filter((m) => m.topic === 'darkfactory/oee/v1/main'), q = M.filter((m) => m.topic === 'darkfactory/quality/v1/main');
 const op = JSON.parse(oe[0].payload), qp = q.map((m) => JSON.parse(m.payload));
-check('발행 — metafactory/oee/v1/main 1건 (oee·a·p·q·진행률·손실 7종·계획 정비)', oe.length === 1 && ['oee', 'a', 'p', 'q', 'progress', 'pm_min', 'loss_down', 'loss_setup', 'loss_stop', 'loss_idle', 'loss_blocked', 'loss_speed', 'loss_defect'].every((x) => Number.isFinite(op[x])) && near(op.oee, o.OEE, 1e-3));
+check('발행 — darkfactory/oee/v1/main 1건 (oee·a·p·q·진행률·손실 7종·계획 정비)', oe.length === 1 && ['oee', 'a', 'p', 'q', 'progress', 'pm_min', 'loss_down', 'loss_setup', 'loss_stop', 'loss_idle', 'loss_blocked', 'loss_speed', 'loss_defect'].every((x) => Number.isFinite(op[x])) && near(op.oee, o.OEE, 1e-3));
 check('발행 — 품질 표본은 처음 호출 뒤 새로 판정된 것만 (평면 JSON · x_* · y_* · ng 0/1 · kind)', unsZoneKpi(s).filter((m) => m.topic.includes('/quality/')).length === 0 && qp.length === 0);
 for (let t = 0; t < 600; t += 0.1) { s.step(0.1); ag.update(0.1); }
 const q2 = unsZoneKpi(s).filter((m) => m.topic.includes('/quality/')).map((m) => JSON.parse(m.payload));

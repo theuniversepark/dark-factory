@@ -344,7 +344,7 @@ export function epcisDoc(T, recs, iso) {
     }
     if (r.status === 'ok' || r.status === 'escaped') ev.push({ type: 'ObjectEvent', eventTime: iso(r.tEnd), eventTimeZoneOffset: '+09:00', epcList: [idAt(r.tEnd)], action: 'OBSERVE', bizStep: `${CBV}BizStep-storing`, disposition: `${CBV}Disp-sellable_not_accessible`, readPoint: { id: loc('PL-01') } });
   }
-  return { '@context': ['https://ref.gs1.org/standards/epcis/2.0.0/epcis-context.jsonld', { mf: 'https://meta-factory.example/epcis/ext#' }], type: 'EPCISDocument', schemaVersion: '2.0', creationDate: iso(T.sim.time), epcisBody: { eventList: ev } };
+  return { '@context': ['https://ref.gs1.org/standards/epcis/2.0.0/epcis-context.jsonld', { mf: 'https://dark-factory.example/epcis/ext#' }], type: 'EPCISDocument', schemaVersion: '2.0', creationDate: iso(T.sim.time), epcisBody: { eventList: ev } };
 }
 // ISA-95 계보 (Material/Equipment/Personnel Actual)
 export function genealogy(r, iso) {
@@ -398,7 +398,7 @@ export function rcaPrompt(c) {
 export function caseFiles(T, c, iso) {
   const r = T.byId.get(c.wip ?? c.serial), near = T.recent.filter((x) => x.status !== 'wip' && Math.abs(x.t0 - (r?.t0 ?? c.t)) < 3600);
   const eq = ['st,name,state,health,drift,cpk,processed,defects,fails', ...c.equipment.map((e) => [e.st, e.name, e.state, e.health, e.drift, e.cpk, e.processed, e.defects, e.fails].map(csvCell).join(','))].join('\n');
-  const manifest = { schema: 'meta-factory/rca-case/1.0', case: c.id, serial: c.serial, created: iso(T.sim.time), mode: c.mode, standards: ['GS1 EPCIS 2.0 / CBV 2.0 (JSON-LD)', 'ISA-95 (IEC 62264) Material/Equipment/Personnel Actual', '8D problem solving', 'AIAG-VDA FMEA Action Priority (D7)'],
+  const manifest = { schema: 'dark-factory/rca-case/1.0', case: c.id, serial: c.serial, created: iso(T.sim.time), mode: c.mode, standards: ['GS1 EPCIS 2.0 / CBV 2.0 (JSON-LD)', 'ISA-95 (IEC 62264) Material/Equipment/Personnel Actual', '8D problem solving', 'AIAG-VDA FMEA Action Priority (D7)'],
     files: ['case.json', 'genealogy_isa95.json', 'epcis_events.jsonld', 'features.csv', 'environment.csv', 'equipment.csv', 'causal_graph.json', 'capa_8d.json', 'prompt_rca.md', 'README.md'] };
   return [
     { path: 'manifest.json', data: JSON.stringify(manifest, null, 2) },
@@ -417,7 +417,7 @@ export function caseFiles(T, c, iso) {
 export function allFiles(T, iso) {
   const recs = T.recent.slice(-1500);
   return [
-    { path: 'manifest.json', data: JSON.stringify({ schema: 'meta-factory/rca-dataset/1.0', created: iso(T.sim.time), products: recs.length, cases: T.cases.length, stats: T.stats }, null, 2) },
+    { path: 'manifest.json', data: JSON.stringify({ schema: 'dark-factory/rca-dataset/1.0', created: iso(T.sim.time), products: recs.length, cases: T.cases.length, stats: T.stats }, null, 2) },
     { path: 'features.csv', data: featuresCSV(T, recs) },
     { path: 'environment.csv', data: envCSV(T, T.env.series, iso) },
     { path: 'epcis_events.jsonld', data: JSON.stringify(epcisDoc(T, recs.slice(-400).map(stripTruth), iso)) },
@@ -432,7 +432,7 @@ export function allFiles(T, iso) {
 // 계보 기록의 정답 라벨(불량이 생긴 셀)은 features.csv label_root_cause_station에만 둔다 (AI 평가용) — 사례 JSON에는 남기지 않음
 const stripTruth = (r) => ({ ...r, truth: undefined, steps: r.steps.map(({ defect, risk, ...p }) => p) });
 export const capaJSON = (k) => ({ id: k.id, title: k.title, status: k.status, opened: k.t0, closed: k.tEnd ?? null, cause: k.cause, cases: k.cases, steps: k.steps, actions: k.actions, horizontal: k.horizontal, fmea: k.fmea, effect: k.effect ?? null });
-const README = `# 메타팩토리 불량 원인 분석(RCA) 데이터
+const README = `# 다크팩토리 불량 원인 분석(RCA) 데이터
 
 시뮬레이터(정밀조립Zone)에서 품질검사 NG가 나온 제품의 추적 데이터를 AI가 원인 분석할 수 있게 정리한 묶음입니다.
 

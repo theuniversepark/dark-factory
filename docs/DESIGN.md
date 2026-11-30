@@ -1,8 +1,8 @@
-# 피지컬AI 실증 메타팩토리 프로젝트 개발 설계서
+# 피지컬AI 실증 다크팩토리 프로젝트 개발 설계서
 
 2026-10-18 · 원본 문서: Claude Docs (이 파일은 저장소 보관용 사본)
 
-레거시 → 자동화 → 피지컬AI 자율공장 3단계를 하나의 디지털트윈에서 비교·운영하는 메타팩토리 시뮬레이터를, 기획부터 운영까지 같은 기준으로 개발하기 위해 사전에 확정해야 할 요구사항·설계·운영 기준을 정리한 문서입니다.
+레거시 → 자동화 → 피지컬AI 자율공장 3단계를 하나의 디지털트윈에서 비교·운영하는 다크팩토리 시뮬레이터를, 기획부터 운영까지 같은 기준으로 개발하기 위해 사전에 확정해야 할 요구사항·설계·운영 기준을 정리한 문서입니다.
 
 ## 1. 프로젝트 개요
 
@@ -123,8 +123,8 @@ flowchart TB
 | 자산·텔레메트리 | 셀·로봇·AMR·설비 상태, 명령 | AAS(IDTA) 서브모델, OPC UA PubSub JSON, MQTT | 브로커 발행, AASX·CSV·AML 파일 | 화면 수집 버퍼 |
 | 제품 계보 | 시리얼·EPC, 셀 통과, 설비·환경·센서 값, 검사 | GS1 EPCIS 2.0 JSON-LD, ISA-95 Material/Equipment Actual | 메모리(최근 3,000개), RCA zip | 실행 중 |
 | 품질·8D | 불량 사례, 원인 분석, CAPA 단계, 정책 | 8D, AIAG-VDA FMEA AP | 메모리, RCA zip | 실행 중 |
-| 불량 보고 | 리포트·티켓·분석 결과·종결 | CloudEvents 1.0, `metafactory/quality-defect-report/1.0` | RCA 서버 메모리 | 앱 실행 중 |
-| 센서 | 측정값·동기 잔차·계층 시각·1분 집계·경보 | `metafactory/sensor-batch/1.0`, Sparkplug B BIRTH 개념 | SQLite(앱) · TimescaleDB(운영) | 원시 48시간, 1분 집계 30일 |
+| 불량 보고 | 리포트·티켓·분석 결과·종결 | CloudEvents 1.0, `darkfactory/quality-defect-report/1.0` | RCA 서버 메모리 | 앱 실행 중 |
+| 센서 | 측정값·동기 잔차·계층 시각·1분 집계·경보 | `darkfactory/sensor-batch/1.0`, Sparkplug B BIRTH 개념 | SQLite(앱) · TimescaleDB(운영) | 원시 48시간, 1분 집계 30일 |
 | 업무 기록(FAC) | 발주·재고·정비요청 | 이벤트 스트림(seq) | 앱 서버 메모리 | 최근 20,000건 |
 | AI 학습 | VLA 에피소드(영상·관절), AIOS 운영 데이터 | 에피소드 zip, MP4 | 데이터 폴더 | 사용자 관리 |
 | 영상 | CCTV·로봇 카메라 녹화 | WebM·MP4 | 데이터 폴더 | 사용자 관리 |
@@ -134,7 +134,7 @@ flowchart TB
 
 - **한 시계:** DataHub 기준 시계를 PTP Grandmaster로 보고, 센서·계보·품질 통신·pcap이 모두 같은 축을 쓴다. 같은 순간 조회는 센서 서버 `/align`.
 - **정답 라벨 분리:** 시뮬레이션 정답(불량이 생긴 셀)은 학습 특징 표에만 두고, 사례·리포트에는 넣지 않는다.
-- **토픽 체계(UNS):** `metafactory/{영역}/v1/{존}/{셀}`. 크기가 큰 문서는 HTTP REST, 알림·실시간 값은 MQTT.
+- **토픽 체계(UNS):** `darkfactory/{영역}/v1/{존}/{셀}`. 크기가 큰 문서는 HTTP REST, 알림·실시간 값은 MQTT.
 - **스키마 버전:** 모든 메시지·파일에 `spec`/`schema` 버전을 넣는다.
 
 ## 6. 인터페이스 설계
@@ -158,11 +158,11 @@ flowchart TB
 
 | 토픽 | 발행 → 구독 | 내용 |
 | --- | --- | --- |
-| `opcua/json/data/metafactory/…` | 자산(셀·로봇·AMR·CCTV) → FACOS·DataHub | OPC UA PubSub ua-data(텔레메트리·영상·명령) |
-| `metafactory/quality/v1/defect/{존}/{검사셀}` | 검사셀 엣지 → 메인 서버 | 불량 판정 리포트 (QoS 1) |
-| `metafactory/quality/v1/rca/{사례}/result` | RCA 서버 → 메인 서버 | 우선순위·원인·봉쇄·대책 |
-| `metafactory/quality/v1/action/{셀}` · `…/ack/{사례}` | 메인 서버 ↔ 셀 | 봉쇄 지시·수신 확인 |
-| `metafactory/sensors/v1/{존}/{셀}` · `…/birth` | 존 서버 → 센서 서버 | 1초 측정값 묶음 · 센서 메타(retain) |
+| `opcua/json/data/darkfactory/…` | 자산(셀·로봇·AMR·CCTV) → FACOS·DataHub | OPC UA PubSub ua-data(텔레메트리·영상·명령) |
+| `darkfactory/quality/v1/defect/{존}/{검사셀}` | 검사셀 엣지 → 메인 서버 | 불량 판정 리포트 (QoS 1) |
+| `darkfactory/quality/v1/rca/{사례}/result` | RCA 서버 → 메인 서버 | 우선순위·원인·봉쇄·대책 |
+| `darkfactory/quality/v1/action/{셀}` · `…/ack/{사례}` | 메인 서버 ↔ 셀 | 봉쇄 지시·수신 확인 |
+| `darkfactory/sensors/v1/{존}/{셀}` · `…/birth` | 존 서버 → 센서 서버 | 1초 측정값 묶음 · 센서 메타(retain) |
 
 **인터페이스 규칙**
 
@@ -286,7 +286,7 @@ flowchart TB
 
 | 배포 형태 | 대상 | 기능 범위 | 배포 방법 |
 | --- | --- | --- | --- |
-| 맥 앱 (Electron) | 내부 운영·실증 담당 | 전체 (앱 서버·브로커·센서 서버·RCA·파일 저장·Agent) | `npm run package` → `dist/Meta-Factory-darwin-arm64` (분석·배포 구성·테스트 폴더 제외) |
+| 맥 앱 (Electron) | 내부 운영·실증 담당 | 전체 (앱 서버·브로커·센서 서버·RCA·파일 저장·Agent) | `npm run package` → `dist/Dark-Factory-darwin-arm64` (분석·배포 구성·테스트 폴더 제외) |
 | 브라우저 + 로컬 서버 | 개발자 | 맥 앱과 같음 | `npm start` → http://localhost:8780 |
 | 웹 공유본 | 외부 설명·데모 | 화면 기능만 (서버·내려받기·Agent 제외, 서버 기능은 화면 안 시뮬레이션) | GitHub Pages(`main`) · 비공개 웹 아티팩트 |
 | 운영 서버 스택 | 실제 공장 연동 준비 | Mosquitto·Telegraf·TimescaleDB·Grafana·Node-RED·linuxptp/chrony | `deploy/sensors` docker compose (미실행 — 설치 검증 필요) |
@@ -301,7 +301,7 @@ flowchart TB
 | 데이터 폴더 | 영상·에피소드·DB 용량 | 디스크 여유 |
 | 비용 | Agent 호출 비용 누적 | 월 예산 안 |
 
-**데이터 위치 (맥 앱)**: `~/Library/Application Support/Meta-Factory/data/` (센서 DB는 `sensors/sensors.db`). 메모리 보관 데이터(RCA 티켓·FAC 기록)는 앱을 다시 켜면 사라진다.
+**데이터 위치 (맥 앱)**: `~/Library/Application Support/Dark-Factory/data/` (센서 DB는 `sensors/sensors.db`). 메모리 보관 데이터(RCA 티켓·FAC 기록)는 앱을 다시 켜면 사라진다.
 
 ## 13. 위험 관리
 
@@ -326,7 +326,7 @@ flowchart TB
 
 | 산출물 | 종류 | 검수 기준 |
 | --- | --- | --- |
-| 맥 앱 (Meta-Factory.app) | 소프트웨어 | 실행 시 앱 서버·브로커·센서 서버 자동 구동, 주요 창 동작 |
+| 맥 앱 (Dark-Factory.app) | 소프트웨어 | 실행 시 앱 서버·브로커·센서 서버 자동 구동, 주요 창 동작 |
 | 웹 공유본 | 소프트웨어 | 서버 없이 화면·시뮬레이션 동작 |
 | 소스 코드 + 테스트 (`tests/`, `tools/`) | 소프트웨어 | `npm test` 전체 PASS, 간섭 점검 0건 |
 | 운영 배포 구성 (`deploy/sensors`) | 소프트웨어 | docker compose 기동·적재·대시보드 확인 (미실시) |
