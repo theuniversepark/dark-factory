@@ -3,7 +3,7 @@
 // 지금은 edge-tts(Edge 브라우저 읽기 기능의 ko-KR-InJoonNeural · 키 없음 · 비공식 사용)로 만든다 — 정식 서비스(Azure Speech · 네이버 클로바 보이스 · Google TTS)로 바꾸려면 synth()만 바꾼다
 // 실행: npm run tori:voice   (두 언어 모두 · TORI_LANG=ko 또는 en으로 하나만)   (edge-tts 필요: python3 -m venv outputs/tts-venv && outputs/tts-venv/bin/pip install edge-tts)
 // 이미 있는 파일은 건너뛰고, 쓰지 않는 파일은 지운다 · 목록은 index.json (토리가 읽음)
-import { narration, speakText, voiceKey } from '../js/tori.js';
+import { narration, speakText, voiceKey, MENU_VOICE } from '../js/tori.js';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs'; import path from 'node:path';
 
@@ -13,7 +13,9 @@ const LANGS = { ko: { dir: '', voice: process.env.TORI_VOICE ?? 'ko-KR-InJoonNeu
 for (const lang of process.env.TORI_LANG ? [process.env.TORI_LANG] : Object.keys(LANGS)) {
   const { dir, voice: VOICE, rate } = LANGS[lang], DIR = path.resolve(import.meta.dirname, '../assets/tori/voice', dir);
   fs.mkdirSync(DIR, { recursive: true });
-  const synth = (text, out) => execFileSync(BIN, ['--voice', VOICE, '--rate', rate, '--text', text, '--write-media', out], { stdio: 'pipe' });
+  // 메뉴 인사(방문 환영 인사)는 더 자연스러운 낭독 음성으로 따로 — ko-KR-HyunsuMultilingualNeural · 보통 빠르기 (TORI_VOICE_MENU로 바꿈)
+  const MENU = { text: speakText(MENU_VOICE, 'ko'), voice: process.env.TORI_VOICE_MENU ?? 'ko-KR-HyunsuMultilingualNeural', rate: process.env.TORI_RATE_MENU ?? '+0%' };
+  const synth = (text, out) => { const m = lang === 'ko' && text === MENU.text ? MENU : { voice: VOICE, rate }; execFileSync(BIN, ['--voice', m.voice, '--rate', m.rate, '--text', text, '--write-media', out], { stdio: 'pipe' }); };
   const list = [...new Set(narration(lang))], keys = [];
   let made = 0;
   for (const t of list) {

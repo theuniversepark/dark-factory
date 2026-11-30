@@ -468,11 +468,13 @@ function ringSvg(key, at, en) {
 // 전주시장 캠틱 방문 환영 인사 + 다크팩토리 소개(레거시 · 자동화와 비교) — 방문 뒤 원래 메뉴 인사로 되돌리려면 아래 줄을 쓴다
 //   '모두의 AI 팩토리 공장장 토리입니다. 무엇을 안내해 드릴까요?'
 export const MENU_SAY = '시장님, 안녕하십니까. 모두의 AI 팩토리 공장장 토리입니다. 바쁘신 일정 중에도 캠틱종합기술원을 찾아 주셔서 진심으로 환영하고 감사드립니다. 지금 보시는 화면은 피지컬AI 실증 다크팩토리입니다. 레거시 공장은 사람이 일하고 사람이 판단합니다. 자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 몫입니다. 다크팩토리는 한 걸음 더 나아가, AI가 스스로 보고 판단하고 로봇이 직접 해결합니다. 그래서 불을 꺼도 24시간 멈추지 않고, 사람은 더 안전하고 가치 있는 일을 맡게 됩니다. 캠틱은 이 미래 공장을 디지털 트윈으로 먼저 실증해, 전주시의 제조 현장으로 넓혀 가겠습니다. 감사합니다.';
+// 메뉴 인사 읽을 글 — 말풍선(MENU_SAY)은 그대로 두고 소리만: 수는 한글로(24시간 → 이십사 시간) · 뉴스 낭독처럼 의미 단위로 끊어 읽게 쉼표 · 붙은 낱말 띄움
+export const MENU_VOICE = '시장님, 안녕하십니까. 모두의 AI 팩토리 공장장, 토리입니다. 바쁘신 일정 중에도 캠틱 종합기술원을 찾아 주셔서, 진심으로 환영하고 감사드립니다. 지금 보시는 화면은, 피지컬AI 실증 다크팩토리입니다. 레거시 공장은, 사람이 일하고 사람이 판단합니다. 자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 몫입니다. 다크팩토리는 한 걸음 더 나아가, AI가 스스로 보고 판단하고, 로봇이 직접 해결합니다. 그래서 불을 꺼도 이십사 시간 멈추지 않고, 사람은 더 안전하고 가치 있는 일을 맡게 됩니다. 캠틱은 이 미래 공장을 디지털 트윈으로 먼저 실증해, 전주시의 제조 현장으로 넓혀 가겠습니다. 감사합니다.';
 // 읽을 글: 말풍선 글자는 그대로 두고 소리만 고친다 — 약어 발음 · 붙은 낱말 띄우기 · 쉼(—는 마침표, 괄호 속 약어는 읽지 않음)
 const PRON = [[/Correlation\s*ID/gi, '코릴레이션 아이디'], [/피지컬\s*AI/g, '피지컬 에이아이'], [/Fac\s?OS/gi, '팩오에스'], [/AIOS/g, '에이아이오에스'], [/AI-ready/g, '에이아이 레디'], [/(?<![A-Za-z])AI(?![A-Za-z])/g, '에이아이'],
   [/VLA/g, '브이엘에이'], [/Outbox/gi, '아웃박스'], [/(?<![A-Za-z])FAC(?![A-Za-z])/g, '팩'], [/AMMR/g, '에이엠엠알'], [/(?<![A-Za-z])AMR(?![A-Za-z])/g, '에이엠알'], [/(?<![A-Za-z])SW(?![A-Za-z])/g, '소프트웨어'],
   [/ERPNext/g, '이알피넥스트'], [/SSCC/g, '에스에스씨씨'], [/EPCIS/g, '이피씨아이에스'], [/FMEA/g, '에프엠이에이'], [/(?<![A-Za-z])UPH(?![A-Za-z])/g, '유피에이치'], [/(?<![A-Za-z])AAS(?![A-Za-z])/g, '에이에이에스'],
-  [/(?<![A-Za-z])3D(?![A-Za-z])/g, '쓰리디'], [/(?<![A-Za-z])8D(?![A-Za-z])/g, '에잇디'], [/이음5G/g, '이음 파이브지'], [/(?<![A-Za-z])5G(?![A-Za-z])/g, '파이브지'], [/A\/S/g, '에이에스'], [/e-axle/g, '이액슬'], [/Zone/g, '존'], [/R&D/g, '알앤디'], [/\s*&\s*/g, '와 '], [/토리(예요|입니다|였습니다)/g, (_, e) => `토리 ${e === '예요' ? '이에요' : e}`], [/제어명령/g, '제어 명령'],
+  [/(?<![A-Za-z])3D(?![A-Za-z])/g, '쓰리디'], [/(?<![A-Za-z])8D(?![A-Za-z])/g, '에잇디'], [/이음5G/g, '이음 파이브지'], [/(?<![A-Za-z])5G(?![A-Za-z])/g, '파이브지'], [/A\/S/g, '에이에스'], [/e-axle/g, '이액슬'], [/Zone/g, '존'], [/R&D/g, '알앤디'], [/\s*&\s*/g, '와 '], [/(?<!팩|공장장, )토리(예요|입니다|였습니다)/g, (_, e) => `토리 ${e === '예요' ? '이에요' : e}`], [/제어명령/g, '제어 명령'],
   [/OPC UA/g, '오피씨 유에이'], [/PubSub/g, '펍섭'], [/(?<![A-Za-z])TSN(?![A-Za-z])/g, '티에스엔'], [/MQTT/g, '엠큐티티'], [/(?<![A-Za-z])UNS(?![A-Za-z])/g, '유엔에스'], [/ISA-95/g, '아이에스에이 구십오'], [/Sparkplug/g, '스파크플러그'], [/(?<![A-Za-z])PTP(?![A-Za-z])/g, '피티피'], [/(?<![A-Za-z])DB(?![A-Za-z])/g, '디비'],
   [/Dark-Factory\.exe를/g, '다크 팩토리 실행 파일을'], [/Dark-Factory\.exe/g, '다크 팩토리 실행 파일'], [/Factory OS/g, '팩토리 오에스'], [/Claude/g, '클로드'], [/Agent/g, '에이전트'], [/(?<![A-Za-z])ID(?![A-Za-z0-9])/g, '아이디'], [/(?<![A-Za-z])OEE(?![A-Za-z0-9])/g, '오이이'], [/(?<![A-Za-z])KPI(?![A-Za-z0-9])/g, '케이피아이'], [/(?<![A-Za-z])CCTV(?![A-Za-z0-9])/g, '씨씨티비'], [/(?<![A-Za-z])OCS(?![A-Za-z0-9])/g, '오씨에스'], [/(?<![A-Za-z])QR(?![A-Za-z0-9])/g, '큐알'], [/(?<![A-Za-z])API(?![A-Za-z0-9])/g, '에이피아이'], [/(?<![A-Za-z])PLC(?![A-Za-z0-9])/g, '피엘씨'], [/(?<![A-Za-z])CT(?![A-Za-z0-9])/g, '씨티'], [/(?<![A-Za-z])AGV(?![A-Za-z0-9])/g, '에이지브이'], [/(?<![A-Za-z])GS1(?![A-Za-z0-9])/g, '지에스원'], [/(?<![A-Za-z])Cpk(?![A-Za-z0-9])/g, '씨피케이'], [/(?<![A-Za-z])PDF(?![A-Za-z0-9])/g, '피디에프'], [/(?<![A-Za-z])MP4(?![A-Za-z0-9])/g, '엠피포'], [/(?<![A-Za-z])PC(?![A-Za-z0-9])/g, '피씨'], [/(?<![A-Za-z])RMS(?![A-Za-z0-9])/g, '알엠에스'], [/(?<![A-Za-z])FFT(?![A-Za-z0-9])/g, '에프에프티'], [/(?<![A-Za-z])ERP(?![A-Za-z0-9])/g, '이알피'], [/(?<![A-Za-z])MES(?![A-Za-z0-9])/g, '엠이에스']];
 const SPACE = [[/다크팩토리/g, '다크 팩토리'], [/성과활용/g, '성과 활용'], [/자율공장/g, '자율 공장'], [/디지털트윈/g, '디지털 트윈'], [/정비요청/g, '정비 요청'], [/구매오더/g, '구매 오더'], [/작업지시/g, '작업 지시'], [/예지정비/g, '예지 정비'],
@@ -499,7 +501,7 @@ export const speakText = (t, lang = 'ko') => {
 };
 export const voiceKey = (t, lang = 'ko') => { let h = 0x811c9dc5; for (const c of speakText(t, lang)) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
 // 녹음할 문장 전체: 고정 문장은 말풍선 그대로, 실시간 수치가 들어가는 단계는 voice(수치 없는 읽을 글)
-export function narration(lang = 'ko') { const en = lang === 'en'; return [en ? EN_UI.menu : MENU_SAY, ...Object.values(TOPICS).flatMap((T) => T.steps.map((s) => (en ? s.en : s)).filter(Boolean).flatMap((s) => (s.voice && typeof s.voice === 'object' ? Object.values(s.voice) : [s.voice ?? (typeof s.say === 'string' ? s.say : null)])).filter(Boolean))]; }   // 상황별 음성(voice: { 종류: 문장 } · vk가 고름)은 모두 녹음
+export function narration(lang = 'ko') { const en = lang === 'en'; return [en ? EN_UI.menu : MENU_VOICE, ...Object.values(TOPICS).flatMap((T) => T.steps.map((s) => (en ? s.en : s)).filter(Boolean).flatMap((s) => (s.voice && typeof s.voice === 'object' ? Object.values(s.voice) : [s.voice ?? (typeof s.say === 'string' ? s.say : null)])).filter(Boolean))]; }   // 상황별 음성(voice: { 종류: 문장 } · vk가 고름)은 모두 녹음
 const VOICE_DIR = new URL('../assets/tori/voice/', import.meta.url).href, voiceDir = (lang) => (lang === 'en' ? `${VOICE_DIR}en/` : VOICE_DIR);   // 영어 녹음은 voice/en/
 const AUTO_MS = 1000, LOOP_MS = 5000, READY_MAX_MS = 90000, PANEL_MS = 3000;   // 현장을 보여 준 뒤 창을 열기까지
 const readMs = (t, lang) => 1500 + speakText(t, lang).length * (lang === 'en' ? 65 : 150);   // 소리 없이 읽는 시간 (한글 초당 약 7자 · 영문 약 15자)
@@ -572,7 +574,7 @@ export class Tori {
   menu() {
     this.unhold(); this.restoreSpeed(); clearInterval(this.liveT); clearInterval(this.followT); clearTimeout(this.panelT); if (this.panelOpen) { this.h.closePanels?.(); this.panelOpen = false; } this.cancelAuto(); this.clearHl(); this.reveal([]); this.step = -1; this.open = true; this.el.classList.remove('mini');
     this.nEl.textContent = ''; this.figEl.innerHTML = '';
-    this.say(this.lang === 'en' ? EN_UI.menu : MENU_SAY);
+    if (this.lang === 'en') this.say(EN_UI.menu); else this.say(MENU_SAY, MENU_VOICE);
     this.btnEl.innerHTML = ['tour', 'facos', 'incident', 'trace', 'quality', 'kpi', 'data', 'link', 'docs', 'outcome'].map((k) => `<button type="button" data-t="topic" data-k="${k}">${this.tname(k)}</button>`).join('');
     this.btnEl.classList.add('menu');
   }
