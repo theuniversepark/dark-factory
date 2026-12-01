@@ -1485,7 +1485,7 @@ function renderCctvPanel(force) {
 
 // ── 양쪽 패널 숨기기/보이기 (버튼 ◀ ▶, 단축키 [ ]) — 상태는 브라우저에 기억 ─────────────────
 const sidePanels = { left: document.getElementById('tglLeft'), right: document.getElementById('tglRight') };
-function setSide(side, hide, save = true) {   // save=false: 토리 안내가 잠시 펼침 (사용자 설정은 그대로)
+function setSide(side, hide, save = true) {   // save=false: 주리 안내가 잠시 펼침 (사용자 설정은 그대로)
   document.body.classList.toggle(`hide-${side}`, hide);
   const b = sidePanels[side], name = side === 'left' ? '왼쪽 패널(정밀조립Zone)' : '오른쪽 패널(자율운영 에이전트)', key = side === 'left' ? '[' : ']';
   b.textContent = (side === 'left') === hide ? '▶' : '◀';
@@ -1706,7 +1706,7 @@ let blenderErr = null;
 await loadBlenderAssets().catch((e) => { blenderErr = e.message; });
 document.body.dataset.render = RENDER.loaded ? 'blender' : '3d';
 start('dark');
-// 토리 안내용 카메라: 지금 시점에서 목표 시점으로 부드럽게 이동 · 확대 (1.2초) — Zone 시점(ZONE_VIEWS) · 좌표(x, z, 높이 d) · 설비(셀 ID)
+// 주리 안내용 카메라: 지금 시점에서 목표 시점으로 부드럽게 이동 · 확대 (1.2초) — Zone 시점(ZONE_VIEWS) · 좌표(x, z, 높이 d) · 설비(셀 ID)
 let camTw = null;
 function tweenCam(p, t, ms = 1200) {
   const p0 = persp.position.clone(), t0 = ctlP.target.clone(), P = new THREE.Vector3(...p), T = new THREE.Vector3(...t), start = performance.now(), id = (camTw = {});
@@ -1720,13 +1720,13 @@ function toriCam(c) {
   if (c.station) { const sv = view.stationViews.find((v) => v.st.id === c.station); if (!sv) return; const w = sv.group.getWorldPosition(new THREE.Vector3()); x = w.x; z = w.z; }
   tweenCam([x + d * 0.12, d, z + d * 0.9], [x, 0, z], c.ms);
 }
-// 토리 안내용 창: 오케스트레이터(FacOS 오더) · FAC(구매오더) · 품질 추적(탭 · 선택 제품 · EPCIS 조회)
+// 주리 안내용 창: 오케스트레이터(FacOS 오더) · FAC(구매오더) · 품질 추적(탭 · 선택 제품 · EPCIS 조회)
 function toriPanel(p) {
   document.body.classList.add('tori-tour');
-  if (p.kind === 'orch') { unsFocus(p.uns ?? null); orchView.show(); orchView.tab = p.tab; orchView.render(true); }   // p.uns: UNS 탭에서 강조할 토픽 (토리 인시던트 예시)
+  if (p.kind === 'orch') { unsFocus(p.uns ?? null); orchView.show(); orchView.tab = p.tab; orchView.render(true); }   // p.uns: UNS 탭에서 강조할 토픽 (주리 인시던트 예시)
   else if (p.kind === 'data') { if (dataModal.classList.contains('hidden')) document.getElementById('btnData').click(); }   // 데이터 연동 창 (AAS · OPC UA PubSub · pcap)
   else if (p.kind === 'sensors') { if (document.getElementById('sensorModal').classList.contains('hidden')) document.getElementById('btnSensors').click(); }   // 센서망 창 (계층 · PTP 기준 시계)
-  else if (p.kind === 'net5g') { if (!netBtn.classList.contains('on')) { netBtn.click(); toriNet = true; } }   // 이음5G 신호 지도 · 요약 카드 (토리가 켠 것만 닫을 때 끈다)
+  else if (p.kind === 'net5g') { if (!netBtn.classList.contains('on')) { netBtn.click(); toriNet = true; } }   // 이음5G 신호 지도 · 요약 카드 (주리가 켠 것만 닫을 때 끈다)
   else if (p.kind === 'fac') { facTab = p.tab ?? 'po'; document.getElementById('btnFac').click(); }
   else if (p.kind === 'robot') { if (modeKey === 'dark' && [...sim.movers, ...(sim.drones ?? [])].some((m) => m.id === p.id)) { view.selectRobot({ type: 'mover', id: p.id }); ui.showRobot(); robotTimer = 1; camTimer = 1; } }   // 로봇 정보 창 (그 로봇 카메라 영상 · AI 검출)
   else if (p.kind === 'orchInc') { const inc = sim.orch.incidents.find((i) => i.key === p.key); orchView.show(); orchView.tab = 'flow'; if (inc) orchView.sel = inc.id; orchView.render(true); }   // 그 인시던트 흐름도
@@ -1745,14 +1745,14 @@ function toriPanel(p) {
     if (p.epcis) setTimeout(() => traceBody.querySelector('[data-qt-epcis]')?.click(), 600);   // 발행 → 적재 → 팔레트 → 출하 이벤트 사슬
   }
 }
-// 토리 품질 관리 시나리오: 조립셀 하나에 공정 편차(드리프트)를 일으키고 다음 2개를 불량으로 — 체결셀 전수 검사가 잡아 사례 · AI 원인 분석 · 8D로 이어진다
+// 주리 품질 관리 시나리오: 조립셀 하나에 공정 편차(드리프트)를 일으키고 다음 2개를 불량으로 — 체결셀 전수 검사가 잡아 사례 · AI 원인 분석 · 8D로 이어진다
 function toriQualityDrift() {
   const st = ['DT_ASSY', 'EA_ASSY'].map((id) => sim.processing.find((x) => x.id === id && !x.standby)).find(Boolean); if (!st) return null;
   st.drift = Math.max(st.drift, 0.6); st.forceDefect = 2;
-  sim.log('warn', `[시나리오] 공정 편차 주입 · ${st.name}`, { obs: '안내(토리 품질 관리) 시연 — 드리프트 60% · 다음 2개 불량', act: '체결셀 전수 검사 → 불량 사례 · AI 원인 분석 · 8D' });
+  sim.log('warn', `[시나리오] 공정 편차 주입 · ${st.name}`, { obs: '안내(주리 품질 관리) 시연 — 드리프트 60% · 다음 2개 불량', act: '체결셀 전수 검사 → 불량 사례 · AI 원인 분석 · 8D' });
   return { id: st.id, name: st.name, t: sim.time };
 }
-let toriNet = false;   // 토리가 이음5G 지도를 켰는지 (사용자가 켠 지도는 끄지 않는다)
+let toriNet = false;   // 주리가 이음5G 지도를 켰는지 (사용자가 켠 지도는 끄지 않는다)
 function toriClosePanels() {
   document.body.classList.remove('tori-tour'); unsFocus(null); orchView.hide(); zdModal.classList.add('hidden');
   if (ui.robotMode) { view.selectRobot(null); ui.hideDetail(); }
@@ -1761,11 +1761,11 @@ function toriClosePanels() {
   dataModal.classList.add('hidden'); clearInterval(dataTimer); document.getElementById('sensorModal').classList.add('hidden');
   if (toriNet && netBtn.classList.contains('on')) netBtn.click(); toriNet = false;
 }
-// 토리 인시던트 예시: 흐름도를 바로 열지 않고 현장 이벤트만 만든다 (⚠ 버튼은 흐름도를 함께 연다) · 배속 · 이동체 위치
+// 주리 인시던트 예시: 흐름도를 바로 열지 않고 현장 이벤트만 만든다 (⚠ 버튼은 흐름도를 함께 연다) · 배속 · 이동체 위치
 function toriEvent() {
   const ev = camWall.injectRandom();   // 정밀조립Zone · 움직이는 로봇 카메라 앞 (그 카메라가 곧 감지)
-  if (ev) ev.quiet = true;   // 토리가 「AI 감지」 단계에서 풀 때까지 아무도 감지하지 않는다 (말과 현장을 맞춤)
-  if (ev) sim.log('warn', `[시나리오] 현장 이벤트 발생 · ${ev.label}`, { obs: '안내(토리 인시던트 예시) — 아직 아무도 인지하지 못한 상태, 로봇 카메라 영상의 AI 추론으로 감지되면 자율 대응합니다' });
+  if (ev) ev.quiet = true;   // 주리가 「AI 감지」 단계에서 풀 때까지 아무도 감지하지 않는다 (말과 현장을 맞춤)
+  if (ev) sim.log('warn', `[시나리오] 현장 이벤트 발생 · ${ev.label}`, { obs: '안내(주리 인시던트 예시) — 아직 아무도 인지하지 못한 상태, 로봇 카메라 영상의 AI 추론으로 감지되면 자율 대응합니다' });
   return ev ?? null;
 }
 const toriSpeed = (v) => { if (v == null) return speed; document.querySelector(`#speedSeg [data-speed="${v}"]`)?.click(); return v; };
@@ -1775,7 +1775,7 @@ const tori = new Tori({ flyTo: (k) => toriCam({ view: k }), camTo: toriCam, open
   quietEvent: toriEvent, speed: toriSpeed, moverPos: toriMover, pause: toriPause, sim: () => sim, setMode: (k) => document.querySelector(`#modeSeg button[data-mode="${k}"]`)?.click(), mode: () => modeKey,
   injectEvent: () => { const n = sim.fieldSeq ?? 0; document.getElementById('btnEvent').click(); return (sim.fieldSeq ?? 0) > n ? sim.fieldEvents.at(-1) : null; },   // ⚠ 현장 이벤트 버튼과 같은 동작 · 새로 생긴 이벤트
   look: (x, z) => { persp.position.set(x + 3, 24, z + 22); ctlP.target.set(x, 0, z); ctlP.update(); },
-  side: (k, hide) => setSide(k, hide, false), paused: () => !running });   // 토리가 잠시 펼친 패널은 저장하지 않는다 · 사용자가 멈춰 뒀는지   // 안내 로봇 (js/tori.js) — 처음 접속이면 인사
+  side: (k, hide) => setSide(k, hide, false), paused: () => !running });   // 주리가 잠시 펼친 패널은 저장하지 않는다 · 사용자가 멈춰 뒀는지   // 안내 로봇 (js/tori.js) — 처음 접속이면 인사
 tori.greetIfFirst();
 if (blenderErr) sim.log('warn', 'Blender 모델을 불러오지 못함', { obs: blenderErr, act: '기본 도형 모델로 계속' });
 frame();

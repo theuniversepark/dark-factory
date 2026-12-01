@@ -1525,7 +1525,7 @@ export class Simulation {
       this.trace?.inspect(st, it, it.defect ? 'MISS' : 'OK');
     } else {
       const p = (m.defectBase / 4) * (st.def.defectMul ?? 1) * (1 + (100 - st.health) / 50) * (1 + st.drift * 1.5) * (this.vla?.defectFactor(st) ?? 1) * (this.trace?.envMul(st) ?? 1);   // 환경 이상(공정별 민감 요인)도 불량 확률에
-      const made = !it.defect && (st.forceDefect > 0 ? (st.forceDefect--, true) : this.rand() < p);   // forceDefect: 안내 시나리오(토리 품질 관리)가 공정 편차와 함께 건 「다음 N개 불량」 — 없으면 난수 흐름 그대로
+      const made = !it.defect && (st.forceDefect > 0 ? (st.forceDefect--, true) : this.rand() < p);   // forceDefect: 안내 시나리오(주리 품질 관리)가 공정 편차와 함께 건 「다음 N개 불량」 — 없으면 난수 흐름 그대로
       if (made) { it.defect = true; it.defectBy = st.id; st.c.defects++; }
       if (st.def.type === 'pack') { const u = this.serials?.issue(it, { cell: st.id, name: st.name }); if (u) st.lastMark = { t: this.time, id: u.serial, grade: u.mark?.grade }; }   // 검사·포장셀 최종 외관·라벨 검사 합격 → 제품 시리얼 발행 · QR 라벨 부착 · 판독 검증
       this.trace?.done(st, it, made, p);
@@ -1913,7 +1913,7 @@ export class Simulation {
   }
   // 로봇 카메라 영상에서 처음 인식했을 때 (by: 이동체·로봇 이름, conf: 추론 신뢰도)
   detectFieldEvent(ev, by, conf, ref = null) {
-    if (ev.detected || ev.cleared || ev.quiet) return;   // quiet: 토리 인시던트 예시가 「AI 감지」 단계 전까지 감지를 막아 둔 이벤트
+    if (ev.detected || ev.cleared || ev.quiet) return;   // quiet: 주리 인시던트 예시가 「AI 감지」 단계 전까지 감지를 막아 둔 이벤트
     ev.detected = true; ev.detectedBy = by; ev.conf = conf; ev.tDetect = this.time; ev.detRef = ref;   // ref: 감지한 카메라 (로봇 카메라 · CCTV) — 현장 대응 팝업이 그 영상을 띄운다
     { const dm = ref?.type === 'mover' ? this.movers.find((m) => m.id === ref.id) : ref?.type === 'cctv' ? this.cctv?.cams.find((c) => c.id === ref.id) : null; ev.detDist = dm ? Math.round(Math.hypot(dm.x - ev.x, dm.z - ev.z) * 10) / 10 : null; }   // 감지 당시 카메라까지 거리 (팝업 「감지 거리」)
     const o = this.orch, inc = o.open('field', `ev:${ev.id}`, `현장 이벤트 · ${FIELD_EVENTS[ev.type].label}`, by, { where: { x: ev.x, z: ev.z }, prio: FIELD_EVENTS[ev.type].prio ?? 2 });

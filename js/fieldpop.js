@@ -46,8 +46,8 @@ export class FieldPops {
     const s = this.sim(), ev = s ? this.pick() : null;
     if (!ev) { if (this.cards.size) { this.el.innerHTML = ''; this.cards.clear(); } this.el.hidden = true; this.evId = null; return; }
     if (ev.id !== this.evId) { this.el.innerHTML = ''; this.cards.clear(); this.evId = ev.id; }
-    // 토리 안내 중에는 창을 접어 둔다(이름 · 역할만) — 토리가 비추는 현장 · 여는 창을 가리지 않게 · 사용자가 직접 펴거나 접은 창은 그대로
-    const te = document.querySelector('.tori'), tour = !!te && !te.classList.contains('mini');   // 토리 말풍선이 열려 있는 동안 (body.tori-tour는 토리가 창을 띄운 동안만이라 출동 장면에서 풀린다)
+    // 주리 안내 중에는 창을 접어 둔다(이름 · 역할만) — 주리가 비추는 현장 · 여는 창을 가리지 않게 · 사용자가 직접 펴거나 접은 창은 그대로
+    const te = document.querySelector('.tori'), tour = !!te && !te.classList.contains('mini');   // 주리 말풍선이 열려 있는 동안 (body.tori-tour는 주리가 창을 띄운 동안만이라 출동 장면에서 풀린다)
     if (tour !== this.tourOn) { this.tourOn = tour; for (const c of this.cards.values()) if (!c.userMin) { c.min = tour; c.el.classList.toggle('min', c.min); } }
     const want = this.roles(ev), keys = new Set(want.map((r) => r.key));
     for (const [k, c] of this.cards) if (!keys.has(k) || c.role !== want.find((r) => r.key === k)?.role) { c.el.remove(); this.cards.delete(k); }

@@ -1240,7 +1240,7 @@ details.zone-agent:not([open]) { padding-bottom: 7px; } details.zone-agent:not([
 #perfHud td, #perfHud th { padding: 0 8px 0 0; text-align: right; font-weight: 400; color: var(--muted, #8b949e); }
 #perfHud td:first-child, #perfHud th:first-child { text-align: left; color: var(--ink); }
 #perfHud i { display: inline-block; height: 8px; background: #58a6ff; vertical-align: middle; }
-/* 토리(Tori) 안내 로봇 — 오른쪽 패널 바로 왼쪽 아래 (js/tori.js) */
+/* 주리(Tori) 안내 로봇 — 오른쪽 패널 바로 왼쪽 아래 (js/tori.js) */
 .tori { position: fixed; right: calc(var(--rx) + 4px); bottom: 64px; z-index: 12; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
 .tori-cv { width: 150px; height: 150px; cursor: pointer; pointer-events: auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35)); transition: width 0.25s, height 0.25s; }
 .tori.mini .tori-cv { width: 92px; height: 92px; }
@@ -1278,14 +1278,14 @@ details.zone-agent:not([open]) { padding-bottom: 7px; } details.zone-agent:not([
 .tori-ring .tr-n.cur rect { fill: #37a0ff; stroke: #37a0ff; }
 .tori-ring .tr-n.cur text { fill: #fff; font-weight: 700; }
 .tori-ring .tr-c { fill: #9fd0ff; font-size: 12px; font-weight: 700; }
-/* 토리 자동 넘김: 「다음」 버튼이 1초 동안 차오른다 (js/tori.js AUTO_MS) */
+/* 주리 자동 넘김: 「다음」 버튼이 1초 동안 차오른다 (js/tori.js AUTO_MS) */
 .tori-btns button[data-t="next"] { position: relative; overflow: hidden; }
 .tori-btns button[data-t="next"].auto::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: rgba(255, 255, 255, 0.85); transform-origin: left; animation: tori-auto var(--tori-auto, 1s) linear forwards; }
 @keyframes tori-auto { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .tori-btns button[data-t="next"].auto::after { animation-duration: 0.01s; } }
 .tori-ring .tr-sub { fill: var(--muted); font-size: 10px; }
 .tori-ring .tr-n.cur .tr-sub, .tori-ring .tr-n.on .tr-sub { fill: #9fd0ff; }
-/* 토리가 연 창: 뒤의 현장이 비치게 배경을 옅게, 토리는 창 위에 */
+/* 주리가 연 창: 뒤의 현장이 비치게 배경을 옅게, 주리는 창 위에 */
 body.tori-tour .modal { background: rgba(0, 0, 0, 0.18); }
 body.tori-tour .tori { z-index: 30; }
 .uns-ex { font-size: 10.5px; background: rgba(0, 0, 0, 0.3); border-radius: 8px; padding: 6px 8px; white-space: pre-wrap; }
@@ -1295,7 +1295,7 @@ body.tori-tour .tori { z-index: 30; }
 .fos-srv { border: 1px solid rgba(90, 169, 255, 0.45); border-radius: 7px; padding: 3px 8px; color: var(--ink); text-decoration: none; font-size: 11px; }
 
 /* 현장 대응 팝업 (js/fieldpop.js) — 감지 로봇 · 대응 로봇 · 추적 사족보행: 실시간 영상 · 상태 · 서버 전송(UNS _field) */
-.fieldpops { position: fixed; left: var(--lx); right: calc(var(--rx) + 400px); bottom: 64px; z-index: 4;   /* 설명용 창(로봇 정보 · 오케스트레이터 · CCTV · 5G · Zone 대시보드 · 토리 · 모달)보다 아래 — 현장 창은 바탕, 설명 창이 위에 올라온다 */ display: flex; flex-wrap: wrap-reverse; align-items: flex-end; gap: 8px; pointer-events: none; }
+.fieldpops { position: fixed; left: var(--lx); right: calc(var(--rx) + 400px); bottom: 64px; z-index: 4;   /* 설명용 창(로봇 정보 · 오케스트레이터 · CCTV · 5G · Zone 대시보드 · 주리 · 모달)보다 아래 — 현장 창은 바탕, 설명 창이 위에 올라온다 */ display: flex; flex-wrap: wrap-reverse; align-items: flex-end; gap: 8px; pointer-events: none; }
 .fieldpops[hidden] { display: none; }
 .fp-card { pointer-events: auto; flex: 0 1 300px; min-width: 230px; max-height: calc(100vh - 150px); overflow-y: auto; overscroll-behavior: contain; padding: 8px 9px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid #37a0ff; backdrop-filter: blur(10px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); font-size: 11.5px; }
 .fp-card.fp-detect { border-top-color: #f5b82e; } .fp-card.fp-respond { border-top-color: #3ddc84; } .fp-card.fp-escort { border-top-color: #37e8ff; }

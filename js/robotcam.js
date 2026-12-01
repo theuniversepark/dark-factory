@@ -103,7 +103,7 @@ export class RobotCamWall {
       pin(byId(ev.responder), `${L} 대응`);
       for (const m of sim.techs) if (m.tool === 'smoke') pin(m, `${L} 소화 대기`);
       pin(byId(ev.detectedBy), `${L} 감지`);
-      if (!ev.detected && (ev.quiet || ev.tq != null)) pin(byId(ev.seenBy), '');   // 토리 예시: 멈춰 둔 동안 영상이 돌아가 버리지 않게 (표지는 없음 — 아직 아무도 모름)
+      if (!ev.detected && (ev.quiet || ev.tq != null)) pin(byId(ev.seenBy), '');   // 주리 예시: 멈춰 둔 동안 영상이 돌아가 버리지 않게 (표지는 없음 — 아직 아무도 모름)
     }
     for (const q of sim.quads) if (q.scanning) pin(q, '열화상 정밀 점검');
     for (const d of sim.drones ?? []) if (d.mission) pin(d, d.arrived ? '사고 현장 중계' : '현장 출동');
@@ -293,7 +293,7 @@ export class RobotCamWall {
     g.beginPath(); g.moveTo(cx - 14, cy); g.lineTo(cx - 5, cy); g.moveTo(cx + 5, cy); g.lineTo(cx + 14, cy); g.moveTo(cx, cy - 14); g.lineTo(cx, cy - 5); g.moveTo(cx, cy + 5); g.lineTo(cx, cy + 14); g.stroke();
     for (const [x0, y0, dx, dy] of [[8, 32, 1, 1], [w - 8, 32, -1, 1], [8, h - 8, 1, -1], [w - 8, h - 8, -1, -1]]) { g.beginPath(); g.moveTo(x0, y0 + dy * 16); g.lineTo(x0, y0); g.lineTo(x0 + dx * 16, y0); g.stroke(); }
     this.drawGrip(g, this.panelCam, f, 0, 0, w, h);
-    this.drawDetections(g, this.panelCam, ref, w, h);   // 관제 화면과 같은 AI 인식 상자 (토리 「로봇 정보 창에 AI 검출 상자」 · 현장 팝업 감지 로봇 영상)
+    this.drawDetections(g, this.panelCam, ref, w, h);   // 관제 화면과 같은 AI 인식 상자 (주리 「로봇 정보 창에 AI 검출 상자」 · 현장 팝업 감지 로봇 영상)
     return f.label;
   }
   // 한 카메라 시점의 AI 인식 상자 — 관제 화면 칸과 같은 규칙(가까운 순 7개 · 22m 안 · 현장 이벤트는 굵은 깜빡임), 감지 처리는 하지 않는다(관제 화면만)
@@ -629,7 +629,7 @@ export class RobotCamWall {
       const inside = this.sim.stations.some((st) => Math.abs(x - st.x) < 3.2 && Math.abs(z - st.z) < 3.2);
       if (inside || Math.abs(x) > 34 || Math.abs(z) > 17 || inExtraZone({ x, z }, 0.5)) continue;   // 확장 Zone 셀 위에는 만들지 않는다
       const ev = this.sim.injectFieldEvent(type, x, z);
-      if (ev) ev.seenBy = f.robot;   // 이 카메라 앞에 만들었다 (토리 예시: 감지를 풀 때까지 이 영상을 벽에 고정)
+      if (ev) ev.seenBy = f.robot;   // 이 카메라 앞에 만들었다 (주리 예시: 감지를 풀 때까지 이 영상을 벽에 고정)
       return ev;
     }
     return null;

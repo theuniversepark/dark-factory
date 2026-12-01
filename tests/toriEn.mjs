@@ -1,4 +1,4 @@
-// 토리 영어 안내: js/tori-en.js가 한국어 주제와 단계마다 맞는지 (단계 수 · 상황별 음성 종류 · 녹음 문장에 한글 없음)
+// 주리 영어 안내: js/tori-en.js가 한국어 주제와 단계마다 맞는지 (단계 수 · 상황별 음성 종류 · 녹음 문장에 한글 없음)
 import assert from 'node:assert/strict';
 import { EN } from '../js/tori-en.js';
 import { narration, speakText, voiceKey } from '../js/tori.js';

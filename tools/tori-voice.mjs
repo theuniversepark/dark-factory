@@ -1,9 +1,9 @@
-// 토리(공장장) 녹음 음성 만들기 — 안내 문장(js/tori.js narration())을 신경망 음성으로 MP3를 만들어 둔다
+// 주리(공장장) 녹음 음성 만들기 — 안내 문장(js/tori.js narration())을 신경망 음성으로 MP3를 만들어 둔다
 //   한국어 en-US-AvaMultilingualNeural(밝은 여성 아나운서 톤 · 다국어 음성이 한국어를 읽음) → assets/tori/voice/<해시>.mp3 · 영어(js/tori-en.js) en-US-AndrewNeural → assets/tori/voice/en/<해시>.mp3
 //   한국어는 문장마다 따로 만들어 ffmpeg로 잇는다 — 문장이 끝난 뒤(마침표 · 느낌표 · 물음표) 반 호흡 더 쉬고 다음 문장으로 · 끝에 음량 맞춤(−15 LUFS). ffmpeg 필요
 // 지금은 edge-tts(Edge 브라우저 읽기 기능 · 키 없음 · 비공식 사용)로 만든다 — 정식 서비스(Azure Speech · 네이버 클로바 보이스 · Google TTS)로 바꾸려면 tts()만 바꾼다
 // 실행: npm run tori:voice   (두 언어 모두 · TORI_LANG=ko 또는 en으로 하나만 · FORCE=1이면 있는 파일도 다시)   (edge-tts 필요: python3 -m venv outputs/tts-venv && outputs/tts-venv/bin/pip install edge-tts)
-// 이미 있는 파일은 건너뛰고, 쓰지 않는 파일은 지운다 · 목록은 index.json (토리가 읽음)
+// 이미 있는 파일은 건너뛰고, 쓰지 않는 파일은 지운다 · 목록은 index.json (주리가 읽음)
 import { narration, speakText, voiceKey } from '../js/tori.js';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';

@@ -1,4 +1,4 @@
-// 토리 영어 안내 — js/tori.js TOPICS와 같은 순서(주제별 단계 번호)로 말풍선(say) · 녹음 문장(voice)을 둔다
+// 주리 영어 안내 — js/tori.js TOPICS와 같은 순서(주제별 단계 번호)로 말풍선(say) · 녹음 문장(voice)을 둔다
 // 단계 수가 다르면 tori.js가 그 주제는 한국어로 둔다 (tests/toriEn.mjs가 맞는지 확인)
 // 실시간 수치가 들어가는 단계는 say(T, H) — H는 tori.js의 공장 상태 도우미 (fos · adv · ex · qx …)
 //   시뮬레이터가 만든 한국어 글(제안 제목 · 셀 이름 · 작업 이름)은 넣지 않고 ID · 수치만 쓴다
