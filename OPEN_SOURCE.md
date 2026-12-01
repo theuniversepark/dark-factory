@@ -51,7 +51,7 @@
 | https://console.anthropic.com/settings/keys | 설정 화면의 API 키 발급 안내 링크 |
 | 과학기술정보통신부 — https://www.msit.go.kr (세로형·가로형 로고 SVG: https://commons.wikimedia.org/wiki/File:Ministry_of_Science_and_ICT_of_the_Republic_of_Korea_Logo_(vertical).svg · https://commons.wikimedia.org/wiki/File:Ministry_of_Science_and_ICT_of_the_Republic_of_Korea_Logo_(horizontal).svg) · 정보통신산업진흥원 — https://www.nipa.kr (CI 원본: https://www.nipa.kr/home/4-4-5) | 서버 랙 양옆 로고·앞쪽 바닥 표시 이미지 `assets/msit_logo.png` · `assets/nipa_logo.png` · `assets/msit_nipa_ci_v2.png` 출처 (바닥 표시는 공식 가로형 시그니처를 쓰고 로고타입만 진한 회색으로 굵게 처리) |
 | 사용자 제공 이미지 | 도어트림 실물 이미지 `assets/doortrim.png` · e-axle 실물 단면 이미지 `assets/eaxle.png` (부품분류셀 이후 AMR 위 제품 표시) |
-| 사용자 제공 이미지 (캐릭터) | 안내 아바타 주리 — 공장장 캐릭터 이미지 `assets/tori/manager.png` (원본 1254px를 512px로 줄임) |
+| 사용자 제공 이미지 (캐릭터) | 안내 아바타 주리 — 공장장 캐릭터 이미지 `assets/tori/manager.png` (원본 1254px를 1024px로 줄임) |
 | Microsoft 신경망 음성 (AvaMultilingual · Andrew) | 주리 안내 음성 녹음 `assets/tori/voice/*.mp3` — edge-tts로 미리 만든 파일. 앱 실행 중에는 접속하지 않음. 공개 배포물에 넣는 것에 대한 이용 조건은 확인되지 않음(정식 Azure Speech 등으로 다시 만들 수 있게 생성 도구를 분리함) |
 
 - AAS 데이터 안의 `https://admin-shell.io/...`, `https://camtic.or.kr/aas/darkfactory/...` 등은 의미 식별자(semanticId·id)이며 실행 중 접속하지 않습니다.

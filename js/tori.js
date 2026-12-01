@@ -525,7 +525,7 @@ export class Tori {
         <div class="tori-fig"></div>
         <p class="tori-say"></p>
         <div class="tori-btns"></div>
-      </div><canvas class="tori-cv" width="300" height="300" title="주리 — 눌러서 안내 주제 고르기"></canvas>`;
+      </div><canvas class="tori-cv" width="450" height="450" title="주리 — 눌러서 안내 주제 고르기"></canvas>`;
     document.body.appendChild(this.el);
     this.cv = this.el.querySelector('.tori-cv'); this.sayEl = this.el.querySelector('.tori-say'); this.nEl = this.el.querySelector('.tori-n');
     this.figEl = this.el.querySelector('.tori-fig'); this.btnEl = this.el.querySelector('.tori-btns');
