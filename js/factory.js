@@ -2063,10 +2063,15 @@ const VZ = (bk(-9) + fr(9)) / 2, VL = fr(9) - bk(-9) + 2.6;
     // 1.5배 (18 × 8.1m) — 앞쪽 시설 통로(z 32) 남쪽 ~ 건물 앞면(z 42) 사이 가운데(z 37), 서쪽은 적응가공 정비실(x −9)과 띄운다
     const sign = put(new THREE.Mesh(new THREE.PlaneGeometry(18, 18 * 720 / 1600), new THREE.MeshBasicMaterial({ map: logoTex, transparent: true, depthWrite: false, toneMapped: false })), 3.75, 0.012, fr(15), r);   // 톤 매핑으로 글자가 옅어지지 않게
     sign.rotation.x = -Math.PI / 2;
-    // 전북대학교(위) · 캠틱종합기술원(아래 · 영문 표기 없는 형태) CI — 두 기관 표시 오른쪽 빈 바닥에 같은 크기 · 같은 두 줄 구성(18 × 8.1m · x 13.8 ~ 31.8), 앞뒤 가운데는 두 기관 표시와 같은 z 37
+    // 전북특별자치도(위) · 전주시(아래) — 두 기관 표시와 전북대 · 캠틱 표시 사이 (같은 크기 · 같은 두 줄 구성 18 × 8.1m · 가운데 x 19.3 · z 37). 전북은 문장 기본형, 전주시는 도시 브랜드 '한바탕전주' 국문 시그니처(좌우 조합)
+    const jeonTex = new THREE.TextureLoader().load('assets/jeonbuk_jeonju_ci.png');
+    jeonTex.colorSpace = THREE.SRGBColorSpace; jeonTex.anisotropy = 8;
+    const jeonSign = put(new THREE.Mesh(new THREE.PlaneGeometry(18, 18 * 720 / 1600), new THREE.MeshBasicMaterial({ map: jeonTex, transparent: true, depthWrite: false, toneMapped: false })), 19.3, 0.012, fr(15), r);
+    jeonSign.rotation.x = -Math.PI / 2;
+    // 전북대학교(위) · 캠틱종합기술원(아래 · 영문 표기 없는 형태) CI — 전북 · 전주 표시 오른쪽에 같은 크기 · 같은 두 줄 구성(18 × 8.1m · 가운데 x 32), 앞뒤 가운데는 같은 z 37. 세 표시의 윗줄끼리 · 아랫줄끼리 세로 중심을 맞춘다
     const camticTex = new THREE.TextureLoader().load('assets/jbnu_camtic_ci.png');
     camticTex.colorSpace = THREE.SRGBColorSpace; camticTex.anisotropy = 8;
-    const camticSign = put(new THREE.Mesh(new THREE.PlaneGeometry(18, 18 * 720 / 1600), new THREE.MeshBasicMaterial({ map: camticTex, transparent: true, depthWrite: false, toneMapped: false })), 22.8, 0.012, fr(15), r);
+    const camticSign = put(new THREE.Mesh(new THREE.PlaneGeometry(18, 18 * 720 / 1600), new THREE.MeshBasicMaterial({ map: camticTex, transparent: true, depthWrite: false, toneMapped: false })), 32, 0.012, fr(15), r);
     camticSign.rotation.x = -Math.PI / 2;
     // 출하 도크: 말아 올린 셔터·문틀·도크 레벨러·범퍼 — 야드 로컬 좌표(도크 벽 z −20)로 만들고 그룹째 오른쪽 벽으로 돌린다
     const dk = put(new THREE.Group(), SHIP_FRAME.x, 0, SHIP_FRAME.z, r); dk.rotation.y = SHIP_FRAME.rot; this.shipFrame = dk;
