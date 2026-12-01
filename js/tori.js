@@ -494,6 +494,10 @@ export const VISION = [
     html: `<div class="ts-k">전주의 청사진</div><h2>이 변화를 가장 먼저 실증하는 도시, 전주</h2><div class="ts-flow"><div><b>실증</b><p>메타팩토리에서 기업이 자기 공정을 미리 돌려 봄</p></div><i>→</i><div><b>확산</b><p>검증된 결과를 실제 제조 현장으로</p></div><i>→</i><div class="on"><b>집적</b><p>데이터 · 인재 · 기업이 지역에 남음</p></div></div><p class="ts-take">실증 → 확산 → 집적으로 이어지는 선순환</p>` },
   { voice: '그래서 메타팩토리는 공장 하나의 모형이 아닙니다. 전주 제조업 전체가 피지컬AI 시대로 건너가는 다리입니다. 전주가 대한민국 피지컬AI 제조의 메카가 되는 길을, 캠틱종합기술원이 함께 열어 가겠습니다. 감사합니다.',
     html: `<div class="ts-end"><p>메타팩토리는 전주 제조업 전체가<br>피지컬AI 시대로 건너가는 다리입니다</p><h2>대한민국 피지컬AI 제조의 메카, 전주</h2><span>캠틱종합기술원이 함께 열어 가겠습니다</span></div>` }];
+// 아바타 입 (그림 좌표): x · y 입 가운데(입술 모양을 바꿀 때 기준) · w 입꼬리까지 반 너비 · open 가장 크게 벌린 틈
+// edge: 그림에서 뽑은 윗니 아래 끝선(언어별 그림마다 — x0부터 dx 간격의 y) — 이 선 위(윗니)는 그대로 두고 아래(아랫입술 · 턱)만 내린다
+const MOUTH = { x: 0.164, y: 0.091, w: 0.112, open: 0.03,
+  edge: {"ko":{"x0":0.0742,"dx":0.0039,"ys":[0.1191,0.1178,0.1152,0.1139,0.1133,0.112,0.1107,0.1094,0.1094,0.1094,0.1081,0.1061,0.1042,0.1029,0.1022,0.1016,0.1016,0.1016,0.1016,0.1009,0.1003,0.0996,0.0996,0.0996,0.0996,0.0996,0.0996,0.0996,0.0996,0.0996,0.1003,0.1009,0.1016,0.1016,0.1016,0.1022,0.1029,0.1035,0.1035,0.1035,0.1042,0.1061,0.1081,0.1094]},"en":{"x0":0.0586,"dx":0.0039,"ys":[0.1074,0.1074,0.1074,0.1061,0.1048,0.1035,0.1035,0.1035,0.1029,0.1016,0.1003,0.099,0.0983,0.0977,0.0977,0.0964,0.0951,0.0938,0.0931,0.0924,0.0918,0.0918,0.0918,0.0918,0.0911,0.0905,0.0898,0.0898,0.0898,0.0898,0.0892,0.0885,0.0879,0.0879,0.0879,0.0885,0.0892,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0905,0.0911,0.0918]}} };
 const GREET_CUE = { sort: 13.22, wait: 18 };
 // 읽을 글: 말풍선 글자는 그대로 두고 소리만 고친다 — 약어 발음 · 붙은 낱말 띄우기 · 쉼(—는 마침표, 괄호 속 약어는 읽지 않음)
 const PRON = [[/Correlation\s*ID/gi, '코릴레이션 아이디'], [/피지컬\s*AI/g, '피지컬 에이아이'], [/Fac\s?OS/gi, '팩오에스'], [/AIOS/g, '에이아이오에스'], [/AI-ready/g, '에이아이 레디'], [/(?<![A-Za-z])AI(?![A-Za-z])/g, '에이아이'],
@@ -571,6 +575,8 @@ export class Tori {
     this.syncVoice(); this.syncLang();
     this.recorded = {};   // 언어별 녹음된 문장 목록
     for (const L of ['ko', 'en']) fetch(`${voiceDir(L)}index.json`).then((r) => (r.ok ? r.json() : [])).then((k) => { this.recorded[L] = new Set(k); }).catch(() => { this.recorded[L] = new Set(); });
+    this.lips = {}; this.mouth = 0;   // 입 모양: 녹음별 소리 크기 (tools/tori-voice.mjs lips.json)
+    for (const L of ['ko', 'en']) fetch(`${voiceDir(L)}lips.json`).then((r) => (r.ok ? r.json() : {})).then((k) => { this.lips[L] = k; }).catch(() => {});
     this.initGfx().catch((e) => console.warn('[주리] 그리기 시작 실패', e));
   }
   // ── 언어 ─────────────────
@@ -758,7 +764,7 @@ export class Tori {
     this.pending = null;
     const L = this.lang, key = voiceKey(text, L);
     if (this.recorded[L]?.has(key)) {   // 녹음 (한국어 여성 Ava · 영어 Andrew)
-      const a = this.audio = new Audio(`${voiceDir(L)}${key}.mp3`);
+      const a = this.audio = new Audio(`${voiceDir(L)}${key}.mp3`); { const e = this.lips?.[L]?.[key]?.split('|'); this.lipEnv = e?.[0] ?? null; this.lipShape = e?.[1] ?? null; }
       this.speaking = true;
       a.onplay = () => { this.talkT = 60; }; a.onended = a.onerror = () => { if (this.audio === a) this.spoken(); };
       a.play().catch(() => { if (this.audio === a) { this.speaking = false; this.talkT = 0; this.el.classList.remove('greet'); } });
@@ -794,12 +800,23 @@ export class Tori {
     const load = async (f) => { const t = await new THREE.TextureLoader().loadAsync(new URL(`../assets/tori/${f}`, import.meta.url).href); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t; };
     const [ko, en] = await Promise.all([load('manager.png'), load('manager-en.png').catch(() => null)]);
     this.texs = { ko, en: en ?? ko }; const tex = this.texs[this.lang];
-    const geo = new THREE.PlaneGeometry(2, 2, 28, 28), pos = geo.attributes.position;
+    const geo = new THREE.PlaneGeometry(2, 2, 128, 128), pos = geo.attributes.position;
     this.base = Float32Array.from(pos.array); this.geo = geo;
     this.fig = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.02, depthWrite: false }));
     const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.42, 32), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28 }));
     shadow.position.set(0.12, -0.9, -0.1); shadow.scale.set(1, 0.16, 1); this.shadow = shadow;
-    scene.add(shadow, this.fig);
+    // 입 (말할 때): 입안(윗니와 아랫입술 사이 어두운 틈 — 위는 어둡게, 아래 혀 쪽은 조금 붉게) · 아랫니(아랫입술 바로 위 흰 띠) · 윗니(원래 그림 그대로 덧그림 — 판이 늘어나며 생기는 치아 끝 일그러짐을 가린다)
+    { const N = this.mouthN = Math.max(MOUTH.edge.ko.ys.length, MOUTH.edge.en.ys.length) - 1, I = [];
+      for (let j = 0; j < N; j++) I.push(j * 2, j * 2 + 1, j * 2 + 2, j * 2 + 1, j * 2 + 3, j * 2 + 2);
+      const strip = (z, col, map) => { const g = new THREE.BufferGeometry(), P = new Float32Array((N + 1) * 6); for (let j = 0; j <= N; j++) P[j * 6 + 2] = P[j * 6 + 5] = z;
+        g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setIndex(I);
+        if (col) { const C = new Float32Array((N + 1) * 6); for (let j = 0; j <= N; j++) C.set(col(j), j * 6); g.setAttribute('color', new THREE.BufferAttribute(C, 3)); }
+        if (map) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array((N + 1) * 4), 2));
+        const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: !!col, map: map ?? null, side: THREE.DoubleSide, depthTest: false })); m.frustumCulled = false; m.visible = false; return m; };
+      this.inside = strip(0.01, () => [0.02, 0.004, 0.006, 0.11, 0.022, 0.03]); this.inside.renderOrder = 2;
+      this.teeth = strip(0.02, () => [0.9, 0.88, 0.85, 0.66, 0.62, 0.6]); this.teeth.renderOrder = 3;
+      this.upper = strip(0.03, null, tex); this.upper.renderOrder = 4; }
+    scene.add(shadow, this.fig, this.inside, this.teeth, this.upper);
     this.t0 = performance.now(); this.last = 0; this.pop = 0;
     const loop = (now) => { requestAnimationFrame(loop); if (document.hidden || now - this.last < 33) return; const dt = Math.min(0.1, (now - (this.last || now)) / 1000); this.last = now; this.frame(dt, (now - this.t0) / 1000); };
     requestAnimationFrame(loop);
@@ -811,19 +828,55 @@ export class Tori {
     // 그림 좌표(판 -1~1): 목 (0.0, -0.02) · 가리키는 손 (-0.56, -0.04) · 발 y -0.93
     const tilt = talking ? Math.sin(t * 5.2) * 0.05 : Math.sin(t * 0.9) * 0.015, nod = talking ? Math.abs(Math.sin(t * 7)) * 0.02 : 0;
     const breathe = 1 + Math.sin(t * 2.1) * 0.008, sway = Math.sin(t * 1.1) * 0.012, hand = talking ? Math.sin(t * 4.3) * 0.035 : Math.sin(t * 1.6) * 0.008;
-    const c = Math.cos(tilt), s = Math.sin(tilt);
-    for (let i = 0; i < a.length; i += 3) {
-      let x = b[i], y = b[i + 1];
+    const c = Math.cos(tilt), s = Math.sin(tilt), bob = Math.sin(t * 1.8) * 0.012;
+    // 입 모양: 녹음은 그 순간 소리 크기(lips.json)만큼, OS 음성은 음절 박자로 벌린다.
+    // 윗니는 그대로 두고, 윗니 아래 끝(웃는 입의 곡선 MOUTH) 아래쪽 — 아랫입술 · 턱 — 만 내린다. 벌어진 틈은 어두운 입안(this.inside)으로 채운다 (가운데가 가장 넓고 입꼬리는 0)
+    let lip = 0;
+    if (talking) { const au = this.audio; if (au && this.lipEnv) lip = au.paused ? 0 : Math.max(0, (this.lipEnv.charCodeAt(Math.floor(au.currentTime * 30)) || 48) - 48) / 9; else if (this.speaking) lip = Math.abs(Math.sin(t * 17) * Math.sin(t * 5.3)); }
+    this.mouth += (Math.min(1, lip * 1.15) - this.mouth) * Math.min(1, dt * 24);
+    // 입술 모양: 음색(lips.json 둘째 줄)에 따라 옆으로 벌리거나(이 · 에: 입꼬리가 바깥 · 위로) 오므린다(오 · 우: 입꼬리가 안으로, 위아래는 더 벌림) — shp −1 ~ 1
+    let sh = 0;
+    if (talking && lip > 0.15) { const au = this.audio; sh = au && this.lipShape ? (((this.lipShape.charCodeAt(Math.floor(au.currentTime * 30)) || 53) - 48) - 4.5) / 4.5 : Math.sin(t * 6.1) * 0.8; }
+    this.shape = (this.shape ?? 0) + (sh - (this.shape ?? 0)) * Math.min(1, dt * 14);
+    const shp = this.shape * Math.min(1, this.mouth * 2.5), jaw = this.mouth * MOUTH.open * (1 - Math.min(0, shp) * 0.4);
+    const E = MOUTH.edge[this.lang === 'en' ? 'en' : 'ko'], En = E.ys.length - 1, Ex1 = E.x0 + E.dx * En, Ec = (E.x0 + Ex1) / 2, Ew = (Ex1 - E.x0) / 2;
+    const curve = (x) => { const u = Math.max(0, Math.min(En, (x - E.x0) / E.dx)), i = Math.min(En - 1, Math.floor(u)); return E.ys[i] + (E.ys[i + 1] - E.ys[i]) * (u - i); };   // 윗니 아래 끝선
+    const gapAt = (x) => { const d = (x - Ec) / Ew; return d * d < 1 ? jaw * (1 - d * d) * (1 - d * d * d * d) : 0; };   // 가운데가 가장 넓고 치아 양 끝에서 0
+    // 그림 좌표 (bx, by) 점을 y만큼 옮겨진 자리에서 화면 자리로 (숨쉬기 · 머리 기울임 · 손 · 흔들림) — 판과 입안이 같은 식을 쓴다
+    let X = 0, Y = 0;
+    const put = (bx, by, y0) => {
+      let x = bx, y = y0;
+      if (shp > 0.01 || shp < -0.01) { const dx = (bx - MOUTH.x) / MOUTH.w, dy = (by - MOUTH.y) / 0.1, f = Math.exp(-(dx * dx * 0.35 + dy * dy)); x += (shp > 0 ? 0.013 : 0.02) * shp * dx * f; if (shp > 0) y += shp * 0.006 * Math.min(1, dx * dx) * f; }   // 입꼬리 쪽이 가장 많이 움직인다
       const up = (y + 0.93) / 1.93;   // 발 0 → 머리 끝 1
       // 몸통 숨쉬기 (발은 고정)
       x *= 1 + (breathe - 1) * up; y = -0.93 + (y + 0.93) * (1 + (breathe - 1) * 0.6);
       // 머리: 목을 축으로 기울이고 끄덕임 (목 위로 갈수록 크게)
-      const w = Math.min(1, Math.max(0, (b[i + 1] - 0.0) / 0.22)), hw = w * w * (3 - 2 * w);
+      const w = Math.min(1, Math.max(0, (by - 0.0) / 0.22)), hw = w * w * (3 - 2 * w);
       if (hw > 0) { const dx = x, dy = y + 0.02; x = dx * (1 - hw + hw * c) - dy * hw * s; y = -0.02 + dx * hw * s + dy * (1 - hw + hw * c) - nod * hw; }
       // 가리키는 손 들썩임
-      const hx = b[i] + 0.56, hy = b[i + 1] + 0.04, g = Math.exp(-(hx * hx + hy * hy) / 0.025); y += hand * g;
+      const hx = bx + 0.56, hy = by + 0.04, g = Math.exp(-(hx * hx + hy * hy) / 0.025); y += hand * g;
       // 전체 좌우 흔들림 (발 기준) · 둥실 · 처음 나타날 때 튀어 오름
-      x += sway * up; a[i] = x * ease; a[i + 1] = y * ease + Math.sin(t * 1.8) * 0.012 * up - (1 - ease) * 0.6;
+      x += sway * up; X = x * ease; Y = y * ease + bob * up - (1 - ease) * 0.6;
+    };
+    for (let i = 0; i < a.length; i += 3) {
+      const bx = b[i], by = b[i + 1]; let y = by;
+      if (jaw > 0.0005 && by > -0.25 && by < 0.16) { const g = gapAt(bx); if (g > 0) { const d = curve(bx) - by; if (d > 0) y -= g * Math.exp(-((d / 0.16) ** 2)); } }   // 곡선 아래만 내림 (턱 쪽으로 갈수록 덜)
+      put(bx, by, y); a[i] = X; a[i + 1] = Y;
+    }
+    // 입안 · 아랫니 · 윗니 띠: 치아 끝선을 따라 N칸
+    const N = this.mouthN, open = jaw > 0.002; this.inside.visible = this.upper.visible = open; this.teeth.visible = jaw > 0.006;
+    if (open) {
+      const ia = this.inside.geometry.attributes.position.array, ta = this.teeth.geometry.attributes.position.array, ua = this.upper.geometry.attributes.position.array, uv = this.upper.geometry.attributes.uv.array;
+      if (this.upper.material.map !== this.fig.material.map) { this.upper.material.map = this.fig.material.map; this.upper.material.needsUpdate = true; }
+      for (let j = 0; j <= N; j++) {
+        const u = j / N * 2 - 1, bx = Ec + u * Ew, yc = curve(bx), g = gapAt(bx);
+        put(bx, yc, yc + 0.001); ia[j * 6] = X; ia[j * 6 + 1] = Y; put(bx, yc, yc - g - Math.min(0.003, g)); ia[j * 6 + 3] = X; ia[j * 6 + 4] = Y;
+        { const tx = Ec + u * Ew * 0.7, tc = curve(tx), tg = gapAt(tx), th = Math.min(0.008, tg * 0.3) * (1 - u * u * u * u);   // 아랫니는 가운데 70% 너비 — 양 끝은 높이 0
+          put(tx, tc, tc - tg + th); ta[j * 6] = X; ta[j * 6 + 1] = Y; put(tx, tc, tc - tg - Math.min(0.002, th)); ta[j * 6 + 3] = X; ta[j * 6 + 4] = Y; }
+        const yt = yc + 0.024; put(bx, yt, yt); ua[j * 6] = X; ua[j * 6 + 1] = Y; put(bx, yc, yc); ua[j * 6 + 3] = X; ua[j * 6 + 4] = Y;
+        uv[j * 4] = uv[j * 4 + 2] = (bx + 1) / 2; uv[j * 4 + 1] = (yt + 1) / 2; uv[j * 4 + 3] = (yc + 1) / 2;
+      }
+      for (const m of [this.inside, this.teeth, this.upper]) m.geometry.attributes.position.needsUpdate = true; this.upper.geometry.attributes.uv.needsUpdate = true;
     }
     this.geo.attributes.position.needsUpdate = true;
     this.shadow.scale.set(1 - Math.sin(t * 1.8) * 0.04, 0.16, 1);

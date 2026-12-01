@@ -37,6 +37,19 @@ for (const lang of process.env.TORI_LANG ? [process.env.TORI_LANG] : Object.keys
   }
   for (const f of fs.readdirSync(DIR)) if (f.endsWith('.mp3') && !keys.includes(f.slice(0, -4))) { fs.rmSync(path.join(DIR, f)); console.log('  지움', lang, f); }
   fs.writeFileSync(path.join(DIR, 'index.json'), JSON.stringify(keys));
+  // 입 모양: 녹음마다 소리 크기를 1/30초 간격 0~9로 (lips.json) — 주리가 말할 때 이 값만큼 입을 벌린다 (js/tori.js frame)
+  const lips = {};
+  for (const k of keys) {
+    const pcm = execFileSync(FFMPEG, ['-v', 'error', '-i', path.join(DIR, `${k}.mp3`), '-ac', '1', '-ar', '8000', '-f', 's16le', '-'], { maxBuffer: 256 << 20 });
+    // 창(1/30초)마다 ① 소리 크기 ② 음색 — 높은 소리 비율(차분 에너지 ÷ 전체 에너지: 「이 · 에」는 높고 「오 · 우」는 낮다) → 입을 옆으로 벌릴지 오므릴지
+    const N = 267, rms = [], tilt = [];
+    for (let o = 0; o + 1 < pcm.length; o += N * 2) { let e = 0, d = 0, n = 0, pv = 0; for (let i = o; i + 1 < pcm.length && n < N; i += 2, n++) { const v = pcm.readInt16LE(i); e += v * v; if (n) d += (v - pv) * (v - pv); pv = v; } rms.push(Math.sqrt(e / Math.max(1, n))); tilt.push(e > 0 ? Math.log(d / e + 1e-6) : null); }
+    const pct = (a, q) => [...a].sort((x, y) => x - y)[Math.floor(a.length * q)];
+    const top = pct(rms, 0.95) || 1, amp = rms.map((v) => Math.min(9, Math.round((v / top) * 9)));
+    const voiced = tilt.filter((v, i) => v != null && amp[i] >= 2), lo = pct(voiced, 0.1) ?? 0, hi = pct(voiced, 0.9) ?? 1;
+    lips[k] = `${amp.join('')}|${tilt.map((v, i) => (v == null || amp[i] < 2 ? 5 : Math.max(0, Math.min(9, Math.round(((v - lo) / (hi - lo || 1)) * 9))))).join('')}`;   // 크기|음색 (0 오므림 ~ 9 옆으로)
+  }
+  fs.writeFileSync(path.join(DIR, 'lips.json'), JSON.stringify(lips));
   const bytes = fs.readdirSync(DIR).filter((f) => f.endsWith('.mp3')).reduce((a, f) => a + fs.statSync(path.join(DIR, f)).size, 0);
   console.log(`[${lang}] 문장 ${list.length}개 · 새로 만듦 ${made} · ${VOICE} · 합계 ${(bytes / 1048576).toFixed(1)}MB`);
 }
