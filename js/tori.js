@@ -554,7 +554,7 @@ export class Tori {
         <div class="tori-fig"></div>
         <p class="tori-say"></p>
         <div class="tori-btns"></div>
-      </div><button type="button" class="tori-offer" data-t="vision" hidden></button><canvas class="tori-cv" width="450" height="450" title="주리 — 눌러서 안내 주제 고르기"></canvas>`;
+      </div><div class="tori-offer" hidden><img class="tori-mascot" src="assets/tori/jeonju_characters.png" alt="전주시 캐릭터 맛돌이 · 멋순이"><button type="button" data-t="vision"></button></div><canvas class="tori-cv" width="450" height="450" title="주리 — 눌러서 안내 주제 고르기"></canvas>`;
     document.body.appendChild(this.el);
     this.cv = this.el.querySelector('.tori-cv'); this.sayEl = this.el.querySelector('.tori-say'); this.nEl = this.el.querySelector('.tori-n');
     this.figEl = this.el.querySelector('.tori-fig'); this.btnEl = this.el.querySelector('.tori-btns');
@@ -615,7 +615,7 @@ export class Tori {
   }
   // 환영 인사 뒤 안내 제안: 말풍선 대신 단추 하나 — 누르면 인사 때처럼 큰 주리가 소리로 소개하고, 끝나면 주제 메뉴
   offerOff() { this.el.classList.remove('offer'); const o = this.el.querySelector('.tori-offer'); if (o) o.hidden = true; this.deckOff(); }
-  offer() { const o = this.el.querySelector('.tori-offer'); o.textContent = `${VISION_TITLE} ▶`; o.hidden = false; this.el.classList.add('offer'); }
+  offer() { const o = this.el.querySelector('.tori-offer'); o.querySelector('button').textContent = `${VISION_TITLE} ▶`; o.hidden = false; this.el.classList.add('offer'); }   // 화면 가운데에 크게 — 옆에 전주시 캐릭터(맛돌이 · 멋순이), 주리는 원래 크기로 돌아간다
   // 슬라이드 발표: 화면 가운데 슬라이드 창 + 옆에서 주리가 장마다 소리로 설명 (말이 끝나면 다음 장 · ◀ ▶ · ← → · Esc)
   deckOff() { if (this.deck == null) return; this.deck = null; clearTimeout(this.deckT); this.deckEl.hidden = true; this.el.classList.remove('present'); removeEventListener('keydown', this.deckKey, true); }
   deckQuit() { this.deckOff(); this.stopVoice(); this.talkT = 0; }
