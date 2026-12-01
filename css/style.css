@@ -1362,3 +1362,4 @@ p.ts-take { margin-top: 2.6cqw; padding-left: 1.4cqw; border-left: 0.4cqw solid 
 .ts-dots { flex: 1; display: flex; justify-content: center; gap: 0.7cqw; } .ts-dots i { width: 0.9cqw; height: 0.9cqw; border-radius: 50%; background: rgba(255, 255, 255, 0.22); cursor: pointer; } .ts-dots i.on { background: #37a0ff; }
 .tori.present { z-index: 61; }   /* 발표 중 주리는 슬라이드 창 앞에 */
 .ts-foot .ts-dots { order: 2; padding-right: 30cqw; }   /* 다음 단추는 왼쪽에 — 오른쪽 아래는 주리가 서 있다 */
+.ts-body { word-break: keep-all; }
