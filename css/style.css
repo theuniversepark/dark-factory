@@ -1244,6 +1244,7 @@ details.zone-agent:not([open]) { padding-bottom: 7px; } details.zone-agent:not([
 .tori { position: fixed; right: calc(var(--rx) + 4px); bottom: 64px; z-index: 12; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
 .tori-cv { width: 150px; height: 150px; cursor: pointer; pointer-events: auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35)); transition: width 0.25s, height 0.25s; }
 .tori.mini .tori-cv { width: 92px; height: 92px; }
+body.tori-greetshow #detail.robot { max-height: 392px; overflow: hidden; }   /* 환영 인사 연출: AMR 정보 창은 상태 · 실시간 카메라 영상까지만 (현장을 가리지 않게) */
 .tori.greet .tori-cv { width: 450px; height: 450px; }   /* 방문 환영 인사를 말하는 동안은 아바타를 세 배로 — 인사가 끝나면 원래 크기 */
 .tori.mini .tori-bubble, .tori.greet .tori-bubble { display: none; }   /* greet: 방문 환영 인사를 말하는 동안 말풍선을 접는다 */
 .tori-bubble { pointer-events: auto; width: min(360px, calc(100vw - var(--lx) - var(--rx) - 140px)); margin-bottom: 18px; padding: 10px 12px; border-radius: 14px 14px 4px 14px; background: var(--panel); border: 1px solid rgba(55, 160, 255, 0.45); backdrop-filter: blur(10px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }

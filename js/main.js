@@ -1771,7 +1771,7 @@ function toriEvent() {
 const toriSpeed = (v) => { if (v == null) return speed; document.querySelector(`#speedSeg [data-speed="${v}"]`)?.click(); return v; };
 const toriPause = (v) => { if (running === v) playBtn.click(); };   // v=true 멈춤 (▶ 버튼과 같은 상태)
 const toriMover = (id) => { const m = [...sim.movers, ...(sim.drones ?? [])].find((x) => x.id === id); return m ? { x: m.x, z: m.z } : null; };
-const tori = new Tori({ flyTo: (k) => toriCam({ view: k }), camTo: toriCam, openPanel: toriPanel, closePanels: toriClosePanels, qualityDrift: toriQualityDrift,
+const tori = new Tori({ flyTo: (k) => toriCam({ view: k }), camTo: toriCam, camGet: () => [persp.position.toArray(), ctlP.target.toArray()], camSet: ([p, t]) => tweenCam(p, t, 1500), openPanel: toriPanel, closePanels: toriClosePanels, qualityDrift: toriQualityDrift,
   quietEvent: toriEvent, speed: toriSpeed, moverPos: toriMover, pause: toriPause, sim: () => sim, setMode: (k) => document.querySelector(`#modeSeg button[data-mode="${k}"]`)?.click(), mode: () => modeKey,
   injectEvent: () => { const n = sim.fieldSeq ?? 0; document.getElementById('btnEvent').click(); return (sim.fieldSeq ?? 0) > n ? sim.fieldEvents.at(-1) : null; },   // ⚠ 현장 이벤트 버튼과 같은 동작 · 새로 생긴 이벤트
   look: (x, z) => { persp.position.set(x + 3, 24, z + 22); ctlP.target.set(x, 0, z); ctlP.update(); },

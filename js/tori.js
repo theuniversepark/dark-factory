@@ -467,9 +467,12 @@ function ringSvg(key, at, en) {
 // 문장(읽을 글)마다 해시로 파일을 찾는다 — 문장을 고치면 해시가 바뀌어 새로 만들어야 함(없으면 OS 음성)
 // 전주시장 캠틱 방문 환영 인사 + 다크팩토리 소개(레거시 · 자동화와 비교) — 방문 뒤 원래 메뉴 인사로 되돌리려면 아래 줄을 쓴다
 //   '모두의 AI 팩토리 공장장 주리입니다. 무엇을 안내해 드릴까요?'
-export const MENU_SAY = '시장님, 안녕하십니까. 모두의 AI 팩토리 공장장 주리입니다. 바쁘신 일정 중에도 캠틱종합기술원을 찾아 주셔서 진심으로 환영하고 감사드립니다. 지금 보시는 화면은 피지컬AI 실증 메타팩토리입니다. 레거시 공장은 사람이 일하고 사람이 판단합니다. 자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 몫입니다. 메타팩토리는 한 걸음 더 나아가, AI가 스스로 보고 판단하고 로봇이 직접 해결합니다. 그래서 불을 꺼도 24시간 멈추지 않고, 사람은 더 안전하고 가치 있는 일을 맡게 됩니다. 캠틱은 이 미래 공장을 디지털 트윈과 메타팩토리를 통해 먼저 실증하고, 전주시의 제조 현장으로 넓혀 가겠습니다. 전주시를 대한민국 피지컬AI의 수도로, 캠틱종합기술원이 앞장서겠습니다. 감사합니다.';
+export const MENU_SAY = '전주시 조지훈 시장님, 그리고 김은주 경제산업국장님, 안녕하십니까. 모두의 AI 팩토리 공장장 주리입니다. 바쁘신 일정 중에도 캠틱종합기술원을 찾아 주셔서 진심으로 환영하고 감사드립니다. 지금 보시는 화면은 피지컬AI 실증 메타팩토리입니다. 레거시 공장은 사람이 일하고 사람이 판단합니다. 자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 몫입니다. 메타팩토리는 한 걸음 더 나아가, AI가 스스로 보고 판단하고 로봇이 직접 해결합니다. 그래서 불을 꺼도 24시간 멈추지 않고, 사람은 더 안전하고 가치 있는 일을 맡게 됩니다. 캠틱은 이 미래 공장을 디지털 트윈과 메타팩토리를 통해 먼저 실증하고, 전주시의 제조 현장으로 넓혀 가겠습니다. 전주시를 대한민국 피지컬AI의 수도로, 캠틱종합기술원이 앞장서겠습니다. 감사합니다.';
 // 메뉴 인사 읽을 글 — 말풍선(MENU_SAY)은 그대로 두고 소리만: 수는 한글로(24시간 → 이십사 시간) · 뉴스 낭독처럼 의미 단위로 끊어 읽게 쉼표 · 붙은 낱말 띄움 · 「몫입니다」는 소리 나는 대로 「목십니다」(연음 — 그대로 두면 「목입니다」로 읽음) · 환영 인사와 힘주어 말할 문장은 밝고 씩씩하게, 자신 있게 맺도록 느낌표
-export const MENU_VOICE = '시장님, 안녕하십니까! 모두의 AI 팩토리 공장장, 주리입니다! 바쁘신 일정 중에도 캠틱 종합기술원을 찾아 주셔서, 진심으로 환영하고 감사드립니다! 지금 보시는 화면은, 피지컬AI 실증 메타팩토리입니다. 레거시 공장은, 사람이 일하고 사람이 판단합니다. 자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 목십니다. 메타팩토리는 한 걸음 더 나아가, AI가 스스로 보고 판단하고, 로봇이 직접 해결합니다! 그래서 불을 꺼도 이십사 시간 멈추지 않고, 사람은 더 안전하고 가치 있는 일을 맡게 됩니다. 캠틱은 이 미래 공장을 디지털 트윈과 메타팩토리를 통해 먼저 실증하고, 전주시의 제조 현장으로 넓혀 가겠습니다. 전주시를 대한민국 피지컬AI의 수도로, 캠틱 종합기술원이 앞장서겠습니다! 감사합니다!';
+export const MENU_VOICE = '전주시 조지훈 시장님, 그리고 김은주 경제산업국장님, 안녕하십니까! 모두의 AI 팩토리 공장장, 주리입니다! 바쁘신 일정 중에도 캠틱 종합기술원을 찾아 주셔서, 진심으로 환영하고 감사드립니다! 지금 보시는 화면은, 피지컬AI 실증 메타팩토리입니다. 레거시 공장은, 사람이 일하고 사람이 판단합니다. 자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 목십니다. 메타팩토리는 한 걸음 더 나아가, AI가 스스로 보고 판단하고, 로봇이 직접 해결합니다! 그래서 불을 꺼도 이십사 시간 멈추지 않고, 사람은 더 안전하고 가치 있는 일을 맡게 됩니다. 캠틱은 이 미래 공장을 디지털 트윈과 메타팩토리를 통해 먼저 실증하고, 전주시의 제조 현장으로 넓혀 가겠습니다. 전주시를 대한민국 피지컬AI의 수도로, 캠틱 종합기술원이 앞장서겠습니다! 감사합니다!';
+// 환영 인사 화면 연출: 「지금 보시는 화면은」부터 부품분류셀 클로즈업 → 조금 물러나 도어트림 AMR을 따라감 → 도어트림 조립셀 클로즈업 (그 AMR의 로봇 정보 창을 함께 띄움)
+// 시각은 녹음 파일의 문장 시작(초) — 인사말을 다시 녹음하면 ffmpeg silencedetect로 다시 잰다 (sort 「지금 보시는 화면은」 시작) · wait: 도어트림 AMR이 부품분류셀에 들어올 때까지 연출 시작을 기다리는 최대 시간(초)
+const GREET_CUE = { sort: 15.43, wait: 18 };
 // 읽을 글: 말풍선 글자는 그대로 두고 소리만 고친다 — 약어 발음 · 붙은 낱말 띄우기 · 쉼(—는 마침표, 괄호 속 약어는 읽지 않음)
 const PRON = [[/Correlation\s*ID/gi, '코릴레이션 아이디'], [/피지컬\s*AI/g, '피지컬 에이아이'], [/Fac\s?OS/gi, '팩오에스'], [/AIOS/g, '에이아이오에스'], [/AI-ready/g, '에이아이 레디'], [/(?<![A-Za-z])AI(?![A-Za-z])/g, '에이아이'],
   [/VLA/g, '브이엘에이'], [/Outbox/gi, '아웃박스'], [/(?<![A-Za-z])FAC(?![A-Za-z])/g, '팩'], [/AMMR/g, '에이엠엠알'], [/(?<![A-Za-z])AMR(?![A-Za-z])/g, '에이엠알'], [/(?<![A-Za-z])SW(?![A-Za-z])/g, '소프트웨어'],
@@ -576,7 +579,7 @@ export class Tori {
     this.unhold(); this.restoreSpeed(); clearInterval(this.liveT); clearInterval(this.followT); clearTimeout(this.panelT); if (this.panelOpen) { this.h.closePanels?.(); this.panelOpen = false; } this.cancelAuto(); this.clearHl(); this.reveal([]); this.step = -1; this.open = true; this.el.classList.remove('mini');
     this.nEl.textContent = ''; this.figEl.innerHTML = '';
     if (this.lang === 'en') this.say(EN_UI.menu);
-    else { this.say(MENU_SAY, MENU_VOICE); this.sayEl.hidden = true; if (this.speaking) this.el.classList.add('greet'); }   // 한국어 인사(방문 환영)는 소리로만 — 인사 글은 숨기고, 말하는 동안은 말풍선을 접어 공장을 가리지 않는다. 인사가 끝나거나 주리를 다시 누르면 주제 메뉴만 보인다
+    else { this.say(MENU_SAY, MENU_VOICE); this.sayEl.hidden = true; if (this.speaking) { this.el.classList.add('greet'); this.greetShow(); } }   // 한국어 인사(방문 환영)는 소리로만 — 인사 글은 숨기고, 말하는 동안은 말풍선을 접어 공장을 가리지 않는다. 인사가 끝나거나 주리를 다시 누르면 주제 메뉴만 보인다
     this.btnEl.innerHTML = ['tour', 'facos', 'incident', 'trace', 'quality', 'kpi', 'data', 'link', 'docs', 'outcome'].map((k) => `<button type="button" data-t="topic" data-k="${k}">${this.tname(k)}</button>`).join('');
     this.btnEl.classList.add('menu');
   }
@@ -661,7 +664,38 @@ export class Tori {
     if (this.speaking) this.onSpoken = () => { this.onSpoken = null; countdown(); };
     else this.autoT = setTimeout(countdown, readMs(this.sayEl.textContent, this.lang));
   }
-  spoken() { this.speaking = false; this.talkT = 0; this.el.classList.remove('greet'); this.onSpoken?.(); }
+  spoken() { this.greetEnd(); this.speaking = false; this.talkT = 0; this.el.classList.remove('greet'); this.onSpoken?.(); }
+
+  // ── 환영 인사 화면 연출 (GREET_CUE) ─────────────────
+  greetShow() {
+    const a = this.audio, sim = this.h.sim?.();
+    const cell = (id) => sim?.processing?.find((x) => x.id === id && !x.standby);
+    if (!a || this.h.mode?.() !== 'dark' || !sim?.carriers?.length || !cell('SORT') || !cell('DT_ASSY')) return;   // 피지컬AI 단계 · 정밀조립Zone AMR 라인일 때만
+    const where = (c) => { for (const cv of sim.conveyors) if (cv.items.some((e) => e.item.carrier === c)) return `${cv.from.id}>${cv.to.id}`; return sim.processing.find((st) => st.item?.carrier === c)?.id ?? null; };
+    const ORDER = ['SORT', 'SORT>DT_ASSY', 'DT_ASSY'];   // 부품분류셀에 있는 도어트림 AMR부터 (없으면 조립셀로 가는 중 · 조립 중인 AMR)
+    const rank = (c) => (c && sim.itemOfCarrier(c)?.product === 'doortrim' ? ORDER.indexOf(where(c)) : -1);
+    const pick = () => sim.carriers.map((c) => [rank(c), c]).filter(([k]) => k >= 0).sort((x, y) => x[0] - y[0])[0]?.[1] ?? null;
+    const show = this.greetS = { a, cam0: this.h.camGet?.(), phase: 0, bot: null, n: 0, t1: 0, panel: false }; document.body.classList.add('tori-greetshow');
+    const popup = (c) => { if (c && c !== show.bot) { show.bot = c; this.h.openPanel?.({ kind: 'robot', id: c.id }); show.panel = true; } };   // 그 AMR의 로봇 정보 창 (실시간 카메라 영상)
+    show.t = setInterval(() => {
+      if (this.greetS !== show || this.audio !== a) return;
+      const t = a.currentTime, c = pick(), kb = rank(show.bot), at = t - show.t1; show.n++;
+      // 시작: 「지금 보시는 화면은」 뒤, 도어트림 AMR이 부품분류셀에 들어와 있을 때 (없으면 GREET_CUE.wait초까지 기다렸다가 있는 AMR로)
+      if (show.phase === 0 && t >= GREET_CUE.sort && ((c && rank(c) === 0) || t >= GREET_CUE.sort + GREET_CUE.wait)) { show.phase = 1; show.t1 = t; popup(c); this.h.camTo?.({ station: 'SORT', d: 10, ms: 1600 }); return; }
+      if (show.phase === 1 && kb < 0) popup(c);
+      if (show.phase === 1 && at >= 3 && (kb !== 0 || at >= 10)) show.phase = 2;   // 부품분류셀 클로즈업 3초 이상 — AMR이 떠나면(늦어도 10초) 물러나 따라간다
+      if (show.phase === 2) {
+        if (kb === 2 || kb < 0 || at >= 22) { show.phase = 3; this.h.camTo?.({ station: 'DT_ASSY', d: 8, ms: 1800 }); }
+        else if (show.n % 4 === 0) this.h.camTo?.({ x: show.bot.x + 2.5, z: show.bot.z, d: 15, ms: 1000 });   // 조금 물러나 AMR을 따라감 (가는 쪽을 조금 앞서 봐서 AMR이 화면 왼쪽 — 오른쪽 아래 주리에 가리지 않게)
+      }
+      if (show.phase === 3 && kb !== 2) popup(sim.carriers.find((k) => rank(k) === 2));   // 조립을 마친 AMR이 떠나면 지금 조립 중인 AMR의 창으로
+    }, 250);
+  }
+  greetEnd() {
+    const show = this.greetS; if (!show) return; this.greetS = null; clearInterval(show.t); document.body.classList.remove('tori-greetshow');
+    if (show.panel) this.h.closePanels?.();
+    if (show.phase > 0 && show.cam0) this.h.camSet?.(show.cam0);   // 인사 전 시점으로
+  }
 
   speak(text) {
     this.stopVoice(); if (!this.voice || !text) return;
@@ -687,7 +721,7 @@ export class Tori {
     u.onstart = () => { this.talkT = 60; }; u.onend = u.onerror = () => { if (this.utter === u) this.spoken(); };
     this.utter = u; S.speak(u);
   }
-  stopVoice() { this.speaking = false; this.utter = null; window.speechSynthesis?.cancel(); if (this.audio) { this.audio.pause(); this.audio = null; } }
+  stopVoice() { this.greetEnd(); this.speaking = false; this.utter = null; window.speechSynthesis?.cancel(); if (this.audio) { this.audio.pause(); this.audio = null; } }
 
   // ── 아바타 (공장장 그림 애니메이션) ─────────────────
   // 투명 배경 PNG(assets/tori/manager.png)를 격자 판에 붙이고, 판의 꼭짓점을 매 프레임 조금씩 옮겨 움직임을 만든다:
