@@ -472,6 +472,28 @@ export const MENU_SAY = '전주시 조지훈 시장님, 안녕하십니까. 모�
 export const MENU_VOICE = '전주시 조지훈 시장님, 안녕하십니까! 모두의 AI 팩토리 공장장, 주리입니다! 바쁘신 일정 중에도 캠틱 종합기술원을 찾아 주셔서, 진심으로 환영하고 감사드립니다! 지금 보시는 화면은, 피지컬AI 실증 메타팩토리입니다. 레거시 공장은, 사람이 일하고 사람이 판단합니다. 자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 목십니다. 메타팩토리는 한 걸음 더 나아가, AI가 스스로 보고 판단하고, 로봇이 직접 해결합니다! 그래서 불을 꺼도 이십사 시간 멈추지 않고, 사람은 더 안전하고 가치 있는 일을 맡게 됩니다. 캠틱은 이 미래 공장을 디지털 트윈과 메타팩토리를 통해 먼저 실증하고, 전주시의 제조 현장으로 넓혀 가겠습니다. 전주시를 대한민국 피지컬AI의 수도로, 캠틱 종합기술원이 앞장서겠습니다! 감사합니다!';
 // 환영 인사 화면 연출: 「지금 보시는 화면은」부터 부품분류셀 클로즈업 → 조금 물러나 도어트림 AMR을 따라감 → 도어트림 조립셀 클로즈업 (그 AMR의 로봇 정보 창을 함께 띄움)
 // 시각은 녹음 파일의 문장 시작(초) — 인사말을 다시 녹음하면 ffmpeg silencedetect로 다시 잰다 (sort 「지금 보시는 화면은」 시작) · wait: 도어트림 AMR이 부품분류셀에 들어올 때까지 연출 시작을 기다리는 최대 시간(초)
+// 환영 인사가 끝나면 띄우는 안내 (누르면 인사 때처럼 큰 주리가 소리로 소개) — 주제 메뉴 맨 위에도 둔다
+export const VISION_TITLE = '메타팩토리가 여는 전주시 제조업의 새로운 길';
+// 슬라이드 한 장 = 음성 한 토막 (말이 끝나면 다음 장)
+export const VISION = [
+  { voice: '시장님, 지금까지의 자동화는 사람의 손을 로봇으로 바꾸는 일이었습니다. 로봇은 정해진 동작을 정해진 순서대로 반복할 뿐이어서, 제품이 바뀌거나 예상 밖의 일이 생기면 공장은 멈추고 사람이 달려가야 했습니다. 설비를 늘릴수록 빨라지기는 했지만, 더 똑똑해지지는 않았습니다.',
+    html: `<div class="ts-k">기존 자동화의 한계</div><h2>빨라졌지만, 똑똑해지지는 않았습니다</h2><div class="ts-cards c3"><div><b>사람의 손 → 로봇</b><p>지금까지의 자동화는 손을 바꾸는 일</p></div><div><b>정해진 동작 · 정해진 순서</b><p>로봇은 가르친 대로만 반복</p></div><div><b>변화가 생기면 멈춤</b><p>제품 변경 · 예상 밖의 일 → 사람이 달려감</p></div></div><p class="ts-take">설비를 늘릴수록 빨라졌지만, 판단은 여전히 사람의 몫</p>` },
+  { voice: '메타팩토리는 여기서 출발점이 다릅니다. AI가 현장을 스스로 보고 판단하고, 로봇이 직접 가서 해결합니다. 공장이 돌아갈수록 데이터가 쌓이고, 그 데이터로 AI가 다시 학습해, 내일의 공장은 오늘보다 나아집니다. 멈추지 않는 공장을 넘어, 스스로 좋아지는 공장입니다.',
+    html: `<div class="ts-k">메타팩토리</div><h2>스스로 좋아지는 공장</h2><div class="ts-flow"><div><b>본다</b><p>AI가 현장을 스스로</p></div><i>→</i><div><b>판단한다</b><p>AI가 원인과 대응을</p></div><i>→</i><div><b>해결한다</b><p>로봇이 직접 가서</p></div><i>→</i><div class="on"><b>배운다</b><p>쌓인 데이터로 다시 학습</p></div></div><p class="ts-take">멈추지 않는 공장을 넘어 — 내일의 공장은 오늘보다 나아집니다</p>` },
+  { voice: '이것은 기술 하나가 바뀌는 일이 아니라, 제조업의 경쟁 방식이 바뀌는 일입니다.',
+    html: `<div class="ts-k">패러다임의 전환</div><h2>기술 하나가 아니라,<br>제조업의 경쟁 방식이 바뀝니다</h2><div class="ts-cards c4"><div><em>1</em><b>경쟁력의 원천</b></div><div><em>2</em><b>만드는 방식</b></div><div><em>3</em><b>투자하는 방식</b></div><div><em>4</em><b>사람의 일</b></div></div>` },
+  { voice: '첫째, 경쟁력의 원천이 바뀝니다. 지금까지는 값싼 인건비와 큰 설비가 경쟁력이었지만, 앞으로는 현장 데이터와 그것을 학습한 AI가 경쟁력입니다. 규모가 작은 기업도 데이터와 AI를 갖추면 대기업과 겨룰 수 있습니다.',
+    html: `<div class="ts-k">변화 1</div><h2>경쟁력의 원천이 바뀝니다</h2><div class="ts-ba"><div><b>지금까지</b><p>값싼 인건비 · 큰 설비</p></div><i>→</i><div class="on"><b>앞으로</b><p>현장 데이터 · 그것을 학습한 AI</p></div></div><p class="ts-take">작은 기업도 데이터와 AI를 갖추면 대기업과 겨룰 수 있습니다</p>` },
+  { voice: '둘째, 만드는 방식이 바뀝니다. 한 가지 제품을 대량으로 찍어 내던 공장에서, 주문에 따라 라인이 스스로 바뀌는 공장으로 갑니다. 다품종 소량 생산이 많은 지역 중소 제조기업에 오히려 유리한 변화입니다.',
+    html: `<div class="ts-k">변화 2</div><h2>만드는 방식이 바뀝니다</h2><div class="ts-ba"><div><b>지금까지</b><p>한 가지 제품을 대량으로</p></div><i>→</i><div class="on"><b>앞으로</b><p>주문에 따라 라인이 스스로 바뀜</p></div></div><p class="ts-take">다품종 소량 생산이 많은 지역 중소 제조기업에 유리한 변화</p>` },
+  { voice: '셋째, 투자하는 방식이 바뀝니다. 설비를 먼저 들이고 결과를 기다리던 방식에서, 디지털 트윈으로 먼저 돌려 보고 효과를 확인한 뒤 투자하는 방식으로 바뀝니다. 실패 비용이 줄어드는 만큼 도전의 문턱도 낮아집니다.',
+    html: `<div class="ts-k">변화 3</div><h2>투자하는 방식이 바뀝니다</h2><div class="ts-ba"><div><b>지금까지</b><p>설비를 먼저 들이고 결과를 기다림</p></div><i>→</i><div class="on"><b>앞으로</b><p>디지털 트윈으로 먼저 돌려 보고 투자</p></div></div><p class="ts-take">실패 비용이 줄어드는 만큼 도전의 문턱도 낮아집니다</p>` },
+  { voice: '넷째, 사람의 일이 바뀝니다. 위험하고 반복적인 일은 로봇이 맡고, 사람은 AI를 가르치고 공장을 설계하고 운영하는 일을 맡습니다. 청년이 떠나는 일터가 아니라, 청년이 찾아오는 일터가 됩니다.',
+    html: `<div class="ts-k">변화 4</div><h2>사람의 일이 바뀝니다</h2><div class="ts-ba"><div><b>지금까지</b><p>위험하고 반복적인 일</p></div><i>→</i><div class="on"><b>앞으로</b><p>AI를 가르치고 공장을 설계 · 운영</p></div></div><p class="ts-take">청년이 떠나는 일터가 아니라, 청년이 찾아오는 일터</p>` },
+  { voice: '전주는 이 변화를 가장 먼저 실증하는 도시가 될 수 있습니다. 캠틱종합기술원의 메타팩토리에서 기업이 자기 공정을 미리 돌려 보고, 검증된 결과를 실제 현장에 옮기고, 그 과정에서 쌓인 데이터와 인재가 다시 지역에 남습니다. 실증에서 확산으로, 확산에서 인재와 기업의 집적으로 이어지는 선순환입니다.',
+    html: `<div class="ts-k">전주의 청사진</div><h2>이 변화를 가장 먼저 실증하는 도시, 전주</h2><div class="ts-flow"><div><b>실증</b><p>메타팩토리에서 기업이 자기 공정을 미리 돌려 봄</p></div><i>→</i><div><b>확산</b><p>검증된 결과를 실제 제조 현장으로</p></div><i>→</i><div class="on"><b>집적</b><p>데이터 · 인재 · 기업이 지역에 남음</p></div></div><p class="ts-take">실증 → 확산 → 집적으로 이어지는 선순환</p>` },
+  { voice: '메타팩토리는 공장 하나의 모형이 아니라, 전주 제조업 전체가 피지컬AI 시대로 건너가는 다리입니다. 전주가 대한민국 피지컬AI 제조의 메카가 되는 길을, 캠틱종합기술원이 함께 열어 가겠습니다.',
+    html: `<div class="ts-end"><p>메타팩토리는 전주 제조업 전체가<br>피지컬AI 시대로 건너가는 다리입니다</p><h2>대한민국 피지컬AI 제조의 메카, 전주</h2><span>캠틱종합기술원이 함께 열어 가겠습니다</span></div>` }];
 const GREET_CUE = { sort: 13.22, wait: 18 };
 // 읽을 글: 말풍선 글자는 그대로 두고 소리만 고친다 — 약어 발음 · 붙은 낱말 띄우기 · 쉼(—는 마침표, 괄호 속 약어는 읽지 않음)
 const PRON = [[/Correlation\s*ID/gi, '코릴레이션 아이디'], [/피지컬\s*AI/g, '피지컬 에이아이'], [/Fac\s?OS/gi, '팩오에스'], [/AIOS/g, '에이아이오에스'], [/AI-ready/g, '에이아이 레디'], [/(?<![A-Za-z])AI(?![A-Za-z])/g, '에이아이'],
@@ -504,7 +526,7 @@ export const speakText = (t, lang = 'ko') => {
 };
 export const voiceKey = (t, lang = 'ko') => { let h = 0x811c9dc5; for (const c of speakText(t, lang)) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16).padStart(8, '0'); };
 // 녹음할 문장 전체: 고정 문장은 말풍선 그대로, 실시간 수치가 들어가는 단계는 voice(수치 없는 읽을 글)
-export function narration(lang = 'ko') { const en = lang === 'en'; return [en ? EN_UI.menu : MENU_VOICE, ...Object.values(TOPICS).flatMap((T) => T.steps.map((s) => (en ? s.en : s)).filter(Boolean).flatMap((s) => (s.voice && typeof s.voice === 'object' ? Object.values(s.voice) : [s.voice ?? (typeof s.say === 'string' ? s.say : null)])).filter(Boolean))]; }   // 상황별 음성(voice: { 종류: 문장 } · vk가 고름)은 모두 녹음
+export function narration(lang = 'ko') { const en = lang === 'en'; return [en ? EN_UI.menu : MENU_VOICE, ...(en ? [] : VISION.map((v) => v.voice)), ...Object.values(TOPICS).flatMap((T) => T.steps.map((s) => (en ? s.en : s)).filter(Boolean).flatMap((s) => (s.voice && typeof s.voice === 'object' ? Object.values(s.voice) : [s.voice ?? (typeof s.say === 'string' ? s.say : null)])).filter(Boolean))]; }   // 상황별 음성(voice: { 종류: 문장 } · vk가 고름)은 모두 녹음
 const VOICE_DIR = new URL('../assets/tori/voice/', import.meta.url).href, voiceDir = (lang) => (lang === 'en' ? `${VOICE_DIR}en/` : VOICE_DIR);   // 영어 녹음은 voice/en/
 const AUTO_MS = 1000, LOOP_MS = 5000, READY_MAX_MS = 90000, PANEL_MS = 3000;   // 현장을 보여 준 뒤 창을 열기까지
 const readMs = (t, lang) => 1500 + speakText(t, lang).length * (lang === 'en' ? 65 : 150);   // 소리 없이 읽는 시간 (한글 초당 약 7자 · 영문 약 15자)
@@ -528,7 +550,7 @@ export class Tori {
         <div class="tori-fig"></div>
         <p class="tori-say"></p>
         <div class="tori-btns"></div>
-      </div><canvas class="tori-cv" width="450" height="450" title="주리 — 눌러서 안내 주제 고르기"></canvas>`;
+      </div><button type="button" class="tori-offer" data-t="vision" hidden></button><canvas class="tori-cv" width="450" height="450" title="주리 — 눌러서 안내 주제 고르기"></canvas>`;
     document.body.appendChild(this.el);
     this.cv = this.el.querySelector('.tori-cv'); this.sayEl = this.el.querySelector('.tori-say'); this.nEl = this.el.querySelector('.tori-n');
     this.figEl = this.el.querySelector('.tori-fig'); this.btnEl = this.el.querySelector('.tori-btns');
@@ -538,10 +560,12 @@ export class Tori {
       else if (t === 'prev') this.go(this.step - 1);
       else if (t === 'topic') this.play(b.dataset.k);
       else if (t === 'menu') this.menu();
+      else if (t === 'vision') this.vision(0);
       else if (t === 'close' || t === 'skip') this.close();
       else if (t === 'lang') this.setLang(this.lang === 'en' ? 'ko' : 'en');
       else if (t === 'voice') { this.el.classList.remove('greet'); this.voice = !this.voice; store.set(VOICE, this.voice ? '1' : '0'); this.syncVoice(); if (this.voice) this.speak(this.spokenText ?? this.sayEl.textContent); else this.stopVoice(); if (this.cur()) this.scheduleAuto(this.cur(), this.step === this.steps().length - 1); }
       else if (e.target === this.cv && !this.open) this.menu();
+      else if (e.target === this.cv && this.el.classList.contains('offer')) this.offerOff();   // 안내 제안 대신 주제 메뉴
       else if (e.target === this.cv && this.el.classList.contains('greet')) this.el.classList.remove('greet');   // 인사 중에 주리를 다시 누르면 주제 메뉴를 바로 보인다 (인사는 계속)
     });
     this.syncVoice(); this.syncLang();
@@ -576,14 +600,40 @@ export class Tori {
 
   // 주제 메뉴 (작은 주리를 누르면)
   menu() {
-    this.unhold(); this.restoreSpeed(); clearInterval(this.liveT); clearInterval(this.followT); clearTimeout(this.panelT); if (this.panelOpen) { this.h.closePanels?.(); this.panelOpen = false; } this.cancelAuto(); this.clearHl(); this.reveal([]); this.step = -1; this.open = true; this.el.classList.remove('mini');
+    this.offerOff(); this.unhold(); this.restoreSpeed(); clearInterval(this.liveT); clearInterval(this.followT); clearTimeout(this.panelT); if (this.panelOpen) { this.h.closePanels?.(); this.panelOpen = false; } this.cancelAuto(); this.clearHl(); this.reveal([]); this.step = -1; this.open = true; this.el.classList.remove('mini');
     this.nEl.textContent = ''; this.figEl.innerHTML = '';
     if (this.lang === 'en') this.say(EN_UI.menu);
-    else { this.say(MENU_SAY, MENU_VOICE); this.sayEl.hidden = true; if (this.speaking) { this.el.classList.add('greet'); this.greetShow(); } }   // 한국어 인사(방문 환영)는 소리로만 — 인사 글은 숨기고, 말하는 동안은 말풍선을 접어 공장을 가리지 않는다. 인사가 끝나거나 주리를 다시 누르면 주제 메뉴만 보인다
-    this.btnEl.innerHTML = ['tour', 'facos', 'incident', 'trace', 'quality', 'kpi', 'data', 'link', 'docs', 'outcome'].map((k) => `<button type="button" data-t="topic" data-k="${k}">${this.tname(k)}</button>`).join('');
+    else { this.say(MENU_SAY, MENU_VOICE); this.sayEl.hidden = true; if (this.speaking) { this.el.classList.add('greet'); this.greetShow(); this.greeting = true; } }   // 한국어 인사(방문 환영)는 소리로만 — 인사 글은 숨기고, 말하는 동안은 말풍선을 접어 공장을 가리지 않는다. 인사가 끝나거나 주리를 다시 누르면 주제 메뉴만 보인다
+    this.btnEl.innerHTML = (this.lang === 'en' ? '' : `<button type="button" data-t="vision">${VISION_TITLE}</button>`) + ['tour', 'facos', 'incident', 'trace', 'quality', 'kpi', 'data', 'link', 'docs', 'outcome'].map((k) => `<button type="button" data-t="topic" data-k="${k}">${this.tname(k)}</button>`).join('');
     this.btnEl.classList.add('menu');
   }
-  play(topic) { this.unhold(); this.restoreSpeed(); clearTimeout(this.panelT); this.h.closePanels?.(); this.panelOpen = false;   // 새 주제는 깨끗한 화면에서 — 앞 주제가 띄운 창(오케스트레이터 · FacOS · KPI · 로봇 정보 · 5G 지도 …)을 닫고 시작
+  // 환영 인사 뒤 안내 제안: 말풍선 대신 단추 하나 — 누르면 인사 때처럼 큰 주리가 소리로 소개하고, 끝나면 주제 메뉴
+  offerOff() { this.el.classList.remove('offer'); const o = this.el.querySelector('.tori-offer'); if (o) o.hidden = true; this.deckOff(); }
+  offer() { const o = this.el.querySelector('.tori-offer'); o.textContent = `${VISION_TITLE} ▶`; o.hidden = false; this.el.classList.add('offer'); }
+  // 슬라이드 발표: 화면 가운데 슬라이드 창 + 옆에서 주리가 장마다 소리로 설명 (말이 끝나면 다음 장 · ◀ ▶ · ← → · Esc)
+  deckOff() { if (this.deck == null) return; this.deck = null; clearTimeout(this.deckT); this.deckEl.hidden = true; this.el.classList.remove('present'); removeEventListener('keydown', this.deckKey, true); }
+  deckQuit() { this.deckOff(); this.stopVoice(); this.talkT = 0; }
+  vision(i) {
+    if (i < 0 || i >= VISION.length) return;
+    this.el.classList.remove('offer'); this.el.querySelector('.tori-offer').hidden = true; this.cancelAuto(); clearTimeout(this.deckT);
+    if (!this.deckEl) {
+      const d = this.deckEl = document.createElement('div'); d.className = 'tori-deck'; d.hidden = true;
+      d.innerHTML = `<div class="ts-head"><b>${VISION_TITLE}</b><span class="ts-n"></span><button type="button" data-d="x" title="닫기">✕</button></div><div class="ts-body"></div><div class="ts-foot"><button type="button" data-d="prev">◀ 이전</button><div class="ts-dots"></div><button type="button" data-d="next" class="primary">다음 ▶</button></div>`;
+      d.addEventListener('click', (e) => { const k = e.target.closest('[data-d]')?.dataset.d; if (k === 'x') this.deckQuit(); else if (k === 'prev') this.vision(this.deck - 1); else if (k === 'next') { if (this.deck === VISION.length - 1) this.deckQuit(); else this.vision(this.deck + 1); } else if (k != null && k !== '') this.vision(+k); });
+      this.deckKey = (e) => { if (this.deck == null) return; if (e.key === 'Escape') this.deckQuit(); else if (e.key === 'ArrowRight' || e.key === 'PageDown') this.vision(this.deck + 1); else if (e.key === 'ArrowLeft' || e.key === 'PageUp') this.vision(this.deck - 1); else return; e.preventDefault(); e.stopPropagation(); };
+      document.body.appendChild(d);
+    }
+    const d = this.deckEl, v = VISION[i], last = i === VISION.length - 1;
+    if (this.deck == null) addEventListener('keydown', this.deckKey, true);
+    this.deck = i; d.hidden = false; this.el.classList.add('present');
+    const body = d.querySelector('.ts-body'); body.innerHTML = v.html; body.classList.remove('in'); void body.offsetWidth; body.classList.add('in');
+    d.querySelector('.ts-n').textContent = `${i + 1} / ${VISION.length}`;
+    d.querySelector('.ts-dots').innerHTML = VISION.map((_, j) => `<i data-d="${j}"${j === i ? ' class="on"' : ''}></i>`).join('');
+    d.querySelector('[data-d="prev"]').disabled = i === 0; d.querySelector('[data-d="next"]').textContent = last ? '닫기' : '다음 ▶';
+    this.say(v.voice); this.sayEl.hidden = true;
+    this.onSpoken = () => { this.onSpoken = null; if (this.deck === i && !last) this.deckT = setTimeout(() => { if (this.deck === i) this.vision(i + 1); }, 700); };   // 말이 끝나면 다음 장
+  }
+  play(topic) { this.offerOff(); this.unhold(); this.restoreSpeed(); clearTimeout(this.panelT); this.h.closePanels?.(); this.panelOpen = false;   // 새 주제는 깨끗한 화면에서 — 앞 주제가 띄운 창(오케스트레이터 · FacOS · KPI · 로봇 정보 · 5G 지도 …)을 닫고 시작
     this.topic = topic; this.list = null; this.ev = undefined; this.qInj = undefined; this.guard = undefined; this.netOff = undefined; this.flushed = undefined; this.prop = undefined; this.applied = undefined; this.bot = undefined; this.go(0); }
   unhold() { clearInterval(this.holdT); if (this.held) { this.held = false; if (this.heldByMe) this.h.pause?.(false); this.heldByMe = false; } }   // 주리가 직접 멈춘 경우에만 다시 재생 (사용자가 멈춰 둔 공장은 그대로)
   restoreSpeed() { if (this.ev?.quiet) this.ev.quiet = false;   // 인시던트 예시를 「AI 감지」 전에 벗어나면 감지를 막아 둔 이벤트를 풀어 준다
@@ -629,7 +679,7 @@ export class Tori {
     if (s.live) this.liveT = setInterval(() => { const t = text(); if (t !== this.sayEl.textContent) this.sayEl.textContent = t; }, 1000);   // 진행 상황을 1초마다 다시 읽음 (소리는 처음 한 번)
   }
   say(text, voice) { this.el.classList.remove('greet'); this.sayEl.hidden = false; this.sayEl.textContent = text; this.talkT = Math.min(6, 1.2 + text.length * (this.lang === 'en' ? 0.02 : 0.045)); this.spokenText = voice ?? text; this.speak(this.spokenText); }   // 말하는 입 모양 (글자 수만큼)
-  close() { this.unhold(); this.restoreSpeed(); clearInterval(this.liveT); clearInterval(this.followT); clearTimeout(this.panelT); if (this.panelOpen) { this.h.closePanels?.(); this.panelOpen = false; } this.cancelAuto(); this.clearHl(); this.reveal([]); this.open = false; this.step = -1; this.el.classList.add('mini'); this.el.classList.remove('greet'); this.stopVoice(); this.talkT = 0; }
+  close() { this.offerOff(); this.unhold(); this.restoreSpeed(); clearInterval(this.liveT); clearInterval(this.followT); clearTimeout(this.panelT); if (this.panelOpen) { this.h.closePanels?.(); this.panelOpen = false; } this.cancelAuto(); this.clearHl(); this.reveal([]); this.open = false; this.step = -1; this.el.classList.add('mini'); this.el.classList.remove('greet'); this.stopVoice(); this.talkT = 0; }
   clearHl() { document.querySelectorAll('.tori-hl').forEach((e) => e.classList.remove('tori-hl')); }
   // 가리킬 곳이 접힌 메뉴 안이면 먼저 펼친다 — 숨긴 왼쪽 · 오른쪽 패널, 접힌 FacOS 머리, 닫힌 존 에이전트 설정
   // 이 단계가 더는 가리키지 않으면 사용자가 둔 대로 다시 접는다 (연달아 가리키는 동안은 그대로 — 깜빡이지 않게)
@@ -664,7 +714,7 @@ export class Tori {
     if (this.speaking) this.onSpoken = () => { this.onSpoken = null; countdown(); };
     else this.autoT = setTimeout(countdown, readMs(this.sayEl.textContent, this.lang));
   }
-  spoken() { this.greetEnd(); this.speaking = false; this.talkT = 0; this.el.classList.remove('greet'); this.onSpoken?.(); }
+  spoken() { const g = this.greeting; this.greeting = false; this.greetEnd(); this.speaking = false; this.talkT = 0; this.el.classList.remove('greet'); if (g && this.open && this.step === -1) this.offer(); this.onSpoken?.(); }
 
   // ── 환영 인사 화면 연출 (GREET_CUE) ─────────────────
   greetShow() {
@@ -721,7 +771,7 @@ export class Tori {
     u.onstart = () => { this.talkT = 60; }; u.onend = u.onerror = () => { if (this.utter === u) this.spoken(); };
     this.utter = u; S.speak(u);
   }
-  stopVoice() { this.greetEnd(); this.speaking = false; this.utter = null; window.speechSynthesis?.cancel(); if (this.audio) { this.audio.pause(); this.audio = null; } }
+  stopVoice() { this.greeting = false; this.greetEnd(); this.speaking = false; this.utter = null; window.speechSynthesis?.cancel(); if (this.audio) { this.audio.pause(); this.audio = null; } }
 
   // ── 아바타 (공장장 그림 애니메이션) ─────────────────
   // 투명 배경 PNG(assets/tori/manager.png)를 격자 판에 붙이고, 판의 꼭짓점을 매 프레임 조금씩 옮겨 움직임을 만든다:

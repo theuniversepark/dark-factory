@@ -1246,7 +1246,12 @@ details.zone-agent:not([open]) { padding-bottom: 7px; } details.zone-agent:not([
 .tori.mini .tori-cv { width: 92px; height: 92px; }
 body.tori-greetshow #detail.robot { max-height: 392px; overflow: hidden; }   /* 환영 인사 연출: AMR 정보 창은 상태 · 실시간 카메라 영상까지만 (현장을 가리지 않게) */
 .tori.greet .tori-cv { width: 450px; height: 450px; }   /* 방문 환영 인사를 말하는 동안은 아바타를 세 배로 — 인사가 끝나면 원래 크기 */
-.tori.mini .tori-bubble, .tori.greet .tori-bubble { display: none; }   /* greet: 방문 환영 인사를 말하는 동안 말풍선을 접는다 */
+.tori.mini .tori-bubble, .tori.greet .tori-bubble, .tori.offer .tori-bubble, .tori.present .tori-bubble { display: none; }
+.tori.present .tori-cv { width: 300px; height: 300px; }   /* 슬라이드 발표 중: 주리는 슬라이드 옆에서 조금 크게 */   /* greet: 방문 환영 인사를 말하는 동안 말풍선을 접는다 */
+.tori-offer { pointer-events: auto; align-self: center; margin-right: 14px; padding: 16px 24px; border-radius: 16px; border: 1px solid var(--accent); background: var(--accent); color: #fff; font-size: 19px; font-weight: 700; cursor: pointer; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45); animation: tori-offer 1.8s ease-in-out infinite; }   /* 환영 인사 뒤 안내 제안 단추 */
+.tori-offer[hidden] { display: none; }
+.tori-offer:hover { filter: brightness(1.12); }
+@keyframes tori-offer { 50% { box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 0 0 8px rgba(55, 160, 255, 0.22); } }
 .tori-bubble { pointer-events: auto; width: min(360px, calc(100vw - var(--lx) - var(--rx) - 140px)); margin-bottom: 18px; padding: 10px 12px; border-radius: 14px 14px 4px 14px; background: var(--panel); border: 1px solid rgba(55, 160, 255, 0.45); backdrop-filter: blur(10px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
 .tori-h { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .tori-h b { color: #9fd0ff; }
@@ -1328,3 +1333,32 @@ body.tori-tour .tori { z-index: 30; }
 .fp-vid { color: var(--muted); font-size: 10.5px; margin-top: 4px; }
 .uns-row em.k-field { border-color: rgba(55, 232, 255, 0.5); color: #7fefff; }
 @media (max-width: 900px) { .fieldpops { left: 8px; right: 8px; } .fp-card { flex-basis: 100%; } }
+
+/* ── 주리 슬라이드 발표 (환영 인사 뒤 「메타팩토리가 여는 전주시 제조업의 새로운 길」) ───────────────── */
+.tori-deck { position: fixed; z-index: 60; left: 50%; top: 50%; transform: translate(calc(-50% - 130px), -50%); width: min(1180px, calc(100vw - 420px)); aspect-ratio: 16 / 9; max-height: calc(100vh - 120px); display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: linear-gradient(150deg, #101a2e 0%, #0b1220 60%, #0d1b33 100%); border: 1px solid rgba(55, 160, 255, 0.45); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65); color: #eef4ff; container-type: inline-size; }
+.tori-deck[hidden] { display: none; }
+.ts-head { display: flex; align-items: center; gap: 12px; padding: 1.3cqw 2cqw; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 1.45cqw; color: #9fc4ff; }
+.ts-head b { flex: 1; font-weight: 600; }
+.ts-head button { border: 0; background: none; color: #9fb3d1; font-size: 1.7cqw; cursor: pointer; }
+.ts-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; padding: 2cqw 5cqw; }
+.ts-body.in > * { animation: ts-in 0.55s ease both; }
+.ts-body.in > :nth-child(2) { animation-delay: 0.12s; } .ts-body.in > :nth-child(3) { animation-delay: 0.3s; } .ts-body.in > :nth-child(4) { animation-delay: 0.5s; }
+@keyframes ts-in { from { opacity: 0; transform: translateY(14px); } }
+.ts-k { font-size: 1.6cqw; font-weight: 700; color: #37a0ff; letter-spacing: 0.04em; margin-bottom: 0.8cqw; }
+.ts-body h2 { margin: 0 0 3cqw; font-size: 3.7cqw; line-height: 1.25; font-weight: 800; }
+.ts-cards { display: grid; gap: 1.6cqw; } .ts-cards.c3 { grid-template-columns: repeat(3, 1fr); } .ts-cards.c4 { grid-template-columns: repeat(4, 1fr); }
+.ts-cards > div, .ts-flow > div, .ts-ba > div { padding: 2cqw 1.8cqw; border-radius: 1.2cqw; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); }
+.ts-body b { display: block; font-size: 2.1cqw; font-weight: 700; } .ts-body p { margin: 0.8cqw 0 0; font-size: 1.6cqw; line-height: 1.45; color: #b9c8de; }
+.ts-cards em { display: grid; place-items: center; width: 3.4cqw; height: 3.4cqw; margin-bottom: 1.2cqw; border-radius: 50%; background: #37a0ff; color: #fff; font-style: normal; font-weight: 800; font-size: 1.9cqw; }
+.ts-flow, .ts-ba { display: flex; align-items: stretch; gap: 1.2cqw; } .ts-flow > div, .ts-ba > div { flex: 1; }
+.ts-flow > i, .ts-ba > i { align-self: center; font-style: normal; font-size: 2.8cqw; color: #37a0ff; }
+.ts-flow > .on, .ts-ba > .on { background: rgba(55, 160, 255, 0.18); border-color: #37a0ff; }
+.ts-ba > div { padding: 2.6cqw 2.2cqw; } .ts-ba b { font-size: 1.5cqw; color: #8ea3c2; } .ts-ba > .on b { color: #6bb8ff; } .ts-ba p { margin-top: 1cqw; font-size: 2.5cqw; font-weight: 700; color: #eef4ff; line-height: 1.35; } .ts-ba > div:first-child p { color: #9aa9c0; }
+p.ts-take { margin-top: 2.6cqw; padding-left: 1.4cqw; border-left: 0.4cqw solid #37a0ff; font-size: 2cqw; font-weight: 600; color: #eef4ff; }
+.ts-end { text-align: center; } .ts-end p { font-size: 2.3cqw; color: #b9c8de; line-height: 1.5; } .ts-end h2 { margin: 2.4cqw 0; font-size: 4.6cqw; color: #6bb8ff; } .ts-end span { font-size: 2cqw; font-weight: 600; }
+.ts-foot { display: flex; align-items: center; gap: 12px; padding: 1.1cqw 2cqw; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.ts-foot button { border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); color: #eef4ff; padding: 0.6cqw 1.4cqw; border-radius: 0.8cqw; font-size: 1.35cqw; cursor: pointer; }
+.ts-foot button.primary { background: #37a0ff; border-color: #37a0ff; } .ts-foot button:disabled { opacity: 0.35; cursor: default; }
+.ts-dots { flex: 1; display: flex; justify-content: center; gap: 0.7cqw; } .ts-dots i { width: 0.9cqw; height: 0.9cqw; border-radius: 50%; background: rgba(255, 255, 255, 0.22); cursor: pointer; } .ts-dots i.on { background: #37a0ff; }
+.tori.present { z-index: 61; }   /* 발표 중 주리는 슬라이드 창 앞에 */
+.ts-foot .ts-dots { order: 2; padding-right: 30cqw; }   /* 다음 단추는 왼쪽에 — 오른쪽 아래는 주리가 서 있다 */
