@@ -4,7 +4,7 @@
 // 지금은 edge-tts(Edge 브라우저 읽기 기능 · 키 없음 · 비공식 사용)로 만든다 — 정식 서비스(Azure Speech · 네이버 클로바 보이스 · Google TTS)로 바꾸려면 tts()만 바꾼다
 // 실행: npm run tori:voice   (두 언어 모두 · TORI_LANG=ko 또는 en으로 하나만 · FORCE=1이면 있는 파일도 다시)   (edge-tts 필요: python3 -m venv outputs/tts-venv && outputs/tts-venv/bin/pip install edge-tts)
 // 이미 있는 파일은 건너뛰고, 쓰지 않는 파일은 지운다 · 목록은 index.json (주리가 읽음)
-import { narration, speakText, voiceKey } from '../js/tori.js';
+import { narration, speakText, voiceKey, MENU_VOICE, GREET_LEAD } from '../js/tori.js';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
 
@@ -33,6 +33,9 @@ for (const lang of process.env.TORI_LANG ? [process.env.TORI_LANG] : Object.keys
     const k = voiceKey(t, lang), f = path.join(DIR, `${k}.mp3`); keys.push(k);
     if (fs.existsSync(f) && !process.env.FORCE) continue;
     synth(speakText(t, lang), f); made++;
+    if (lang === 'ko' && t === MENU_VOICE && GREET_LEAD > 0) {   // 환영 인사: 맨 앞에 무음 — 음향 장치가 깨어나는 동안 첫 음절이 잘리지 않게
+      const tmp = f + '.lead.mp3'; execFileSync(FFMPEG, ['-y', '-v', 'error', '-i', f, '-af', `adelay=${Math.round(GREET_LEAD * 1000)}:all=1`, '-ac', '1', '-ar', '24000', '-b:a', '48k', tmp], { stdio: 'pipe' }); fs.renameSync(tmp, f);
+    }
     process.stdout.write(`  ${lang} ${k}  ${speakText(t, lang).slice(0, 40)}…\n`);
   }
   for (const f of fs.readdirSync(DIR)) if (f.endsWith('.mp3') && !keys.includes(f.slice(0, -4))) { fs.rmSync(path.join(DIR, f)); console.log('  지움', lang, f); }
