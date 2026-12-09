@@ -1940,9 +1940,10 @@ export class Simulation {
         const resume = this.preemptJob(h, inc, P);   // 하던 일은 처리 후 이어서 (현장 작업 중이었으면 그 셀로 돌아가 이어 한다)
         h.job = { prio: P, ev, label: E.label };
         const kit = TOOL_KITS[ev.type] ? ev.type : 'debris', T = toolSteps(this, h, kit, inc), K = TOOL_KITS[kit];
-        h.setTask(`${E.task} → ${near.name} 앞 (${K.label})`, [...T.take, { go: loc }, { do: () => o.step(inc, 'exec', 'act', `${h.id} 현장 도착 · ${K.label}로 ${E.task} 시작`) },
+        const A = this.approach(h, ev, loc.name), goSite = A ? [{ go: A.entry }, { go: A.spot, via: A.via }] : [{ go: loc }], leave = A ? [{ go: A.entry, via: [...A.via].reverse() }] : [];   // 현장까지 최단 경로 (가까운 통로 → 셀을 비켜 현장) · 돌아갈 때는 온 길로 통로까지
+        h.setTask(`${E.task} → ${near.name} 앞 (${K.label})`, [...T.take, ...goSite, { do: () => o.step(inc, 'exec', 'act', `${h.id} 현장 도착 · ${K.label}로 ${E.task} 시작`) },
           { wait: 8, done: () => { ev.cleared = true; ev.tClear = this.time; this.endJob(h, ev); this.log('ok', `${E.label} 처리 완료`, { obs: `${h.id}가 ${K.label}(${K.items})로 ${E.task} 완료`, act: '구역 정상화 · 도구 반납' }); o.step(inc, 'exec', 'act', `${E.task} 완료 — 도구 정비실 반납`); o.close(inc, '구역 정상화 확인 · 인시던트 종료'); } },
-          ...T.back, ...(resume.length ? [...T.exit, ...resume] : T.home(h.home))]);
+          ...leave, ...T.back, ...(resume.length ? [...T.exit, ...resume] : T.home(h.home))]);
         ev.responder = h.id; act = `${h.id} 출동 — 정비실에서 ${K.label}(${K.items}) 챙겨 ${E.task} (작업 중이던 일은 처리 후 재개)`;
       }
     } else if (E.response === 'inspect') {
@@ -1962,7 +1963,8 @@ export class Simulation {
       if (fx) {
         const was = fx.idle ? null : fx.task, resume = this.preemptJob(fx, inc, P); fx.job = { prio: P, ev, label: '소화 대기' };
         const T = toolSteps(this, fx, 'smoke', inc), side = { ...loc, x: loc.x + 1.4, name: `${E.label} 소화 대기` };
-        fx.setTask(`소화기 대기 → ${near.name} 부근 (소화기)`, [...T.take, { go: side }, { do: () => o.step(inc, 'exec', 'act', `${fx.id} 소화기 들고 현장 대기`) }, { until: () => ev.cleared }, { do: () => this.endJob(fx, ev) }, ...T.back, ...(resume.length ? [...T.exit, ...resume] : T.home(fx.home))]);
+        const A = this.approach(fx, ev, side.name, 1.4), goSite = A ? [{ go: A.entry }, { go: A.spot, via: A.via }] : [{ go: side }], leave = A ? [{ go: A.entry, via: [...A.via].reverse() }] : [];   // 현장 옆까지 최단 경로
+        fx.setTask(`소화기 대기 → ${near.name} 부근 (소화기)`, [...T.take, ...goSite, { do: () => o.step(inc, 'exec', 'act', `${fx.id} 소화기 들고 현장 대기`) }, { until: () => ev.cleared }, { do: () => this.endJob(fx, ev) }, ...leave, ...T.back, ...(resume.length ? [...T.exit, ...resume] : T.home(fx.home))]);
         act += ` · ${fx.id} 소화기 챙겨 현장 대기${was ? ` (P1 화재 우선 — "${was}" 중단 후 재개)` : ''}`;
       }
     } else {
@@ -1987,6 +1989,56 @@ export class Simulation {
       dec: '셀·로봇 자체 조치 후 공장 오케스트레이터에 보고',
       act: `${PRIORITY[P].label} · 오케스트레이터 판단 대기 (약 ${o.latencyFor(P).toFixed(1)}초)`,
     });
+  }
+  // ── 현장 이벤트 대응 휴머노이드의 최단 경로 ─────────────────
+  // 정비실(도구) → 통로(route) → 현장. 통로는 현장 앞뒤 두 통로(정밀조립 통로 F·B · 바깥 시설 통로 FF·BB) 가운데 걷는 거리가 짧은 쪽을 고르고,
+  // 통로에서 현장까지는 셀 · 투입구 · 적재장을 비켜 가는 가장 짧은 길(0.5m 격자 · 직각 보행 · 꺾는 횟수 적게)을 찾는다.
+  // 정밀조립Zone 안(통로 F ~ B 사이)은 AMR 라인(z 0)을 건너지 않게 현장 쪽 통로로만 들어간다. 길을 못 찾으면 null (기존 경로)
+  fieldBlocks() {
+    return (this._fieldBlocks ??= [
+      ...this.stations.map((st) => ({ x: st.x, z: st.z, hx: 2.0, hz: 2.0 })),
+      ...EXTRA_ZONES.flatMap((Z) => [...Object.values(Z.cells).map((c) => ({ x: Z.origin.x + c.x, z: Z.origin.z + c.z, hx: 2.4, hz: (c.type === 'mill5' || c.type === 'turn' ? 4.6 : 3.0) - 1.2 })),
+        { x: Z.origin.x + Z.src.x, z: Z.origin.z + Z.src.z, hx: 2.4, hz: 2.6 }, { x: Z.origin.x + Z.sink.x, z: Z.origin.z + Z.sink.z, hx: 2.4, hz: 1.4 }]),
+    ]);
+  }
+  approach(m, ev, name, dx = 0, off = 1.0) {
+    const R = roomOf(m), from = roomPt(ROOM_OUT_LX, ROOM_FRONT_LZ, `${R.label} 앞`, R), tx = ev.x + dx, H = 0.5, PAD = 0.45, TURN = 0.3;
+    if (tx < LEFT + 2 || tx > RIGHT - 2 || ev.z > AISLE.FF || ev.z < AISLE.BB) return null;
+    const blocks = this.fieldBlocks(), hit = (x, z) => blocks.some((b) => Math.abs(x - b.x) < b.hx + PAD && Math.abs(z - b.z) < b.hz + PAD);
+    const len = (a, pts) => { let d = 0, q = a; for (const p of pts) { d += Math.hypot(p.x - q.x, p.z - q.z); q = p; } return d; };
+    let best = null;
+    for (const a of ev.z >= AISLE.F ? ['F', 'FF'] : ev.z >= 0 ? ['F'] : ev.z > AISLE.B ? ['B'] : ['B', 'BB']) {
+      const az = AISLE[a], sg = az >= ev.z ? 1 : -1, tz = ev.z + sg * Math.min(off, Math.abs(az - ev.z));
+      if (hit(tx, tz)) continue;
+      // 격자: 현장 대기 자리(0, 0)에서 통로 쪽으로 J줄 (맨 끝 줄은 통로 가운데), 반대쪽으로 6줄(3m) · 좌우 24m
+      const J = Math.max(0, Math.ceil(Math.abs(az - tz) / H - 1e-6)), j0 = J ? -6 : 0, i0 = -Math.floor(Math.min(24, tx - (LEFT + 1.5)) / H), i1 = Math.floor(Math.min(24, RIGHT - 1.5 - tx) / H), W = i1 - i0 + 1, N = W * (J - j0 + 1);
+      const X = (i) => tx + i * H, Z = (j) => (j === J ? az : tz + sg * j * H), id = (i, j) => (j - j0) * W + (i - i0);
+      const free = new Uint8Array(N); for (let j = j0; j <= J; j++) for (let i = i0; i <= i1; i++) free[id(i, j)] = j === J || !hit(X(i), Z(j)) ? 1 : 0;
+      // 현장 자리에서 퍼져 나가는 최단 거리 (상태 = 칸 × 들어온 방향, 꺾을 때마다 TURN만큼 더)
+      const D = [[1, 0], [-1, 0], [0, 1], [0, -1]], dist = new Float64Array(N * 4).fill(Infinity), prev = new Int32Array(N * 4).fill(-1), heap = [];
+      const push = (k, d) => { heap.push([d, k]); let c = heap.length - 1; while (c > 0) { const p = (c - 1) >> 1; if (heap[p][0] <= heap[c][0]) break; [heap[p], heap[c]] = [heap[c], heap[p]]; c = p; } };
+      const pop = () => { const t = heap[0], l = heap.pop(); if (heap.length) { heap[0] = l; let c = 0; for (;;) { let n = c * 2 + 1; if (n >= heap.length) break; if (n + 1 < heap.length && heap[n + 1][0] < heap[n][0]) n++; if (heap[c][0] <= heap[n][0]) break; [heap[c], heap[n]] = [heap[n], heap[c]]; c = n; } } return t; };
+      for (let k = 0; k < 4; k++) { dist[id(0, 0) * 4 + k] = 0; push(id(0, 0) * 4 + k, 0); }
+      while (heap.length) {
+        const [d, s] = pop(); if (d > dist[s]) continue;
+        const c = s >> 2, dir = s & 3, i = (c % W) + i0, j = Math.floor(c / W) + j0;
+        for (let k = 0; k < 4; k++) {
+          const ni = i + D[k][0], nj = j + D[k][1]; if (ni < i0 || ni > i1 || nj < j0 || nj > J || !free[id(ni, nj)]) continue;
+          const nd = d + Math.hypot(X(ni) - X(i), Z(nj) - Z(j)) + (k === dir ? 0 : TURN), ns = id(ni, nj) * 4 + k;
+          if (nd < dist[ns]) { dist[ns] = nd; prev[ns] = s; push(ns, nd); }
+        }
+      }
+      // 통로 위 어느 점에서 들어가면 정비실부터 걷는 거리가 가장 짧은가
+      for (let i = i0; i <= i1; i++) for (let k = 0; k < 4; k++) {
+        const s = id(i, J) * 4 + k; if (dist[s] === Infinity) continue;
+        const entry = { x: X(i), z: az, aisle: a, name: `${name} 앞 통로` }, total = len(from, route(from, entry)) + dist[s];
+        if (!best || total < best.total - 1e-6) best = { total, a, entry, tz, s, prev, cell: (q) => { const c = q >> 2; return { x: X((c % W) + i0), z: Z(Math.floor(c / W) + j0) }; } };
+      }
+    }
+    if (!best) return null;
+    const pts = []; for (let s = best.s; s >= 0; s = best.prev[s]) pts.push(best.cell(s));   // 통로 → 현장
+    const via = pts.slice(1, -1).filter((p, i, arr) => { const q = i ? arr[i - 1] : pts[0], n = i < arr.length - 1 ? arr[i + 1] : pts[pts.length - 1]; return Math.abs((p.x - q.x) * (n.z - p.z) - (p.z - q.z) * (n.x - p.x)) > 1e-6; });   // 꺾는 점만
+    return { entry: best.entry, spot: { x: tx, z: best.tz, aisle: best.a, name }, via, total: best.total };
   }
   // ── 문제 해결 우선순위 (orchestrator.js PRIORITY) ─────────────────
   // 이동 로봇이 하는 일의 우선순위: 대기 99 · 안전 대응 1~2 · 긴급수리 3 · 부품 보충 4 · 예지정비·재보정 5
