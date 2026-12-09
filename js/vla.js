@@ -89,13 +89,17 @@ export class EpisodeRecorder {
   // 요청과 같은 프레임 안이라 장면은 스텝을 기록한 그때 그대로
   shoot(t) {
     let shots = 0;
+    // 화면 속도 우선(minShotMs > 0 · main.js가 화면이 느릴 때 켠다): 카메라 묶음을 찍은 지 minShotMs가 안 됐으면 이번 프레임 요청은 모두 프레임 없이 기록한다
+    // (캡처 한 묶음이 공장을 네 번 다시 그려 프레임당 약 30ms — 매 프레임 찍으면 화면이 그만큼 느려진다. 관절 · 동작 기록은 그대로, 영상 프레임만 드물어짐)
+    const now = performance.now();
+    if (this.minShotMs > 0 && this.req.length && now - (this.shotAt ?? -Infinity) < this.minShotMs) { this.skipped = (this.skipped ?? 0) + this.req.length; this.req.length = 0; return; }
     // 이어서 찍는 캡처 사이에는 아무것도 움직이지 않으므로 객체 위치(행렬)는 한 번만 계산해 함께 쓴다 (캡처마다 3만 객체를 다시 계산하던 것 · 결과 같음)
     const scene = this.view?.scene, auto = scene?.matrixWorldAutoUpdate;
     if (scene && this.req.length) { scene.updateMatrixWorld(); scene.matrixWorldAutoUpdate = false; }
     try { for (const q of this.req.sort((a, b) => (a.rec.lastShot ?? -Infinity) - (b.rec.lastShot ?? -Infinity))) {
       const { rec, step, ref, cams } = q, need = cams ? cams.length : 1;
       if (shots + need > CAP_PER_FRAME) { this.skipped = (this.skipped ?? 0) + 1; continue; }   // 프레임 없음 (없는 영상 파일을 가리키지 않게)
-      shots += need; rec.lastShot = t;
+      shots += need; rec.lastShot = t; this.shotAt = now;
       const n = two(rec.nFrame = (rec.nFrame ?? -1) + 1, 3);
       const shot = (fname, cam, r) => rec.frames.push({ file: fname, cam, t: q.ct, data: this.camWall.captureFrame(r, 160, 120) });
       step.frame_dt = Math.round((q.ct - step.t) * 1000);   // 영상이 스텝보다 늦게 찍힌 시간 (ms)

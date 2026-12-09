@@ -76,7 +76,8 @@ const shadowPace = { on: true, minMs: 100, skip: 1, at: 0, n: 0, r: null };
 // 보조 화면 돌아가며 그리기 — 로봇 비전 전광판 · CCTV 전광판 · 로봇 카메라 녹화는 프레임마다 공장을 여러 번 다시 그려, 느린 기기에서는 셋을 합친 시간이 메인 화면보다 길었다
 // 프레임 간격이 slowMs를 넘으면 한 프레임에 한 종류씩만 그린다 (전광판 영상 갱신은 그만큼 느려짐 · 건너뛴 시간은 모아서 넘김). fastMs 아래로 돌아오면 예전처럼 매 프레임 모두
 // CCTV 녹화 한 장 넣기(2장/초 · 합성 한 번)는 가벼워서 매 프레임 그대로. on: false면 예전 방식 (비교 확인용 · window.__twin.auxPace)
-const auxPace = { on: true, slowMs: 22, fastMs: 12, gap: 16, rot: false, i: 0, acc: [0, 0, 0] };
+// epMs: 느릴 때 에피소드 카메라 캡처(한 묶음 = 공장 네 번 그리기) 사이 최소 간격 — 시연 화면 속도 우선 (영상 프레임은 드물어지고 관절 · 동작 기록은 그대로)
+const auxPace = { on: true, slowMs: 22, fastMs: 12, gap: 16, rot: false, i: 0, acc: [0, 0, 0], epMs: 300 };
 function shadowDue(now) {
   const P = shadowPace; P.n++;
   if (P.on && P.r === renderer && now - P.at < P.minMs) return false;
@@ -1706,6 +1707,7 @@ function frame() {
       for (const w of [camWall, ...zoneWalls]) w.seen = !!w.screen && wallFrustum.intersectsObject(w.screen);   // 시야 밖 전광판은 덜 자주 그림 (robotcam.js)
       try {
         const A = auxPace; A.gap += (rdt * 1000 - A.gap) * 0.1; A.rot = A.on && (A.rot ? A.gap > A.fastMs : A.gap > A.slowMs);
+        epRec.minShotMs = A.rot ? A.epMs : 0;   // 화면이 느리면 에피소드 카메라 캡처도 드물게 (js/vla.js shoot)
         const turn = A.i++ % 3, aux = (k, key, fn) => { A.acc[k] += rdt; if (A.rot && turn !== k) return; const dt = A.acc[k]; A.acc[k] = 0; perf.run(key, () => fn(dt)); };
         aux(0, 'walls', (dt) => { camWall.update(dt); for (const w of zoneWalls) w.update(dt); });
         aux(1, 'cctv', (dt) => { cctvView.update(dt); for (const b of cctvBoards) b.update(dt); });
