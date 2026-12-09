@@ -472,7 +472,7 @@ export const MENU_SAY = '전주시 조지훈 시장님, 안녕하십니까. 모�
 export const MENU_VOICE = '전주시 조 지훈 시장님, 안녕하십니까! 모두의 AI 팩토리 공장장, 주리입니다! 바쁘신 일정 중에도 캠틱 종합기술원을 찾아 주셔서, 진심으로 환영하고 감사드립니다! 지금 보시는 화면은, 피지컬AI 실증 메타팩토리입니다. 레거시 공장은, 사람이 일하고 사람이 판단합니다. 자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 목십니다. 메타팩토리는 한 걸음 더 나아가, AI가 스스로 보고 판단하고, 로봇이 직접 해결합니다! 그래서 불을 꺼도 이십사 시간 멈추지 않고, 사람은 더 안전하고 가치 있는 일을 맡게 됩니다. 캠틱은 이 미래 공장을 디지털 트윈과 메타팩토리를 통해 먼저 실증하고, 전주시의 제조 현장으로 넓혀 가겠습니다. 전주시를 대한민국 피지컬AI의 수도로, 캠틱 종합기술원이 앞장서겠습니다! 감사합니다!';
 // 환영 인사 화면 연출: 「지금 보시는 화면은」부터 부품분류셀 클로즈업 → 조금 물러나 도어트림 AMR을 따라감 → 도어트림 조립셀 클로즈업 (그 AMR의 로봇 정보 창을 함께 띄움)
 // 시각은 녹음 파일의 문장 시작(초) — 인사말을 다시 녹음하면 ffmpeg silencedetect로 다시 잰다 (sort 「지금 보시는 화면은」 시작) · wait: 도어트림 AMR이 부품분류셀에 들어올 때까지 연출 시작을 기다리는 최대 시간(초)
-// 환영 인사가 끝나면 띄우는 안내 (누르면 인사 때처럼 큰 주리가 소리로 소개) — 주제 메뉴 맨 위에도 둔다
+// 주제 메뉴 맨 위의 슬라이드 발표 (환영 인사 뒤에 자동으로 띄우지 않는다 — 메뉴에서 눌러야 시작)
 export const VISION_TITLE = '메타팩토리가 여는 전주시 제조업의 새로운 길';
 // 슬라이드 한 장 = 음성 한 토막 (말이 끝나면 다음 장)
 export const VISION = [
@@ -555,7 +555,7 @@ export class Tori {
         <div class="tori-fig"></div>
         <p class="tori-say"></p>
         <div class="tori-btns"></div>
-      </div><div class="tori-offer" hidden><img class="tori-mascot" src="assets/tori/jeonju_characters.png" alt="전주시 캐릭터 맛돌이 · 멋순이"><button type="button" data-t="vision"></button></div><canvas class="tori-cv" width="450" height="450" title="주리 — 눌러서 안내 주제 고르기"></canvas>`;
+      </div><canvas class="tori-cv" width="450" height="450" title="주리 — 눌러서 안내 주제 고르기"></canvas>`;
     document.body.appendChild(this.el);
     this.cv = this.el.querySelector('.tori-cv'); this.sayEl = this.el.querySelector('.tori-say'); this.nEl = this.el.querySelector('.tori-n');
     this.figEl = this.el.querySelector('.tori-fig'); this.btnEl = this.el.querySelector('.tori-btns');
@@ -570,7 +570,6 @@ export class Tori {
       else if (t === 'lang') this.setLang(this.lang === 'en' ? 'ko' : 'en');
       else if (t === 'voice') { this.el.classList.remove('greet'); this.voice = !this.voice; store.set(VOICE, this.voice ? '1' : '0'); this.syncVoice(); if (this.voice) this.speak(this.spokenText ?? this.sayEl.textContent); else this.stopVoice(); if (this.cur()) this.scheduleAuto(this.cur(), this.step === this.steps().length - 1); }
       else if (e.target === this.cv && !this.open) this.menu();
-      else if (e.target === this.cv && this.el.classList.contains('offer')) this.offerOff();   // 안내 제안 대신 주제 메뉴
       else if (e.target === this.cv && this.el.classList.contains('greet')) this.el.classList.remove('greet');   // 인사 중에 주리를 다시 누르면 주제 메뉴를 바로 보인다 (인사는 계속)
     });
     this.syncVoice(); this.syncLang();
@@ -607,22 +606,19 @@ export class Tori {
 
   // 주제 메뉴 (작은 주리를 누르면)
   menu() {
-    this.offerOff(); this.unhold(); this.restoreSpeed(); clearInterval(this.liveT); clearInterval(this.followT); clearTimeout(this.panelT); if (this.panelOpen) { this.h.closePanels?.(); this.panelOpen = false; } this.cancelAuto(); this.clearHl(); this.reveal([]); this.step = -1; this.open = true; this.el.classList.remove('mini');
+    this.deckOff(); this.unhold(); this.restoreSpeed(); clearInterval(this.liveT); clearInterval(this.followT); clearTimeout(this.panelT); if (this.panelOpen) { this.h.closePanels?.(); this.panelOpen = false; } this.cancelAuto(); this.clearHl(); this.reveal([]); this.step = -1; this.open = true; this.el.classList.remove('mini');
     this.nEl.textContent = ''; this.figEl.innerHTML = '';
     if (this.lang === 'en') this.say(EN_UI.menu);
     else { this.say(MENU_SAY, MENU_VOICE); this.sayEl.hidden = true; if (this.speaking) { this.el.classList.add('greet'); this.greetShow(); this.greeting = true; } }   // 한국어 인사(방문 환영)는 소리로만 — 인사 글은 숨기고, 말하는 동안은 말풍선을 접어 공장을 가리지 않는다. 인사가 끝나거나 주리를 다시 누르면 주제 메뉴만 보인다
     this.btnEl.innerHTML = (this.lang === 'en' ? '' : `<button type="button" data-t="vision">${VISION_TITLE}</button>`) + ['tour', 'facos', 'incident', 'trace', 'quality', 'kpi', 'data', 'link', 'docs', 'outcome'].map((k) => `<button type="button" data-t="topic" data-k="${k}">${this.tname(k)}</button>`).join('');
     this.btnEl.classList.add('menu');
   }
-  // 환영 인사 뒤 안내 제안: 말풍선 대신 단추 하나 — 누르면 인사 때처럼 큰 주리가 소리로 소개하고, 끝나면 주제 메뉴
-  offerOff() { this.el.classList.remove('offer'); const o = this.el.querySelector('.tori-offer'); if (o) o.hidden = true; this.deckOff(); }
-  offer() { const o = this.el.querySelector('.tori-offer'); o.querySelector('button').textContent = `${VISION_TITLE} ▶`; o.hidden = false; this.el.classList.add('offer'); }   // 화면 가운데에 크게 — 옆에 전주시 캐릭터(맛돌이 · 멋순이), 주리는 원래 크기로 돌아간다
   // 슬라이드 발표: 화면 가운데 슬라이드 창 + 옆에서 주리가 장마다 소리로 설명 (말이 끝나면 다음 장 · ◀ ▶ · ← → · Esc)
   deckOff() { if (this.deck == null) return; this.deck = null; clearTimeout(this.deckT); this.deckEl.hidden = true; this.el.classList.remove('present'); removeEventListener('keydown', this.deckKey, true); }
   deckQuit() { this.deckOff(); this.stopVoice(); this.talkT = 0; }
   vision(i) {
     if (i < 0 || i >= VISION.length) return;
-    this.el.classList.remove('offer'); this.el.querySelector('.tori-offer').hidden = true; this.cancelAuto(); clearTimeout(this.deckT);
+    this.cancelAuto(); clearTimeout(this.deckT);
     if (!this.deckEl) {
       const d = this.deckEl = document.createElement('div'); d.className = 'tori-deck'; d.hidden = true;
       d.innerHTML = `<div class="ts-head"><b>${VISION_TITLE}</b><span class="ts-n"></span><button type="button" data-d="x" title="닫기">✕</button></div><div class="ts-body"></div><div class="ts-foot"><button type="button" data-d="prev">◀ 이전</button><div class="ts-dots"></div><button type="button" data-d="next" class="primary">다음 ▶</button></div>`;
@@ -640,7 +636,7 @@ export class Tori {
     this.say(v.voice); this.sayEl.hidden = true;
     this.onSpoken = () => { this.onSpoken = null; if (this.deck === i && !last) this.deckT = setTimeout(() => { if (this.deck === i) this.vision(i + 1); }, 700); };   // 말이 끝나면 다음 장
   }
-  play(topic) { this.offerOff(); this.unhold(); this.restoreSpeed(); clearTimeout(this.panelT); this.h.closePanels?.(); this.panelOpen = false;   // 새 주제는 깨끗한 화면에서 — 앞 주제가 띄운 창(오케스트레이터 · FacOS · KPI · 로봇 정보 · 5G 지도 …)을 닫고 시작
+  play(topic) { this.deckOff(); this.unhold(); this.restoreSpeed(); clearTimeout(this.panelT); this.h.closePanels?.(); this.panelOpen = false;   // 새 주제는 깨끗한 화면에서 — 앞 주제가 띄운 창(오케스트레이터 · FacOS · KPI · 로봇 정보 · 5G 지도 …)을 닫고 시작
     this.topic = topic; this.list = null; this.ev = undefined; this.qInj = undefined; this.guard = undefined; this.netOff = undefined; this.flushed = undefined; this.prop = undefined; this.applied = undefined; this.bot = undefined; this.go(0); }
   unhold() { clearInterval(this.holdT); if (this.held) { this.held = false; if (this.heldByMe) this.h.pause?.(false); this.heldByMe = false; } }   // 주리가 직접 멈춘 경우에만 다시 재생 (사용자가 멈춰 둔 공장은 그대로)
   restoreSpeed() { if (this.ev?.quiet) this.ev.quiet = false;   // 인시던트 예시를 「AI 감지」 전에 벗어나면 감지를 막아 둔 이벤트를 풀어 준다
@@ -686,7 +682,7 @@ export class Tori {
     if (s.live) this.liveT = setInterval(() => { const t = text(); if (t !== this.sayEl.textContent) this.sayEl.textContent = t; }, 1000);   // 진행 상황을 1초마다 다시 읽음 (소리는 처음 한 번)
   }
   say(text, voice) { this.el.classList.remove('greet'); this.sayEl.hidden = false; this.sayEl.textContent = text; this.talkT = Math.min(6, 1.2 + text.length * (this.lang === 'en' ? 0.02 : 0.045)); this.spokenText = voice ?? text; this.speak(this.spokenText); }   // 말하는 입 모양 (글자 수만큼)
-  close() { this.offerOff(); this.unhold(); this.restoreSpeed(); clearInterval(this.liveT); clearInterval(this.followT); clearTimeout(this.panelT); if (this.panelOpen) { this.h.closePanels?.(); this.panelOpen = false; } this.cancelAuto(); this.clearHl(); this.reveal([]); this.open = false; this.step = -1; this.el.classList.add('mini'); this.el.classList.remove('greet'); this.stopVoice(); this.talkT = 0; }
+  close() { this.deckOff(); this.unhold(); this.restoreSpeed(); clearInterval(this.liveT); clearInterval(this.followT); clearTimeout(this.panelT); if (this.panelOpen) { this.h.closePanels?.(); this.panelOpen = false; } this.cancelAuto(); this.clearHl(); this.reveal([]); this.open = false; this.step = -1; this.el.classList.add('mini'); this.el.classList.remove('greet'); this.stopVoice(); this.talkT = 0; }
   clearHl() { document.querySelectorAll('.tori-hl').forEach((e) => e.classList.remove('tori-hl')); }
   // 가리킬 곳이 접힌 메뉴 안이면 먼저 펼친다 — 숨긴 왼쪽 · 오른쪽 패널, 접힌 FacOS 머리, 닫힌 존 에이전트 설정
   // 이 단계가 더는 가리키지 않으면 사용자가 둔 대로 다시 접는다 (연달아 가리키는 동안은 그대로 — 깜빡이지 않게)
@@ -721,7 +717,7 @@ export class Tori {
     if (this.speaking) this.onSpoken = () => { this.onSpoken = null; countdown(); };
     else this.autoT = setTimeout(countdown, readMs(this.sayEl.textContent, this.lang));
   }
-  spoken() { const g = this.greeting; this.greeting = false; this.greetEnd(); this.speaking = false; this.talkT = 0; this.el.classList.remove('greet'); if (g && this.open && this.step === -1) this.offer(); this.onSpoken?.(); }
+  spoken() { this.greeting = false; this.greetEnd(); this.speaking = false; this.talkT = 0; this.el.classList.remove('greet'); this.onSpoken?.(); }
 
   // ── 환영 인사 화면 연출 (GREET_CUE) ─────────────────
   greetShow() {
