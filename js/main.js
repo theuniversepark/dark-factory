@@ -68,6 +68,20 @@ const makeRenderer = () => {
 let renderer = makeRenderer();
 const perf = new PerfMeter(() => renderer);   // 구간별 성능 표시 — P 키 (js/perf.js)
 const mainCull = { on: true };   // 메인 화면 작은 물체 빼기 (끄면 비교 확인용 · window.__twin.mainCull)
+// 그림자 지도 갱신 주기 — 그림자 지도(4096²)를 그리려면 그림자를 드리우는 메시 약 8천5백 개를 한 번 더 그려야 한다 (메인 화면 그리기 호출의 절반)
+// 매 프레임 그리지 않고 minMs마다, 그리고 적어도 skip 프레임을 건너뛰고 다시 그린다 — 그 사이 프레임은 지난 그림자 지도를 그대로 쓴다 (움직이는 로봇의 그림자가 그만큼 늦게 따라옴)
+// on: false면 예전처럼 매 프레임 (비교 확인용 · window.__twin.shadowPace)
+const shadowPace = { on: true, minMs: 100, skip: 1, at: 0, n: 0, r: null };
+// 보조 화면 돌아가며 그리기 — 로봇 비전 전광판 · CCTV 전광판 · 로봇 카메라 녹화는 프레임마다 공장을 여러 번 다시 그려, 느린 기기에서는 셋을 합친 시간이 메인 화면보다 길었다
+// 프레임 간격이 slowMs를 넘으면 한 프레임에 한 종류씩만 그린다 (전광판 영상 갱신은 그만큼 느려짐 · 건너뛴 시간은 모아서 넘김). fastMs 아래로 돌아오면 예전처럼 매 프레임 모두
+// CCTV 녹화 한 장 넣기(2장/초 · 합성 한 번)는 가벼워서 매 프레임 그대로. on: false면 예전 방식 (비교 확인용 · window.__twin.auxPace)
+const auxPace = { on: true, slowMs: 22, fastMs: 12, gap: 16, rot: false, i: 0, acc: [0, 0, 0] };
+function shadowDue(now) {
+  const P = shadowPace; P.n++;
+  if (P.on && P.r === renderer && now - P.at < P.minMs) return false;
+  if (P.on && P.r === renderer && P.n <= P.skip) return false;
+  P.at = now; P.n = 0; P.r = renderer; return true;   // 렌더러를 새로 만들었으면(GPU 컨텍스트 복구) 바로 그린다
+}
 host.prepend(renderer.domElement);
 
 const labelRenderer = new CSS2DRenderer();
@@ -1687,14 +1701,19 @@ function frame() {
       camera.updateMatrixWorld(); wallFrustum.setFromProjectionMatrix(wallVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       for (const w of [camWall, ...zoneWalls]) w.seen = !!w.screen && wallFrustum.intersectsObject(w.screen);   // 시야 밖 전광판은 덜 자주 그림 (robotcam.js)
       try {
-        perf.run('walls', () => { camWall.update(rdt); for (const w of zoneWalls) w.update(rdt); });
-        perf.run('cctv', () => { cctvView.update(rdt); for (const b of cctvBoards) b.update(rdt); });
-        perf.run('rec', () => { cctvRec.update(rdt); robotRec.update(rdt); });
+        const A = auxPace; A.gap += (rdt * 1000 - A.gap) * 0.1; A.rot = A.on && (A.rot ? A.gap > A.fastMs : A.gap > A.slowMs);
+        const turn = A.i++ % 3, aux = (k, key, fn) => { A.acc[k] += rdt; if (A.rot && turn !== k) return; const dt = A.acc[k]; A.acc[k] = 0; perf.run(key, () => fn(dt)); };
+        aux(0, 'walls', (dt) => { camWall.update(dt); for (const w of zoneWalls) w.update(dt); });
+        aux(1, 'cctv', (dt) => { cctvView.update(dt); for (const b of cctvBoards) b.update(dt); });
+        perf.run('rec', () => cctvRec.update(rdt));
+        aux(2, 'rec', (dt) => robotRec.update(dt));
       } finally { scene.matrixWorldAutoUpdate = true; }
       // 안개는 카메라 거리를 따라 민다 — 줌 아웃해도 공장이 배경색(어두운 색)으로 바래지 않고 밝기를 유지한다 (가까이서는 기존 70~160m 그대로)
       if (scene.fog) { const d = camera.position.distanceTo(controls.target); scene.fog.near = Math.max(70, d + 40); scene.fog.far = Math.max(160, d + 160); }
       // 메인 화면도 화면에 1픽셀(기기 픽셀)보다 작게 찍힐 작은 물체는 빼고 그린다 (멀리서 볼 때 나사·케이블·라벨판) — 그룹째 숨기기는 쓰지 않음 (시야 밖 설비의 그림자가 시야 안에 드리움)
-      perf.run('main', () => (mainCull.on ? withCull(scene, camera, innerHeight * renderer.getPixelRatio(), undefined, () => composer.render()) : composer.render()));
+      // 그림자 지도는 메인 화면을 그릴 때만, 정해진 주기로 다시 그린다 (shadowPace) — 보조 화면은 지난 그림자 지도를 쓴다
+      const sm = renderer.shadowMap; sm.autoUpdate = shadowDue(performance.now());
+      try { perf.run('main', () => (mainCull.on ? withCull(scene, camera, innerHeight * renderer.getPixelRatio(), undefined, () => composer.render()) : composer.render())); } finally { sm.autoUpdate = true; }
     } catch (e) { if (!frame.errAt || performance.now() - frame.errAt > 5000) { frame.errAt = performance.now(); console.error('[피지컬AI 실증 다크팩토리] 렌더 오류', e); } }
   }
   perf.run('labels', () => labelRenderer.render(scene, camera));
@@ -2470,4 +2489,4 @@ fcBody.addEventListener('click', (e) => {
   const sf = e.target.closest('[data-sec-flow]'); if (sf) { secFlowSel = +sf.dataset.secFlow; renderFacosView(true); }
 });
 
-window.__twin = { perf, mainCull, tori, epcisSt, epcisLocal, epcisQuery, insp, cctvBoards, zoneWalls, xzones, flyTo, primKey, setRender, RENDER, openGnb: (id) => openGnb(id), cctvRec, robotRec, cctvView, epRec, get sim() { return sim; }, get agent() { return agent; }, view, ui, hub, camWall, orchView, persp, ctlP, llm };
+window.__twin = { perf, mainCull, shadowPace, auxPace, tori, epcisSt, epcisLocal, epcisQuery, insp, cctvBoards, zoneWalls, xzones, flyTo, primKey, setRender, RENDER, openGnb: (id) => openGnb(id), cctvRec, robotRec, cctvView, epRec, get sim() { return sim; }, get agent() { return agent; }, view, ui, hub, camWall, orchView, persp, ctlP, llm };
