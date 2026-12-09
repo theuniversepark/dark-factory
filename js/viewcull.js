@@ -21,6 +21,7 @@ function candidates(scene) {
   const list = [], prev = hit?.boxes ?? new WeakMap(), boxes = new WeakMap(), sph = new THREE.Sphere();
   // 아래에서 위로: 그룹마다 자손 물체를 감싸는 상자 · 메시 수 · 숨기면 안 되는 것(빛 · 화면 크기 고정 스프라이트 · 시야 검사를 끈 물체) 포함 여부
   const walk = (o) => {
+    if (o.name === '__instanced') return { box: new THREE.Box3(), n: 0, bad: true, node: null, kids: [] };   // 정지 부품 묶음(js/instancer.js)은 묶음마다 시야 검사를 받는다 — 여기서 숨기지 않는다
     const box = new THREE.Box3(); let n = 0, bad = !!(o.isLight || o.isSprite || o.isSkinnedMesh || ((o.isMesh || o.isLine || o.isPoints) && o.frustumCulled === false));
     const kids = [], start = list.length;
     if (o.geometry && (o.isMesh || o.isLine || o.isPoints)) {
@@ -48,6 +49,7 @@ function candidates(scene) {
   return hitNew;
 }
 
+export const CULL = { active: 0 };   // 지금 작은 물체 · 그룹을 잠깐 숨긴 채 그리는 중 (js/instancer.js가 이때의 숨김을 「숨겨짐」으로 보지 않게)
 const hidden = [], skip = [], frustum = new THREE.Frustum(), vp = new THREE.Matrix4();
 // cam: 그릴 카메라 · pxH: 이 렌더가 차지하는 세로 픽셀 (전광판 칸이면 칸 높이) · groups: 그룹째 숨기기 (화면 표시 전용 렌더만)
 export function renderAux(r, scene, cam, pxH, opt) { withCull(scene, cam, pxH, opt, () => r.render(scene, cam)); }
@@ -76,5 +78,6 @@ export function withCull(scene, cam, pxH, { groups = false } = {}, draw) {
     const lim = rad * kk;
     if (x * x + y * y + z * z > lim * lim) { o.visible = false; hidden.push(o); }
   }
-  try { draw(); } finally { for (let i = hidden.length - 1; i >= 0; i--) hidden[i].visible = true; hidden.length = 0; skip.length = 0; }
+  CULL.active++;
+  try { draw(); } finally { CULL.active--; for (let i = hidden.length - 1; i >= 0; i--) hidden[i].visible = true; hidden.length = 0; skip.length = 0; }
 }

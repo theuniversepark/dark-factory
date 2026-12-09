@@ -3,7 +3,7 @@
 // GPU 시간은 따로 재지 않는다 — 프레임 간격(fps)이 CPU 합계보다 크게 길면 그 차이가 GPU·합성 대기
 export const PERF_SECTIONS = [
   ['sim', '시뮬레이션 진행'], ['anim', '3D 동작 갱신'], ['ui', '패널·UI 갱신'], ['ep', '에피소드 기록'], ['dash', '대시보드 패널'], ['rbcam', '로봇 카메라 창'], ['cctvp', 'CCTV 영상 창'],
-  ['matrix', '객체 위치 계산'], ['walls', '로봇 비전 전광판'], ['cctv', 'CCTV 전광판'], ['rec', '자동 녹화'],
+  ['matrix', '객체 위치 계산'], ['inst', '정지 부품 묶기'], ['walls', '로봇 비전 전광판'], ['cctv', 'CCTV 전광판'], ['rec', '자동 녹화'],
   ['main', '메인 화면 렌더'], ['labels', '라벨(CSS2D)'], ['etc', '기타'],
 ];
 const KEEP = 600;   // 최근 프레임 수 (60fps 기준 10초)
@@ -16,7 +16,7 @@ export class PerfMeter {
   }
   reset() { this.frames = []; this.cur = null; }
   toggle(v = !this.on) {
-    this.on = v; this.el.hidden = !v; this.reset();
+    this.on = v; this.el.hidden = !v; this.reset(); this.last = 0;   // 다시 켠 첫 프레임의 간격에 꺼져 있던 시간이 들어가지 않게
     const r = this.getRenderer(); if (r) r.info.autoReset = !v;   // 켜져 있으면 한 프레임 동안의 여러 렌더(보조 화면·후처리)를 모두 더한다
   }
   // 프레임 시작: 구간 기록을 새로 연다

@@ -49,6 +49,7 @@ import { EpcisStore, epcisEvent, epcisDocument } from './epcis.js';
 import { FLEET_RANGE, FLEET_NAMES, SHARED_SPACE_LIMIT, fleetAdvice, predictFleet, predictFleetCounts, ZONE_FLEETS, isAmrFleet } from './fleet.js';
 import { SEC_LAYERS, SEC_KPI, SEC_THREATS, SEC_LANES, SEC_STAGES, SEC_ACTORS } from './security.js';
 import { PerfMeter } from './perf.js';
+import { Instancer } from './instancer.js';
 import { Tori } from './tori.js';
 import { withCull } from './viewcull.js';
 import { DEFAULT_LINE, normalizeLine, cloneLine, zoneLine, isZone, ZONE_CELLS, ZONE_PRODUCTS, ZONE_MIXES, ZONE_NAME } from './line.js';
@@ -90,6 +91,7 @@ Object.assign(labelRenderer.domElement.style, { position: 'absolute', top: '0', 
 host.appendChild(labelRenderer.domElement);
 
 const scene = new THREE.Scene();
+const instancer = new Instancer(scene);   // 정지한 부품 묶어 그리기 (js/instancer.js)
 
 // ── 카메라: 3D 원근 ─────────────────
 const target = new THREE.Vector3(-1.5, 0, 0);   // 건물 가운데 (생산동 + 왼쪽 물류 확장동, 앞뒤로 유연생산 · 정밀조립 · 적응가공 3 Zone + 오른쪽 정밀검사Zone)
@@ -323,7 +325,7 @@ const SHADOW_MIN_R = 0.05;
 function trimShadows(root) {
   root.updateMatrixWorld();
   root.traverse((o) => {
-    if (!o.isMesh || !o.castShadow || !o.geometry) return;
+    if (!o.isMesh || o.userData.instanced || !o.castShadow || !o.geometry) return;   // 정지 부품 묶음(js/instancer.js)은 안의 부품마다 크기가 달라 여기서 따지지 않는다
     const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
     const e = o.matrixWorld.elements, k = Math.max(Math.hypot(e[0], e[1], e[2]), Math.hypot(e[4], e[5], e[6]), Math.hypot(e[8], e[9], e[10]));
     if ((g.boundingSphere?.radius ?? 1) * k < SHADOW_MIN_R) o.castShadow = false;
@@ -335,7 +337,7 @@ function trimShadows(root) {
 function setRender(style) {
   RENDER.style = style; document.body.dataset.render = style;
   if (!sim) return;
-  const prev = gpuRefs(scene);
+  const prev = gpuRefs(scene); instancer.reset();
   view.setup(sim, labelsOn, changedIds); view.selected = null; view.selectRobot(null);
   xzones.setup(sim, labelsOn); insp.setup(sim, xzones, labelsOn);
   camWall.setup(sim, view); for (const w of zoneWalls) w.setup(sim, view); cctvView.setup(sim, view); for (const b of cctvBoards) b.setup(sim);
@@ -344,6 +346,7 @@ function setRender(style) {
 
 function start(key) {
   const prev = sim ? gpuRefs(scene) : null;   // 전환 전 GPU 자원 (아래 releaseOrphans)
+  instancer.reset();
   epcisCollect();   // 이전 실행의 EPCIS 이벤트를 그 실행 기준 시계로 먼저 거둔다
   modeKey = key;
   sim = new Simulation(key, SEED, { line: currentLine });
@@ -1637,7 +1640,7 @@ function frame() {
   const rdt = Math.min(clock.getDelta(), 0.1);
   // 시뮬레이션은 0.1초 고정 간격으로만 진행한다 (헤드리스 테스트·디지털트윈과 같은 간격) — 프레임 시간으로 나눠 진행하면 화면 주사율에 따라 결과가 달라졌다
   // 남은 시간은 다음 프레임으로 넘기고, 그 사이 프레임은 화면 보간(js/stepinterp.js)으로 부드럽게 그린다
-  perf.begin();
+  perf.begin(); instancer.tick();
   if (running && !llm.holdSim) perf.run('sim', () => {
     stepAcc += rdt * speed;
     const n = Math.floor(stepAcc / SIM_DT + 1e-9);
@@ -1698,6 +1701,7 @@ function frame() {
       // 보조 화면(전광판·녹화)은 공장 전체를 여러 번 다시 그린다 — 객체 위치(행렬)는 이번 프레임에 한 번만 계산하고 그 값을 함께 쓴다
       // (그릴 때마다 3만 개 객체의 위치를 처음부터 다시 계산하던 것을 없앰. 메인 화면은 아래 composer.render에서 평소대로 다시 계산)
       perf.run('matrix', () => scene.updateMatrixWorld()); scene.matrixWorldAutoUpdate = false;
+      perf.run('inst', () => { instancer.sync(); instancer.scan(); });   // 움직인 부품은 풀고, 정지한 부품은 재질별로 묶는다
       camera.updateMatrixWorld(); wallFrustum.setFromProjectionMatrix(wallVP.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
       for (const w of [camWall, ...zoneWalls]) w.seen = !!w.screen && wallFrustum.intersectsObject(w.screen);   // 시야 밖 전광판은 덜 자주 그림 (robotcam.js)
       try {
@@ -2489,4 +2493,4 @@ fcBody.addEventListener('click', (e) => {
   const sf = e.target.closest('[data-sec-flow]'); if (sf) { secFlowSel = +sf.dataset.secFlow; renderFacosView(true); }
 });
 
-window.__twin = { perf, mainCull, shadowPace, auxPace, tori, epcisSt, epcisLocal, epcisQuery, insp, cctvBoards, zoneWalls, xzones, flyTo, primKey, setRender, RENDER, openGnb: (id) => openGnb(id), cctvRec, robotRec, cctvView, epRec, get sim() { return sim; }, get agent() { return agent; }, view, ui, hub, camWall, orchView, persp, ctlP, llm };
+window.__twin = { perf, mainCull, shadowPace, auxPace, instancer, tori, epcisSt, epcisLocal, epcisQuery, insp, cctvBoards, zoneWalls, xzones, flyTo, primKey, setRender, RENDER, openGnb: (id) => openGnb(id), cctvRec, robotRec, cctvView, epRec, get sim() { return sim; }, get agent() { return agent; }, view, ui, hub, camWall, orchView, persp, ctlP, llm };
