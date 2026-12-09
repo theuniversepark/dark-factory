@@ -499,7 +499,7 @@ export const VISION = [
 const MOUTH = { x: 0.164, y: 0.091, w: 0.112, open: 0.03,
   edge: {"ko":{"x0":0.0742,"dx":0.0039,"ys":[0.1191,0.1178,0.1152,0.1139,0.1133,0.112,0.1107,0.1094,0.1094,0.1094,0.1081,0.1061,0.1042,0.1029,0.1022,0.1016,0.1016,0.1016,0.1016,0.1009,0.1003,0.0996,0.0996,0.0996,0.0996,0.0996,0.0996,0.0996,0.0996,0.0996,0.1003,0.1009,0.1016,0.1016,0.1016,0.1022,0.1029,0.1035,0.1035,0.1035,0.1042,0.1061,0.1081,0.1094]},"en":{"x0":0.0586,"dx":0.0039,"ys":[0.1074,0.1074,0.1074,0.1061,0.1048,0.1035,0.1035,0.1035,0.1029,0.1016,0.1003,0.099,0.0983,0.0977,0.0977,0.0964,0.0951,0.0938,0.0931,0.0924,0.0918,0.0918,0.0918,0.0918,0.0911,0.0905,0.0898,0.0898,0.0898,0.0898,0.0892,0.0885,0.0879,0.0879,0.0879,0.0885,0.0892,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0905,0.0911,0.0918]}} };
 export const GREET_LEAD = 2;   // 환영 인사 녹음 맨 앞의 무음(초) — 스피커 · HDMI · 블루투스가 깨어나는 동안 첫 음절이 잘리지 않게 (tools/tori-voice.mjs가 붙인다)
-const GREET_CUE = { sort: 15.27, wait: 18 };
+const GREET_CUE = { sort: 15.27, wait: 6 };
 // 읽을 글: 말풍선 글자는 그대로 두고 소리만 고친다 — 약어 발음 · 붙은 낱말 띄우기 · 쉼(—는 마침표, 괄호 속 약어는 읽지 않음)
 const PRON = [[/Correlation\s*ID/gi, '코릴레이션 아이디'], [/피지컬\s*AI/g, '피지컬 에이아이'], [/Fac\s?OS/gi, '팩오에스'], [/AIOS/g, '에이아이오에스'], [/AI-ready/g, '에이아이 레디'], [/(?<![A-Za-z])AI(?![A-Za-z])/g, '에이아이'],
   [/VLA/g, '브이엘에이'], [/Outbox/gi, '아웃박스'], [/(?<![A-Za-z])FAC(?![A-Za-z])/g, '팩'], [/AMMR/g, '에이엠엠알'], [/(?<![A-Za-z])AMR(?![A-Za-z])/g, '에이엠알'], [/(?<![A-Za-z])SW(?![A-Za-z])/g, '소프트웨어'],
@@ -722,32 +722,37 @@ export class Tori {
   // ── 환영 인사 화면 연출 (GREET_CUE) ─────────────────
   greetShow() {
     const a = this.audio, sim = this.h.sim?.();
-    const cell = (id) => sim?.processing?.find((x) => x.id === id && !x.standby);
-    if (!a || this.h.mode?.() !== 'dark' || !sim?.carriers?.length || !cell('SORT') || !cell('DT_ASSY')) return;   // 피지컬AI 단계 · 정밀조립Zone AMR 라인일 때만
-    const where = (c) => { for (const cv of sim.conveyors) if (cv.items.some((e) => e.item.carrier === c)) return `${cv.from.id}>${cv.to.id}`; return sim.processing.find((st) => st.item?.carrier === c)?.id ?? null; };
-    const ORDER = ['SORT', 'SORT>DT_ASSY', 'DT_ASSY'];   // 부품분류셀에 있는 도어트림 AMR부터 (없으면 조립셀로 가는 중 · 조립 중인 AMR)
-    const rank = (c) => (c && sim.itemOfCarrier(c)?.product === 'doortrim' ? ORDER.indexOf(where(c)) : -1);
-    const pick = () => sim.carriers.map((c) => [rank(c), c]).filter(([k]) => k >= 0).sort((x, y) => x[0] - y[0])[0]?.[1] ?? null;
-    const show = this.greetS = { a, cam0: this.h.camGet?.(), phase: 0, bot: null, n: 0, t1: 0, panel: false }; document.body.classList.add('tori-greetshow');
-    const popup = (c) => { if (c && c !== show.bot) { show.bot = c; this.h.openPanel?.({ kind: 'robot', id: c.id }); show.panel = true; } };   // 그 AMR의 로봇 정보 창 (실시간 카메라 영상)
+    if (!a || this.h.mode?.() !== 'dark' || !sim?.carriers?.length || !sim.processing?.some((x) => x.id === 'SORT' && !x.standby)) return;   // 피지컬AI 단계 · 정밀조립Zone AMR 라인일 때만
+    const LOAD = sim.stations[0].id, NEAR = 4;   // 자재 투입 로봇셀 (투입구) · 셀 앞 이 거리(m) 안이면 「진입 중」
+    // AMR이 들어가 있거나 들어가는 중인 셀 (셀 사이를 달리는 중이면 cell 없이 to만)
+    const spot = (c) => {
+      if (!c) return null;
+      if (c.state === 'docking' || c.state === 'atSrc') return { cell: LOAD };
+      const st = sim.processing.find((x) => x.item?.carrier === c); if (st) return { cell: st.id };
+      for (const cv of sim.conveyors) { const e = cv.items.find((k) => k.item.carrier === c); if (e) return cv.len - e.s <= NEAR ? { cell: cv.to.id } : e.s <= NEAR && cv.from.id === LOAD ? { cell: LOAD } : { to: cv.to.id }; }
+      return null;
+    };
+    // 시작 순서: 자재 투입 로봇셀 → 부품분류셀 → 부품분류셀로 가는 중 → 그 밖의 셀
+    const rank = (c) => { const p = spot(c); return !p ? -1 : p.cell === LOAD ? 0 : p.cell === 'SORT' ? 1 : p.to === 'SORT' ? 2 : p.cell ? 3 : 4; };
+    const pick = () => sim.carriers.map((c) => [rank(c), c]).filter(([k]) => k >= 0).sort((x, y) => x[0] - y[0])[0] ?? [-1, null];
+    const show = this.greetS = { a, phase: 0, bot: null, cell: null, n: 0, at: 0, panel: false }; document.body.classList.add('tori-greetshow');
+    const popup = (c) => { if (c && c !== show.bot) { show.bot = c; show.cell = null; this.h.openPanel?.({ kind: 'robot', id: c.id }); show.panel = true; } };   // 그 AMR의 로봇 정보 창 (실시간 카메라 영상)
     show.t = setInterval(() => {
       if (this.greetS !== show || this.audio !== a) return;
-      const t = a.currentTime, c = pick(), kb = rank(show.bot), at = t - show.t1; show.n++;
-      // 시작: 「지금 보시는 화면은」 뒤, 도어트림 AMR이 부품분류셀에 들어와 있을 때 (없으면 GREET_CUE.wait초까지 기다렸다가 있는 AMR로)
-      if (show.phase === 0 && t >= GREET_CUE.sort && ((c && rank(c) === 0) || t >= GREET_CUE.sort + GREET_CUE.wait)) { show.phase = 1; show.t1 = t; popup(c); this.h.camTo?.({ station: 'SORT', d: 10, ms: 1600 }); return; }
-      if (show.phase === 1 && kb < 0) popup(c);
-      if (show.phase === 1 && at >= 3 && (kb !== 0 || at >= 10)) show.phase = 2;   // 부품분류셀 클로즈업 3초 이상 — AMR이 떠나면(늦어도 10초) 물러나 따라간다
-      if (show.phase === 2) {
-        if (kb === 2 || kb < 0 || at >= 22) { show.phase = 3; this.h.camTo?.({ station: 'DT_ASSY', d: 8, ms: 1800 }); }
-        else if (show.n % 4 === 0) this.h.camTo?.({ x: show.bot.x + 2.5, z: show.bot.z, d: 15, ms: 1000 });   // 조금 물러나 AMR을 따라감 (가는 쪽을 조금 앞서 봐서 AMR이 화면 왼쪽 — 오른쪽 아래 주리에 가리지 않게)
-      }
-      if (show.phase === 3 && kb !== 2) popup(sim.carriers.find((k) => rank(k) === 2));   // 조립을 마친 AMR이 떠나면 지금 조립 중인 AMR의 창으로
+      const t = a.currentTime; show.n++;
+      // 시작: 「지금 보시는 화면은」 뒤, AMR이 자재 투입 로봇셀이나 부품분류셀에 들어와 있을 때 (없으면 GREET_CUE.wait초까지 기다렸다가 AMR이 있는 다른 셀로)
+      if (show.phase === 0) { const [k, c] = pick(); if (t < GREET_CUE.sort || !c || (k > 1 && t < GREET_CUE.sort + GREET_CUE.wait)) return; show.phase = 1; popup(c); }
+      let p = spot(show.bot);
+      if (!p) { popup(pick()[1]); p = spot(show.bot); if (!p) return; }   // 보던 AMR이 라인을 떠나면 다음 AMR로
+      if (p.cell) {   // 셀에 들어가는 중 · 들어가 있음: 그 셀을 확대 (셀이 바뀔 때 한 번)
+        if (p.cell !== show.cell && t - show.at >= 3) { show.cell = p.cell; show.at = t; this.h.camTo?.({ station: p.cell, d: p.cell === LOAD ? 11 : p.cell === 'SORT' ? 10 : 8, ms: 1600 }); }
+      } else if (t - show.at >= 3 && show.n % 4 === 0) { show.cell = null; this.h.camTo?.({ x: show.bot.x + 2.5, z: show.bot.z, d: 15, ms: 1000 }); }   // 다음 셀로 가는 동안: 조금 물러나 AMR을 따라감 (가는 쪽을 조금 앞서 봐서 AMR이 화면 왼쪽 — 오른쪽 아래 주리에 가리지 않게)
     }, 250);
   }
   greetEnd() {
     const show = this.greetS; if (!show) return; this.greetS = null; clearInterval(show.t); document.body.classList.remove('tori-greetshow');
     if (show.panel) this.h.closePanels?.();
-    if (show.phase > 0 && show.cam0) this.h.camSet?.(show.cam0);   // 인사 전 시점으로
+    if (show.phase > 0) this.h.flyTo?.('all');   // 인사가 끝나면 물러나 공장 전체를
   }
 
   speak(text) {
