@@ -2769,8 +2769,17 @@ const VZ = (bk(-9) + fr(9)) / 2, VL = fr(9) - bk(-9) + 2.6;
     const idle = sim.idleLinks.map((l) => ({ from: l.from, to: l.to, path: l.path, idle: true }));
     for (const c of [...sim.conveyors, ...idle]) {
       if (sim.useAMR) { this.buildGuide(c); continue; }
-      const startTrim = c.from.type === 'source' ? 1.8 : 2.1, endTrim = c.to.type === 'sink' ? -0.2 : 0.1;
-      const pts = trimPath(c.path, startTrim, endTrim);
+      const startTrim = c.from.type === 'source' ? 1.8 : 2.1;
+      let endTrim = c.to.type === 'sink' ? -0.2 : 0.1, path = c.path, openSide = 0;   // openSide: 합류하는 마지막 구간에서 옆 가드를 뺄 쪽 (두 줄이 만나는 안쪽)
+      // 정밀조립Zone 경로는 셀 앞 대기 자리(셀 중심 3.3m · 합류 4m 앞)에서 끝난다 — 컨베이어는 거기서 셀 바닥 벨트 끝까지 이어 준다 (대상물이 들어가는 길 그대로: 합류 차로는 셀 중앙 쪽으로 비스듬히)
+      if (sim.zone) {
+        const e = path[path.length - 1], half = c.to.type === 'sink' ? 1.8 : 2.1, d = c.to.x - e.x;
+        if (d > half + 0.05) {
+          if (Math.abs(e.z - c.to.z) < 0.01) endTrim = -(d - half);
+          else { path = [...path, { x: c.to.x - half, z: e.z + (c.to.z - e.z) * (d - half) / d }]; endTrim = 0; openSide = Math.sign(c.to.z - e.z); }
+        }
+      }
+      const pts = trimPath(path, startTrim, endTrim);
       const g = new THREE.Group();
       for (let i = 1; i < pts.length; i++) {
         const a = pts[i - 1], b = pts[i];
@@ -2785,7 +2794,7 @@ const VZ = (bk(-9) + fr(9)) / 2, VL = fr(9) - bk(-9) + 2.6;
         const tex = BELT_TEX.clone(); tex.repeat.set(len / 0.5, 1); tex.needsUpdate = true;
         const beltMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8, color: c.idle ? 0x777777 : 0xffffff });
         put(box(len, 0.1, 1.0, [MAT.dark, MAT.dark, beltMat, MAT.dark, MAT.dark, MAT.dark]), 0, BELT_Y - 0.05, 0, seg);
-        for (const sd of [-1, 1]) put(box(len, 0.12, 0.08, MAT.steel), 0, BELT_Y + 0.02, sd * 0.56, seg);
+        for (const sd of [-1, 1]) if (!(openSide === sd && i === pts.length - 1)) put(box(len, 0.12, 0.08, MAT.steel), 0, BELT_Y + 0.02, sd * 0.56, seg);
         for (let x = -len / 2 + 0.4; x <= len / 2 - 0.3; x += 1.6) for (const sd of [-1, 1]) put(box(0.08, BELT_Y - 0.1, 0.08, MAT.dark), x, (BELT_Y - 0.1) / 2, sd * 0.45, seg);
         if (!c.idle) this.conveyorTex.push(tex);
         g.add(seg);
