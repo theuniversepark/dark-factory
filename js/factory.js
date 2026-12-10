@@ -2701,7 +2701,7 @@ const VZ = (bk(-9) + fr(9)) / 2, VL = fr(9) - bk(-9) + 2.6;
     if (this.zoneDeco) { this.root.remove(this.zoneDeco); this.zoneDeco = null; }
     this.dyn.clear();
     this.itemMeshes.clear(); this.itemPool = []; this.flyers = []; this.packets = [];
-    this.stationViews = []; this.conveyorTex = []; this.convGroups = [];
+    this.stationViews = []; this.conveyorTex = []; this.cellBelts = []; this.convGroups = [];
     while (this.iot.children.length) this.iot.remove(this.iot.children[0]);
 
     for (const st of [...sim.stations, ...sim.standby]) {
@@ -2710,7 +2710,7 @@ const VZ = (bk(-9) + fr(9)) / 2, VL = fr(9) - bk(-9) + 2.6;
       st.zoneLine = sim.zone;   // 정밀조립Zone 배치 표시 (st.zone은 시뮬레이션의 Zone 키라 덮어쓰지 않는다 — 덮어쓰면 정밀조립 셀이 자기 정비 인력을 못 받는다)
       st.vla = mode === 'dark';   // 피지컬AI: 카메라 기반 VLA로 선반에서 부품을 집어 조립·체결
       if (sim.useAMR) cellBase(g, st.type === 'source' || st.type === 'sink' ? 3.6 : 4.6);
-      else this.conveyorTex.push(stationBase(g, st.type === 'source' || st.type === 'sink' ? 3.6 : 4.2, mode === 'traditional' ? 3.6 : 1.5).map);   // 자동화(컨베이어 + 셀 로봇): 바닥 받침을 벨트 폭만큼만 — 로봇 받침대·베이스가 받침판에 묻히지 않게
+      else this.cellBelts.push({ st, tex: stationBase(g, st.type === 'source' || st.type === 'sink' ? 3.6 : 4.2, mode === 'traditional' ? 3.6 : 1.5).map });   // 자동화(컨베이어 + 셀 로봇): 바닥 받침을 벨트 폭만큼만 — 로봇 받침대·베이스가 받침판에 묻히지 않게
       const parts = BUILDERS[st.type](g, st, sim);
       const { group: robotGroup, robots, racks } = placeRobots(g, st, sim);
       parts.robots = robots; parts.racks = racks; parts.fenceDoor = robotGroup.getObjectByName('InterlockDoor') ?? null;
@@ -3099,6 +3099,13 @@ const VZ = (bk(-9) + fr(9)) / 2, VL = fr(9) - bk(-9) + 2.6;
     for (const [id, g] of this.itemMeshes) if (!seen.has(id)) { g.visible = false; this.itemPool.push(g); this.itemMeshes.delete(id); this.kitTaken?.delete(id); }
   }
 
+  // 셀 안쪽 벨트를 세울 때인가: 공정 셀은 대상물이 셀 중앙까지 다 들어온 뒤부터 나갈 때까지 · 적재장은 대상물이 가운데 정지 구간에 서서 집히기를 기다리는 동안
+  cellBeltStopped(st) {
+    const sim = this.sim;
+    if (st.type === 'sink') return st.ins.some((c) => (c.items[0]?.item.enterT ?? 0) >= SINK_PICK.enter);
+    return !!st.item && sim.entryK(st) >= 1;
+  }
+
   // ── 이벤트 연출 ─────────────────────────────
   handleEvents() {
     const ev = this.sim.events; this.sim.events = [];
@@ -3127,6 +3134,8 @@ const VZ = (bk(-9) + fr(9)) / 2, VL = fr(9) - bk(-9) + 2.6;
     // 컨베이어 벨트 스크롤
     const beltMove = simRunning ? (1.1 * rdt * simSpeed) / 0.5 : 0;
     for (const tex of this.conveyorTex) tex.offset.x = (tex.offset.x - beltMove) % 1;
+    // 셀 안쪽 벨트: 대상물이 셀 중앙에 도착해 서 있는 동안(작업 중 · 작업을 마치고 나가기를 기다리는 중)은 그 셀 벨트만 멈춘다 — 다른 셀과 셀 밖 구간은 계속 흐른다
+    for (const b of this.cellBelts ?? []) if (!this.cellBeltStopped(b.st)) b.tex.offset.x = (b.tex.offset.x - beltMove) % 1;
 
     const dts = simRunning ? rdt * simSpeed : 0;
     for (const sv of this.stationViews) this.animateStation(sv, t, rdt, dts);
