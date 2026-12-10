@@ -17,6 +17,10 @@ console.log('== 지도');
   let hit = 0, len = 0; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.z - a.z); len += L; for (let t = 0; t <= L; t += 0.05) if (inRect(box, a.x + (b.x - a.x) * t / L, a.z + (b.z - a.z) * t / L, 0.15)) hit++; }
   check('돌아가는 길: 설비를 지나지 않고 많이 돌지 않는다', !!P && hit === 0 && len < 16, `꺾는 점 ${P?.length} · ${len.toFixed(1)}m`);
   check('가장 가까운 빈 자리', (() => { const q = W.nearest({ x: 0, z: 0 }, 3.5, (x, z) => W.roomy(x, z)); return !!q && !inRect(box, q.x, q.z, 0.8) && Math.hypot(q.x, q.z) < 2.6; })());
+  // 사족보행(wide): 설비에서 0.6m 넘게 떨어진 칸으로만 돌아간다
+  const Q = W.plan({ x: -6, z: 0 }, { x: 6, z: 0 }, true), qp = [{ x: -6, z: 0 }, ...(Q ?? []), { x: 6, z: 0 }]; let qhit = 0;
+  for (let i = 1; i < qp.length; i++) { const a = qp[i - 1], b = qp[i], L = Math.hypot(b.x - a.x, b.z - a.z); for (let t = 0; t <= L; t += 0.05) if (inRect(box, a.x + (b.x - a.x) * t / L, a.z + (b.z - a.z) * t / L, 0.4)) qhit++; }
+  check('사족보행 길: 설비에서 0.4m 안으로 들어오지 않는다 · 넓게 본 직선 검사', !!Q && qhit === 0 && W.crossing({ x: -6, z: 1.6 }, { x: 6, z: 1.6 }) === 0 && W.crossing({ x: -6, z: 1.6 }, { x: 6, z: 1.6 }, 1.2, 1.2, 0.5) > 3);
   const wall = mk([{ x0: -8, x1: 8, z0: -8, z1: -7.6 }, { x0: -8, x1: 8, z0: 7.6, z1: 8 }, { x0: -8, x1: -7.6, z0: -8, z1: 8 }, { x0: 7.6, x1: 8, z0: -8, z1: 8 }]);
   check('사방이 막힌 곳은 길 없음(null) — 원래 길 그대로', wall.plan({ x: 0, z: 0 }, { x: 20, z: 0 }) === null); }
 

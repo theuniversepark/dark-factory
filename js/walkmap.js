@@ -4,7 +4,7 @@
 //    현장 이벤트를 피해 돌아갈 때처럼 그때그때 만든 직선 구간이 설비를 지나는 경우만 잡는다
 //  · 지도는 화면(Three.js 장면)에서 만든다 — 화면 없는 실행(테스트 · 디지털트윈 예측)에는 지도가 없고 동작도 그대로다
 // 격자: H m · occ = 몸이 닿는 높이(Y0 ~ Y1)에 형상이 있는 칸 · near = 그 주변 PAD m (몸 반지름) 안
-const H = 0.2, Y0 = 0.11, Y1 = 1.7, PAD = 0.3, PAD2 = 0.9;
+const H = 0.2, Y0 = 0.11, Y1 = 1.7, PAD = 0.3, PADW = 0.6, PAD2 = 0.9;   // PADW: 몸이 긴 사족보행이 지나갈 때 두는 여유
 
 export class WalkMap {
   constructor(x0, z0, w, h) { this.x0 = x0; this.z0 = z0; this.w = w; this.h = h; this.occ = new Uint8Array(w * h); this.near = new Uint8Array(w * h); }
@@ -22,25 +22,26 @@ export class WalkMap {
       for (let dj = -r2; dj <= r2; dj++) for (let di = -r2; di <= r2; di++) {
         const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= w || b >= h) continue;
         const d = Math.hypot(di, dj) * H, k = b * w + a;
-        if (d <= PAD) near[k] = 1; else if (d <= PAD2 && near[k] !== 1) near[k] = 2;
+        if (d <= PAD) near[k] = 1; else if (d <= PADW) { if (near[k] !== 1) near[k] = 3; } else if (d <= PAD2 && !near[k]) near[k] = 2;
       }
     }
     return this;
   }
-  free(x, z) { const v = this.at(this.near, x, z); return v !== 1; }   // 걸어 지나갈 수 있는 칸 (PAD 밖)
+  free(x, z) { const v = this.at(this.near, x, z); return v !== 1; }
+  open(x, z) { const v = this.at(this.near, x, z); return v === 0 || v === 2; }   // 사족보행이 지나갈 수 있는 칸 (PADW 밖)   // 걸어 지나갈 수 있는 칸 (PAD 밖)
   // a → b 직선이 설비 몸통을 지나는 길이(m). 양 끝 ex m 안은 보지 않는다 (정비 자리 · 도크처럼 설비에 붙은 출발 · 도착 자리)
-  crossing(a, b, exA = 1.2, exB = exA) {
+  crossing(a, b, exA = 1.2, exB = exA, lat = 0.3) {
     const L = Math.hypot(b.x - a.x, b.z - a.z); if (L < exA + exB + 0.15) return 0;
     const ux = (b.x - a.x) / L, uz = (b.z - a.z) / L; let bad = 0;
     for (let t = exA; t <= L - exB; t += 0.15) {
       const x = a.x + ux * t, z = a.z + uz * t;
-      if (this.solid(x, z) || this.solid(x - uz * 0.3, z + ux * 0.3) || this.solid(x + uz * 0.3, z - ux * 0.3)) bad += 0.15;
+      if (this.solid(x, z) || this.solid(x - uz * lat, z + ux * lat) || this.solid(x + uz * lat, z - ux * lat) || lat > 0.4 && (this.solid(x - uz * lat / 2, z + ux * lat / 2) || this.solid(x + uz * lat / 2, z - ux * lat / 2))) bad += 0.15;
     }
     return bad;
   }
-  clear(a, b) {   // a → b 직선이 모두 걸을 수 있는 칸인가 (꺾는 점 줄이기용)
+  clear(a, b, wide = false) {   // a → b 직선이 모두 걸을 수 있는 칸인가 (꺾는 점 줄이기용)
     const L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(L / (H * 0.5)));
-    for (let k = 0; k <= n; k++) if (!this.free(a.x + (b.x - a.x) * k / n, a.z + (b.z - a.z) * k / n)) return false;
+    for (let k = 0; k <= n; k++) { const x = a.x + (b.x - a.x) * k / n, z = a.z + (b.z - a.z) * k / n; if (wide ? !this.open(x, z) : !this.free(x, z)) return false; }
     return true;
   }
   // p에서 가장 가까운 조건(ok)에 맞는 칸 가운데 (r m 안) — 없으면 null
@@ -54,10 +55,10 @@ export class WalkMap {
     return best;
   }
   // 설비를 돌아가는 길 (A* · 8방향 · 모서리를 스치지 않게) — a → b 사이에 넣을 꺾는 점들. 길이 없으면 null
-  plan(a, b) {
-    const s = this.nearest(a, 2.5), g = this.nearest(b, 2.5); if (!s || !g) return null;
+  plan(a, b, wide = false) {   // wide: 사족보행 — 설비에서 PADW 넘게 떨어진 칸으로만
+    const okc = wide ? (x, z) => this.open(x, z) : (x, z) => this.free(x, z), s = this.nearest(a, 2.5, okc), g = this.nearest(b, 2.5, okc); if (!s || !g) return null;
     const M = 14, i0 = Math.max(0, this.ix(Math.min(s.x, g.x) - M)), i1 = Math.min(this.w - 1, this.ix(Math.max(s.x, g.x) + M)), j0 = Math.max(0, this.iz(Math.min(s.z, g.z) - M)), j1 = Math.min(this.h - 1, this.iz(Math.max(s.z, g.z) + M));
-    const W = i1 - i0 + 1, Hh = j1 - j0 + 1, N = W * Hh, id = (i, j) => (j - j0) * W + (i - i0), fr = (i, j) => i >= i0 && i <= i1 && j >= j0 && j <= j1 && this.near[j * this.w + i] !== 1;
+    const W = i1 - i0 + 1, Hh = j1 - j0 + 1, N = W * Hh, id = (i, j) => (j - j0) * W + (i - i0), fr = (i, j) => i >= i0 && i <= i1 && j >= j0 && j <= j1 && (wide ? this.near[j * this.w + i] % 2 === 0 : this.near[j * this.w + i] !== 1);
     const si = this.ix(s.x), sj = this.iz(s.z), gi = this.ix(g.x), gj = this.iz(g.z); if (!fr(si, sj) || !fr(gi, gj)) return null;
     const dist = new Float32Array(N).fill(Infinity), prev = new Int32Array(N).fill(-1), heap = [];
     const push = (k, f) => { heap.push([f, k]); let c = heap.length - 1; while (c > 0) { const p = (c - 1) >> 1; if (heap[p][0] <= heap[c][0]) break; [heap[p], heap[c]] = [heap[c], heap[p]]; c = p; } };
@@ -80,7 +81,7 @@ export class WalkMap {
     cells.reverse();
     // 꺾는 점 줄이기: 보이는 가장 먼 칸으로 곧게
     const out = []; let c = 0;
-    while (c < cells.length - 1) { let n = cells.length - 1; while (n > c + 1 && !this.clear(cells[c], cells[n])) n--; out.push(cells[n]); c = n; }
+    while (c < cells.length - 1) { let n = cells.length - 1; while (n > c + 1 && !this.clear(cells[c], cells[n], wide)) n--; out.push(cells[n]); c = n; }
     return out;
   }
 }

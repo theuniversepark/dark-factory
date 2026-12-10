@@ -405,8 +405,9 @@ export class Mover {
     }
     // 설비에 붙은 자리(정비 자리 · 도크 · 선반 앞)에서 나오거나 그런 자리로 들어가는 끝 1.2m는 보지 않는다 — 빈 곳에서 빈 곳으로 가는 구간은 끝 0.4m만 뺀다
     const here = { x: this.x, z: this.z }, last = this.path.length === 1;
-    if (W.crossing(here, p, W.tight(here.x, here.z) ? 1.2 : 0.4, last || W.tight(p.x, p.z) ? 1.2 : 0.4) < 0.3) return null;
-    const alt = W.plan(here, p); if (!alt) return null;
+    const wide = this.kind === 'quadruped';   // 사족보행은 몸이 길어 더 넓게 본다
+    if (W.crossing(here, p, W.tight(here.x, here.z) ? 1.2 : 0.4, last || W.tight(p.x, p.z) ? 1.2 : 0.4, wide ? 0.5 : 0.3) < 0.3) return null;
+    const alt = (wide ? W.plan(here, p, true) : null) ?? W.plan(here, p); if (!alt) return null;
     if (alt.length && Math.hypot(alt[alt.length - 1].x - p.x, alt[alt.length - 1].z - p.z) < 0.35) alt.pop();
     this.walkFixes = (this.walkFixes ?? 0) + 1;
     return alt.map((q) => ({ x: q.x, z: q.z, wm: true, ...(p.detour ? { detour: true } : {}) }));
@@ -1974,7 +1975,7 @@ export class Simulation {
     } else if (E.response === 'inspect') {
       const q = this.quads.filter((k) => (k.zone ?? 'main') === zoneAt(ev.x, ev.z, 0)).sort((a, b) => Math.hypot(a.x - ev.x, a.z - ev.z) - Math.hypot(b.x - ev.x, b.z - ev.z))[0];
       if (q) {
-        q.setTask(`${E.task} → ${near.name} 부근`, [{ go: loc }, { do: () => { q.scanning = near; o.step(inc, 'exec', 'act', `${q.id} 현장 도착 · 열화상·가스 센서 점검`); } }, { wait: 6, done: () => {
+        q.setTask(`${E.task} → ${near.name} 부근`, [{ go: loc, soft: true }, { do: () => { q.scanning = near; o.step(inc, 'exec', 'act', `${q.id} 현장 도착 · 열화상·가스 센서 점검`); } }, { wait: 6, done: () => {
           q.scanning = null; ev.cleared = true; ev.tClear = this.time;
           this.log('ok', `${E.label} 확인 — 이상 없음`, { obs: `${q.id} 열화상·가스 센서 점검: 발열·연소 흔적 없음 (스팀 오인 추정)`, act: '알람 해제' });
           o.step(inc, 'exec', 'act', '점검 결과: 발열·연소 흔적 없음 (스팀 오인)');
@@ -2247,17 +2248,26 @@ export class Simulation {
     if (dt <= 0) return;
     let rem = (E.phase === 'chase' || gap() > 8 ? ESCORT_V : 1.2) * dt, moved = false, fwd = false;   // 따라잡는 동안은 2.5m/s
     while (rem > 1e-4 && gap() > ESCORT_GAP) {
-      const tgt = E.pre?.length ? E.pre[0] : E.j < W.k ? W.pts[E.j] : { x: ev.x, z: ev.z };
+      const base = E.pre?.length ? E.pre[0] : E.j < W.k ? W.pts[E.j] : { x: ev.x, z: ev.z }, WM = this.walkmap; let tgt = base;
+      // 진입자가 지나간 길 · 진입자 쪽 직선이 설비를 지나면 설비를 돌아서 따라간다 (보행 가능 지도)
+      if (WM) {
+        const key = `${Math.round(base.x * 2)},${Math.round(base.z * 2)}`;
+        if (E.altKey !== key) { E.altKey = key; E.alt = WM.crossing(q, base, 0.2, 0.2, 0.5) >= 0.3 ? WM.plan(q, base, true) ?? WM.plan(q, base) ?? [] : []; }
+        while (E.alt.length && Math.hypot(E.alt[0].x - q.x, E.alt[0].z - q.z) < 0.05) E.alt.shift();
+        if (E.alt.length) tgt = E.alt[0];
+      }
       const dx = tgt.x - q.x, dz = tgt.z - q.z, d = Math.hypot(dx, dz);
       if (d < 1e-3) { if (E.pre?.length) { E.pre.shift(); continue; } if (E.j < W.k) { E.j++; continue; } break; }
       const st = Math.min(rem, d, gap() - ESCORT_GAP); if (st <= 1e-4) break;
+      // 바로 앞에 다른 이동체가 있으면 기다린다 (가까워지는 방향일 때만 — 겹친 채 서 있지 않게 멀어지는 걸음은 그대로)
+      { const nx = q.x + (dx / d) * st, nz = q.z + (dz / d) * st; if (this.movers.some((o) => { if (o === q) return false; const r = moverRadius(o) + moverRadius(q) + 0.15, d1 = Math.hypot(o.x - nx, o.z - nz); return d1 < r && d1 < Math.hypot(o.x - q.x, o.z - q.z); })) break; }
       q.x += (dx / d) * st; q.z += (dz / d) * st; q.heading = Math.atan2(dx, dz); q.dist += st; rem -= st; moved = true; fwd = true;
-      if (st >= d - 1e-6) { if (E.pre?.length) E.pre.shift(); else if (E.j < W.k) E.j++; }
+      if (tgt === base && st >= d - 1e-6) { if (E.pre?.length) E.pre.shift(); else if (E.j < W.k) E.j++; }
     }
     // 진입자가 4m 안으로 다가오면(처음부터 가까이 있었을 때 등) 반대쪽으로 물러선다 — 셀 · 건물 밖 · 확장 Zone으로는 물러서지 않는다
     if (!moved && gap() < ESCORT_GAP - 0.05) {
       const g0 = gap(), ux = (q.x - ev.x) / (g0 || 1), uz = (q.z - ev.z) / (g0 || 1), stp = Math.min(1.2 * dt, ESCORT_GAP - g0);
-      const free = (x, z) => x > -50.2 && x < BUILDING.x1 - 1.2 && z > BUILDING.z0 + 1 && z < BUILDING.z1 - 1 && !inExtraZone({ x, z }) && !this.stations.some((st) => Math.abs(x - st.x) < 2.4 && Math.abs(z - (st.z ?? 0)) < 2.4);
+      const free = (x, z) => x > -50.2 && x < BUILDING.x1 - 1.2 && z > BUILDING.z0 + 1 && z < BUILDING.z1 - 1 && !inExtraZone({ x, z }) && !this.stations.some((st) => Math.abs(x - st.x) < 2.4 && Math.abs(z - (st.z ?? 0)) < 2.4) && (this.walkmap?.open(x, z) ?? true);
       for (const da of [0, 0.4, -0.4, 0.8, -0.8]) {
         const c = Math.cos(da), sn = Math.sin(da), vx = ux * c - uz * sn, vz = ux * sn + uz * c, nx = q.x + vx * stp, nz = q.z + vz * stp;
         if (!free(nx, nz)) continue;
