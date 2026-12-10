@@ -12,14 +12,14 @@ const timer = setTimeout(() => { console.error('TIMEOUT'); app.exit(1); }, (SECS
 
 // 페이지 안에서 도는 점검 (window.__twin)
 const AUDIT = (secs) => `(async()=>{const THREE=await import('three');const t=window.__twin,v=t.view;
-const reg=new Map(),R=(o,cls,label)=>{if(o&&!reg.has(o))reg.set(o,{cls,label});};
+const reg=new Map(),R=(o,cls,label)=>{if(o&&!reg.has(o))reg.set(o,{cls,label});};const MV=new Map();
 const zonesAll=()=>[...t.xzones.zones,t.insp];
 const regAll=()=>{reg.clear();
  for(const sv of v.stationViews){(sv.parts.robots||[]).forEach((r,i)=>R(r.root,'robot',sv.st.id+'#'+i));Object.entries(sv.parts.arms||{}).forEach(([k,a])=>R(a.arm?.root,'robot',sv.st.id+'.'+k));(sv.parts.spsPickers||[]).forEach((r,k)=>R(r.root,'robot',sv.st.id+'.K'+(k+1)));}
  for(const sv of v.stationViews)if(sv.parts.loader)R(sv.parts.loader.r.root,'robot',sv.st.id+'.loader');for(const z of t.xzones.zones)if(z.src?.port?.loader)R(z.src.port.loader.r.root,'robot',z.Z.key+'/SRC.loader');
  for(const z of zonesAll()){const zk=z.Z?.key??'insp';for(const c of z.order)c.robots.forEach((r,i)=>R(r.root,'robot',zk+'/'+c.id+'#'+i));
   Object.values(z.pack??{}).forEach((p,i)=>p.arm&&R(p.arm.root,'robot',zk+'/PACK#'+i));z.carriers.forEach(c=>R(c.g,'mover',zk+'/'+c.id));}
- for(const k of ['vehicleViews','carrierViews','techViews','helperViews','quadViews','workerViews'])for(const vv of v[k]??[])R(vv.g,'mover',vv.v.id);
+ for(const k of ['vehicleViews','carrierViews','techViews','helperViews','quadViews','workerViews'])for(const vv of v[k]??[]){R(vv.g,'mover',vv.v.id);MV.set(vv.v.id,vv.v);}
  v.dyn.children.forEach(g=>{if(g.userData?.amr)R(g,g.userData.amr.visible?'mover':'belt',(g.userData.amr.visible?'AMR':'컨베이어')+'(대상물 '+(g.userData.itemId??'?')+')');});
  for(const sv of v.stationViews)R(sv.group,'fac',sv.st.id);
  for(const z of zonesAll())for(const c of z.order)R(c.g,'fac',(z.Z?.key??'insp')+'/'+c.id);};
@@ -49,7 +49,7 @@ const near=(G,a,f)=>{const seen=new Set();for(let x=Math.floor(a.B.min[0]);x<=Ma
 const ovl=(A,B)=>A.min[0]<B.max[0]&&A.max[0]>B.min[0]&&A.min[1]<B.max[1]&&A.max[1]>B.min[1]&&A.min[2]<B.max[2]&&A.max[2]>B.min[2];
 const TOOL=/ToolFlange|ToolTCP|J6_Origin|J5_Origin|WristCamera|Gripper|Finger|tool_left|tool_right|EE_|[LR]_J[67]/;   // RB-Y1 양팔 그리퍼 포함   // 손목·툴 — 집는 대상과의 접촉은 작업 접촉
 const WORK=/Workpiece|Jig|Pin_|Eaxle|Hblock|Rcover|Hood|Door_|Machined|P_[A-Z]|Bin|Fixture|Chuck|Platter|TSlot/;   // 집는 대상·지그·부품
-const hits=new Map(),add=(key,info,pen)=>{info={...info,t:+(window.__twin.sim?.time??0).toFixed(1)};const h=hits.get(key);if(!h)hits.set(key,{...info,max:pen,n:1});else{h.n++;if(pen>h.max)Object.assign(h,info,{max:pen});}};
+const hits=new Map(),add=(key,info,pen)=>{info={...info,t:+(window.__twin.sim?.time??0).toFixed(1),who:key.split(' | ').slice(1).map(l=>{for(const [id,m] of MV)if(l===id||l.startsWith(id+' '))return id+': '+(m.task??'-')+' @'+m.x.toFixed(2)+','+m.z.toFixed(2)+(m.moving?' 이동':' 정지')+' → '+(m.path??[]).slice(0,3).map(q=>q.x.toFixed(1)+','+q.z.toFixed(1)+(q.detour?'d':'')).join(' ');return null;}).filter(Boolean)};const h=hits.get(key);if(!h)hits.set(key,{...info,max:pen,n:1});else{h.n++;if(pen>h.max)Object.assign(h,info,{max:pen});}};
 const P3=(c)=>[+c.x.toFixed(2),+c.y.toFixed(2),+c.z.toFixed(2)];
 let n=0,fac=[],G=null,dynM=[],joints=[];const T0=performance.now();document.querySelector('[data-speed="3"]')?.click();
 while(performance.now()-T0<${secs}*1000){await new Promise(r=>setTimeout(r,40));
@@ -83,9 +83,11 @@ app.whenReady().then(async () => {
     await w.loadURL(`http://127.0.0.1:${port}`); const js = (c) => w.webContents.executeJavaScript(c);
     for (let k = 0; k < 90; k++) { if (await js('!!window.__twin?.RENDER.loaded')) break; await wait(500); }
     if (!await js('!!window.__twin?.RENDER.loaded')) throw Error('Blender assets not loaded');
+    await wait(2500); await js('window.__twin.tori?.close?.()');   // 첫 방문 둘러보기(주리 자동 안내)를 닫는다 — 안내가 진행되면서 단계를 피지컬AI로 바꿔 다른 단계 점검이 섞인다
+    await js('window.__twin.instancer.on=false');   // 정지 부품 묶어 그리기(js/instancer.js)를 끈다 — 묶음(BatchedMesh)은 구역 전체가 상자 하나로 잡혀 모두 간섭으로 나온다
     const report = [];
     for (const mode of (process.env.COLLIDE_MODES || 'traditional,smart,dark').split(',')) {   // COLLIDE_MODES=smart,dark — 일부 단계만
-      await js(`document.querySelector('[data-mode=${mode}]').click()`); await wait(1500);
+      await js(`document.querySelector('#modeSeg [data-mode=${mode}]').click()`); await wait(1500);
       if (process.env.COLLIDE_PRE) { await js(fs.readFileSync(path.resolve(process.env.COLLIDE_PRE), 'utf8')); await wait(500); }   // 점검 전 설정 (예: Zone 셀 레시피 적용) — 페이지에서 실행할 JS 파일
       const r = await js(AUDIT(SECS)); const bad = r.res.filter((h) => h.max >= PEN);
       report.push({ ...r, violations: bad.length });

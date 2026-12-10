@@ -100,7 +100,9 @@ export class CapaManager {
       k.actions.push({ t: s.time, d: 'D3', text: act, hold: hold.map((x) => x.serial) });
       for (const x of hold) { const r = T.byId.get(x.serial); if (r && !r.hold) { r.hold = `containment:${k.id}`; } }   // 봉쇄 — 수량 정산의 HOLD
       // 봉쇄 제품 재검 (RECHECK_S 뒤): 정상은 HOLD 해제, 검사에서 빠져나간 불량(유출)은 회수해 폐기로 — 결과가 올 때까지 해제하지 않는다
-      this.later(RECHECK_S, () => { const R = this.recheck(k); this.step(k, 'zone', 'D3', `봉쇄 제품 재검 완료 — ${R.ok}개 HOLD 해제${R.caught ? ` · 유출 불량 ${R.caught}개 회수 (${R.serials.join(', ')})` : ' · 유출 불량 없음'}`); });
+      // 재검 때 아직 라인 위에 있던 제품(컨베이어 라인은 재공이 길게 남는다)은 다 만들어진 뒤 다시 재검한다 — 그대로 두면 사람이 8D를 종결할 때까지 HOLD로 남아 오더가 끝나지 않는다
+      const again = (n) => { const R = this.recheck(k); this.step(k, 'zone', 'D3', `봉쇄 제품 재검 완료 — ${R.ok}개 HOLD 해제${R.caught ? ` · 유출 불량 ${R.caught}개 회수 (${R.serials.join(', ')})` : ' · 유출 불량 없음'}${R.wip ? ` · 생산 중 ${R.wip}개는 완성 뒤 재검` : ''}`); if (R.wip && n < 12 && k.status !== 'closed') this.later(RECHECK_S, () => again(n + 1)); };
+      this.later(RECHECK_S, () => again(0));
       this.step(k, 'zone', 'D3', act);
       o.step(inc, 'exec', 'act', act); o.close(inc, `임시 조치 완료 — 8D ${k.id}로 이관`);
     });
@@ -165,11 +167,12 @@ export class CapaManager {
     this.later(this.gap, () => { k.stage = 'D8'; k.status = 'closed'; k.tEnd = s.time; this.release(k); this.step(k, 'hq', 'D8', `종결 — ${k.cases.length}건 · 정책 이력 ${pol?.id ?? '-'} · 수평 전개 ${k.horizontal.length}곳 확인`); s.qcomm?.close(k); });
   }
   recheck(k) {
-    const T = this.sim.trace, out = { ok: 0, caught: 0, serials: [] };
+    const T = this.sim.trace, out = { ok: 0, caught: 0, wip: 0, serials: [] };
     for (const r of T?.recent ?? []) {
       if (r.hold !== `containment:${k.id}`) continue;
       if (r.status === 'escaped') { if (r.loc === 'fg') this.sim.fac?.qual?.('q.disp', { key: r.serial ?? r.wip, lot: null, zone: 'main', product: r.product, d: 'scrap', why: `${k.id} 봉쇄 재검 — 유출 불량 회수 (격리)`, sample: false }); this.sim.serials?.dropStock(r); if (r.loc === 'fg') r.loc = 'quarantine'; r.status = 'ng'; r.recovered = k.id; r.hold = null; T.stats.escaped--; T.stats.ng++; T.stats.recovered = (T.stats.recovered ?? 0) + 1; out.caught++; out.serials.push(r.serial); }
       else if (r.status !== 'wip') { r.hold = null; out.ok++; }
+      else out.wip++;
     }
     return out;
   }

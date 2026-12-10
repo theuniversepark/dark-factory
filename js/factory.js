@@ -2710,7 +2710,7 @@ const VZ = (bk(-9) + fr(9)) / 2, VL = fr(9) - bk(-9) + 2.6;
       st.zoneLine = sim.zone;   // 정밀조립Zone 배치 표시 (st.zone은 시뮬레이션의 Zone 키라 덮어쓰지 않는다 — 덮어쓰면 정밀조립 셀이 자기 정비 인력을 못 받는다)
       st.vla = mode === 'dark';   // 피지컬AI: 카메라 기반 VLA로 선반에서 부품을 집어 조립·체결
       if (sim.useAMR) cellBase(g, st.type === 'source' || st.type === 'sink' ? 3.6 : 4.6);
-      else this.conveyorTex.push(stationBase(g, st.type === 'source' || st.type === 'sink' ? 3.6 : 4.2).map);
+      else this.conveyorTex.push(stationBase(g, st.type === 'source' || st.type === 'sink' ? 3.6 : 4.2, mode === 'traditional' ? 3.6 : 1.5).map);   // 자동화(컨베이어 + 셀 로봇): 바닥 받침을 벨트 폭만큼만 — 로봇 받침대·베이스가 받침판에 묻히지 않게
       const parts = BUILDERS[st.type](g, st, sim);
       const { group: robotGroup, robots, racks } = placeRobots(g, st, sim);
       parts.robots = robots; parts.racks = racks; parts.fenceDoor = robotGroup.getObjectByName('InterlockDoor') ?? null;

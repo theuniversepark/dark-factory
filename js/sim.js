@@ -192,7 +192,7 @@ export const chgLoc = (i, kind) => (kind === 'forklift' ? { x: -49.4 + i * 4.4, 
 // 설비 앞면(로컬 +z) 기준 지점 → 동선 위치. 앞면이 향한 통로(F/B)를 쓴다.
 export const localLoc = (def, lx, lz, name) => { const p = toWorld(def, lx, lz); return { ...p, aisle: p.z >= 0 ? 'F' : 'B', name }; };
 // 설비 앞 작업 위치: 셀 앞 모서리(2.3m)와 통로 차로 사이, 지나가는 이동체와 겹치지 않는 거리
-export const SVC_Z = 2.7;
+export const SVC_Z = 2.85;   // 셀 펜스 인터록 문(z 2.36) 앞 — 2.7이면 돌아설 때 팔 · 사족보행 몸통이 문에 닿는다
 export const svcLoc = (st) => st.svc ?? localLoc(st.def, 0.9, SVC_Z, st.name);   // 확장 Zone 셀은 셀마다 정한 정비 자리 (buildZoneCells)
 const svcFor = (st, kind) => (kind === 'filter' && st.svcWash ? st.svcWash : svcLoc(st));   // 세척기 필터 교체는 필터 유닛 앞
 // 확장 Zone 투입구 부품 키트 버퍼 (피지컬AI): 가득 12 · 4개 이하이면 물류 휴머노이드가 확장 선반에서 8개씩 가져온다
@@ -341,9 +341,14 @@ export class Mover {
     // 점만이 아니라 지금 자리 → 비켜설 점들을 잇는 길도 0.3m 간격으로 본다 (점은 도크 밖이어도 가는 길에 도크를 가로지를 수 있다)
     const onDock = (pts) => { let a = { x: this.x, z: this.z }; for (const p of pts) { const L = Math.hypot(p.x - a.x, p.z - a.z), n = Math.max(1, Math.ceil(L / 0.3)); for (let i = 1; i <= n; i++) if (this.dockAt({ x: a.x + (p.x - a.x) * i / n, z: a.z + (p.z - a.z) * i / n }, this)) return true; a = p; } return false; };
     const step = (pts) => {
+      // 비켜설 점이 설비 위(보행 지도)면 반대쪽으로, 양쪽 다 설비면 그 자리에서 기다린다 — 옆으로 비켜서다 가공기 · 선반 안으로 들어가지 않게
+      const W = this.wm?.(), near3 = (q) => (this.others?.() ?? []).some((o) => o !== this && o !== b && Math.hypot(o.x - q.x, o.z - q.z) < moverRadius(o) + moverRadius(this) + 0.1);   // 비켜설 자리에 다른 이동체가 있다
+      const inFac = (L) => !!W && (L.some((q) => !W.free(q.x, q.z) || near3(q)) || [{ x: this.x, z: this.z }, ...L].some((q, i, A) => i > 0 && W.crossing(A[i - 1], q, i === 1 ? 0.3 : 0.05, 0.05) > 0.14));
+      const mirror = (L) => L.map((p) => { const vx = p.x - this.x, vz = p.z - this.z, a = vx * dir.x + vz * dir.z; return { ...p, x: this.x + 2 * a * dir.x - vx, z: this.z + 2 * a * dir.z - vz }; });
+      if (inFac(pts)) { const flip = mirror(pts); if (inFac(flip) || (this.dockAt && onDock(flip))) return true; pts = flip; }
       if (this.dockAt && onDock(pts)) {
-        const flip = pts.map((p) => { const vx = p.x - this.x, vz = p.z - this.z, a = vx * dir.x + vz * dir.z; return { ...p, x: this.x + 2 * a * dir.x - vx, z: this.z + 2 * a * dir.z - vz }; });
-        if (onDock(flip)) return true;
+        const flip = mirror(pts);
+        if (onDock(flip) || inFac(flip)) return true;
         pts = flip;
       }
       // 비켜선 뒤 원래 길(다음 점)로 돌아가는 직선이 남의 충전 도크를 지나면 꺾는 점(ㄱ자) 하나를 더 넣어 도크를 비켜 간다
@@ -388,6 +393,24 @@ export class Mover {
     return true;
   }
   get idle() { return this.steps.length === 0; }
+  // 보행 지도로 다음 점 p까지의 길을 본다 — 설비 몸통을 0.4m 넘게 지나면 돌아가는 점들을 돌려준다 (없거나 길을 못 찾으면 null)
+  // soft 단계(현장 이벤트 처리 자리 · 소화 대기 자리처럼 그때그때 정한 자리)의 도착점이 설비에 붙어 있으면 가까운 빈 자리로 옮긴다
+  walkFix(p, st) {
+    const W = this.wm?.(); if (!W) return null;
+    // 다른 이동체가 서 있는 자리(같은 현장에 함께 출동한 동료 등)도 비켜 선다
+    const taken = (x, z) => (this.others?.() ?? []).some((o) => o !== this && !o.moving && Math.hypot(o.x - x, o.z - z) < moverRadius(o) + moverRadius(this) + 0.25);
+    if (st.soft && this.path.length === 1 && (!W.roomy(p.x, p.z) || taken(p.x, p.z))) {
+      const q = W.nearest(p, 3.5, (x, z) => W.roomy(x, z) && !taken(x, z));
+      if (q) { p.x = q.x; p.z = q.z; st.go = { ...st.go, x: q.x, z: q.z }; }
+    }
+    // 설비에 붙은 자리(정비 자리 · 도크 · 선반 앞)에서 나오거나 그런 자리로 들어가는 끝 1.2m는 보지 않는다 — 빈 곳에서 빈 곳으로 가는 구간은 끝 0.4m만 뺀다
+    const here = { x: this.x, z: this.z }, last = this.path.length === 1;
+    if (W.crossing(here, p, W.tight(here.x, here.z) ? 1.2 : 0.4, last || W.tight(p.x, p.z) ? 1.2 : 0.4) < 0.3) return null;
+    const alt = W.plan(here, p); if (!alt) return null;
+    if (alt.length && Math.hypot(alt[alt.length - 1].x - p.x, alt[alt.length - 1].z - p.z) < 0.35) alt.pop();
+    this.walkFixes = (this.walkFixes ?? 0) + 1;
+    return alt.map((q) => ({ x: q.x, z: q.z, wm: true, ...(p.detour ? { detour: true } : {}) }));
+  }
   setTask(name, steps) { if (this.kind === 'quadruped') this.rebase(); this.task = name; this.steps = steps; this.path = null; this.detourPts = 0; }   // 이동 중 재지시되면 새 경로로
   // 사족보행이 이동 중에 새 일을 받으면(순찰 중 인시던트 출동 등) 마지막 도착지(loc)는 한참 뒤 — 그대로 두면 route()가 그 자리(대개 충전 스테이션)로
   // 곧게 되돌아가 셀 · 충전 도크를 가로지른다. 지금 통로 차로(가로) 또는 좌우 세로 통로 위에 있으면 지금 자리를 출발점으로 바꾼다 (차로 밖이면 그대로 — 온 길로 되돌아감)
@@ -448,6 +471,8 @@ export class Mover {
       let rem = this.speed * dt, checked = false;
       while (rem > 0 && this.path.length) {
         const p = this.path[0];
+        // 보행 지도(js/walkmap.js): 다음 점까지 곧게 가면 설비를 가로지르는 구간은 설비를 돌아가는 점들을 앞에 넣는다 (점마다 한 번만 본다)
+        if (this.wm && p !== this._wp) { this._wp = p; const alt = p.wm ? null : this.walkFix(p, st); if (alt?.length) { this.path.unshift(...alt); continue; } }
         const dx = p.x - this.x, dz = p.z - this.z, d = Math.hypot(dx, dz);
         if (d < 1e-4) { this.path.shift(); continue; }
         if (!checked) { checked = true; this.wantDir = { x: dx / d, z: dz / d }; if (this.yieldTo(this.wantDir, dt)) break; if (this.path[0] !== p) continue; }
@@ -524,8 +549,8 @@ export class Simulation {
     }));
     this.processing = this.stations.filter((s) => s.def.cycle);
     this.zone = isZone(this.line);
-    // 레거시 공장은 셀 사이를 고정 컨베이어로 잇고, 자동화·자율 공장은 AMR이 대상물을 싣고 다닌다
-    this.useAMR = this.zone && modeKey !== 'traditional';
+    // 레거시·자동화 공장은 셀 사이를 고정 컨베이어로 잇고(레거시는 작업자 · 자동화는 셀 로봇이 작업), 피지컬AI 자율공장만 AMR이 대상물을 싣고 다닌다
+    this.useAMR = this.zone && modeKey === 'dark';
     // 입구 → 셀 중앙 진입 시간 (표시·텔레메트리용): AMR은 라인 주행 속도 그대로, 컨베이어는 0.5초
     this.entryTime = this.useAMR ? 2 / ZONE_AMR.lineSpeed : 0.5;
     this.standby = []; this.idleLinks = [];
@@ -641,7 +666,7 @@ export class Simulation {
     // 부품분류셀 정비 자리: 셀 서쪽(입구 쪽) — 셀 앞(통로 쪽)은 키팅 구역이라 통로에서 곧장 내려오면 흐름 랙·컨베이어를 지난다
     if (this.zone) for (const st of this.processing) if (st.id === 'SORT') st.svc = localLoc(st.def, -3.0, 1.6, st.name);
     // 검사·포장셀 정비 자리: 셀 앞 가운데는 포장대·매거진·뚜껑 받침이라 뚜껑 받침 동쪽 바깥 (x 2.6 — 휴머노이드 팔꿈치가 받침에 닿지 않게)
-    if (this.zone) for (const st of this.processing) if (st.id === 'PACK') st.svc = localLoc(st.def, 2.6, SVC_Z, st.name);
+    if (this.zone) for (const st of this.processing) if (st.id === 'PACK') st.svc = localLoc(st.def, 2.85, SVC_Z, st.name);
     // AMMR 셀: 대상물 하나마다 옆 부품 선반에서 부품을 가져와 작업한다 (레거시 단계는 사람이 대신 작업)
     for (const st of this.processing) {
       if (st.def.robot.kind !== 'ammr' || modeKey === 'traditional') continue;
@@ -662,7 +687,7 @@ export class Simulation {
     // 충돌 회피: 모든 이동체가 서로를 감지한다 (우선순위: 운반 중 AMR·AGV > 정비 > 기타)
     this.movers = [...this.carriers, ...this.vehicles, ...this.forklifts, ...this.techs, ...this.helpers, ...this.quads, ...this.workers];
     const prio = { carrier: 5, agv: 4, forklift: 4, humanoid: 3, human: 3, robot: 3, quadruped: 1, worker: 2 };
-    this.movers.forEach((m, i) => { m.prio = (prio[m.kind] ?? 1) * 100 - i; m.sense = this.sense; m.hazard = this.moverHazard; m.hazardOut = this.hazardOut; });
+    this.movers.forEach((m, i) => { m.prio = (prio[m.kind] ?? 1) * 100 - i; m.sense = this.sense; m.hazard = this.moverHazard; m.hazardOut = this.hazardOut; if (m.kind === 'humanoid' || m.kind === 'human' || m.kind === 'quadruped') { m.wm = () => this.walkmap; m.others = () => this.movers; } });   // 걸어 다니는 이동체: 보행 지도 (화면에서 만들어 넣는다 — js/walkmap.js · 없으면 그대로)
     // 휴머노이드 충전 도크(대기 자리 뒤 기둥·바닥 판)는 움직이지 않는 장애물 — 다른 이동체는 서 있는 로봇처럼 돌아가고, 도크 주인은 자기 도크를 무시한다
     this.docks = this.movers.filter((m) => m.kind === 'humanoid' && m.home?.heading != null).map((m) => ({
       id: `${m.id} 충전 도크`, kind: 'dock', owner: m, x: m.home.x - Math.sin(m.home.heading) * 0.2, z: m.home.z - Math.cos(m.home.heading) * 0.2,
@@ -1066,7 +1091,7 @@ export class Simulation {
       const base = dd > 0.05 ? Math.atan2(dz, dx) : 0;
       for (const da of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, Math.PI]) {
         const r = R + 0.4, esc = { x: ev.x + Math.cos(base + da) * r, z: ev.z + Math.sin(base + da) * r };
-        if (!(esc.x > -50.2 && esc.x < BUILDING.x1 - 1.2 && esc.z > BUILDING.z0 + 1 && esc.z < BUILDING.z1 - 1) || inExtraZone(esc) || m.dockAt?.(esc, m)) continue;
+        if (!(esc.x > -50.2 && esc.x < BUILDING.x1 - 1.2 && esc.z > BUILDING.z0 + 1 && esc.z < BUILDING.z1 - 1) || inExtraZone(esc) || m.dockAt?.(esc, m) || m.wm?.()?.free(esc.x, esc.z) === false) continue;
         const aisle = m.loc?.aisle;
         m.steps.unshift({ go: { ...esc, aisle, name: '이벤트 반경 밖' }, via: [] }, { go: { x: m.x, z: m.z, aisle, name: m.loc?.name ?? '작업 자리' }, via: [] });
         this.reportHazard(m.id, ev, 'detour');
@@ -1086,7 +1111,7 @@ export class Simulation {
     // 이미 반경 안(이벤트가 바로 옆에서 발생)이면 그 자리에서 기다리지 않고 반경 밖으로 먼저 빠져나온다
     if (m.hzEsc && m.path?.[0] === m.hzEsc) return false;
     m.hzEsc = null;
-    const okPt = (p) => p.x > -50.2 && p.x < BUILDING.x1 - 1.2 && p.z > BUILDING.z0 + 1 && p.z < BUILDING.z1 - 1 && !inExtraZone(p) && !this.stations.some((s2) => Math.abs(p.x - s2.x) < 2.6 && Math.abs(p.z - (s2.z ?? 0)) < 2.6) && !m.dockAt?.(p, m);
+    const okPt = (p) => p.x > -50.2 && p.x < BUILDING.x1 - 1.2 && p.z > BUILDING.z0 + 1 && p.z < BUILDING.z1 - 1 && !inExtraZone(p) && !this.stations.some((s2) => Math.abs(p.x - s2.x) < 2.6 && Math.abs(p.z - (s2.z ?? 0)) < 2.6) && !m.dockAt?.(p, m) && (m.wm?.()?.free(p.x, p.z) ?? true);
     for (const ev of evs) {
       const dx = m.x - ev.x, dz = m.z - ev.z, dd = Math.hypot(dx, dz);
       if (goingTo(ev) || dd >= R(ev)) continue;
@@ -1940,7 +1965,7 @@ export class Simulation {
         const resume = this.preemptJob(h, inc, P);   // 하던 일은 처리 후 이어서 (현장 작업 중이었으면 그 셀로 돌아가 이어 한다)
         h.job = { prio: P, ev, label: E.label };
         const kit = TOOL_KITS[ev.type] ? ev.type : 'debris', T = toolSteps(this, h, kit, inc), K = TOOL_KITS[kit];
-        const A = this.approach(h, ev, loc.name), goSite = A ? [{ go: A.entry }, { go: A.spot, via: A.via }] : [{ go: loc }], leave = A ? [{ go: A.entry, via: [...A.via].reverse() }] : [];   // 현장까지 최단 경로 (가까운 통로 → 셀을 비켜 현장) · 돌아갈 때는 온 길로 통로까지
+        const A = this.approach(h, ev, loc.name), goSite = A ? [{ go: A.entry }, { go: A.spot, via: A.via, soft: true }] : [{ go: loc, soft: true }], leave = A ? [{ go: A.entry, via: [...A.via].reverse() }] : [];   // 현장까지 최단 경로 (가까운 통로 → 셀을 비켜 현장) · 돌아갈 때는 온 길로 통로까지
         h.setTask(`${E.task} → ${near.name} 앞 (${K.label})`, [...T.take, ...goSite, { do: () => o.step(inc, 'exec', 'act', `${h.id} 현장 도착 · ${K.label}로 ${E.task} 시작`) },
           { wait: 8, done: () => { ev.cleared = true; ev.tClear = this.time; this.endJob(h, ev); this.log('ok', `${E.label} 처리 완료`, { obs: `${h.id}가 ${K.label}(${K.items})로 ${E.task} 완료`, act: '구역 정상화 · 도구 반납' }); o.step(inc, 'exec', 'act', `${E.task} 완료 — 도구 정비실 반납`); o.close(inc, '구역 정상화 확인 · 인시던트 종료'); } },
           ...leave, ...T.back, ...(resume.length ? [...T.exit, ...resume] : T.home(h.home))]);
@@ -1963,7 +1988,7 @@ export class Simulation {
       if (fx) {
         const was = fx.idle ? null : fx.task, resume = this.preemptJob(fx, inc, P); fx.job = { prio: P, ev, label: '소화 대기' };
         const T = toolSteps(this, fx, 'smoke', inc), side = { ...loc, x: loc.x + 1.4, name: `${E.label} 소화 대기` };
-        const A = this.approach(fx, ev, side.name, 1.4), goSite = A ? [{ go: A.entry }, { go: A.spot, via: A.via }] : [{ go: side }], leave = A ? [{ go: A.entry, via: [...A.via].reverse() }] : [];   // 현장 옆까지 최단 경로
+        const A = this.approach(fx, ev, side.name, 1.4), goSite = A ? [{ go: A.entry }, { go: A.spot, via: A.via, soft: true }] : [{ go: side, soft: true }], leave = A ? [{ go: A.entry, via: [...A.via].reverse() }] : [];   // 현장 옆까지 최단 경로
         fx.setTask(`소화기 대기 → ${near.name} 부근 (소화기)`, [...T.take, ...goSite, { do: () => o.step(inc, 'exec', 'act', `${fx.id} 소화기 들고 현장 대기`) }, { until: () => ev.cleared }, { do: () => this.endJob(fx, ev) }, ...leave, ...T.back, ...(resume.length ? [...T.exit, ...resume] : T.home(fx.home))]);
         act += ` · ${fx.id} 소화기 챙겨 현장 대기${was ? ` (P1 화재 우선 — "${was}" 중단 후 재개)` : ''}`;
       }
@@ -2312,6 +2337,7 @@ export class Simulation {
     for (let k = 0; k < 80; k++) {
       const x = r.x0 + 1 + this.evRand() * (r.x1 - r.x0 - 2), z = r.z0 + 1 + this.evRand() * (r.z1 - r.z0 - 2);
       if (blocks.some((b) => Math.abs(x - b.x) < 3.0 && Math.abs(z - b.z) < b.h)) continue;
+      if (this.walkmap && !this.walkmap.free(x, z)) continue;   // 설비 형상 위(셀 밖으로 나온 가공기 · 부스 안)에는 만들지 않는다 — 처리하러 간 로봇이 설비 안에 서게 된다
       return this.injectFieldEvent(type, x, z);
     }
     return null;

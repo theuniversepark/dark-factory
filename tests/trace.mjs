@@ -17,7 +17,7 @@ run(s, ag, 10800);   // 3시간 — 체결 셀 사이클이 실제 작업 시간
   check('2단 ID: 검사·포장셀 통과품만 제품 시리얼 · SGTIN EPC · QR (체결 NG품은 시리얼 없음)', packed.length > 150 &&   /* 실제 작업 시간(1.0.45): 3시간 약 230개 */ new Set(serials).size === serials.length && packed.every((r) => /^(DT|EA)-\d{6}-\d{6}$/.test(r.serial) && r.epc.startsWith('urn:epc:id:sgtin:') && r.mark?.symbol === 'QR' && r.mark.at === 'PACK') && T.recent.filter((r) => r.status === 'ng' && !r.recovered).every((r) => !r.serial), `${serials.length}개`);
   const done = T.recent.filter((r) => r.status === 'ok' || r.status === 'escaped');
   const route = { doortrim: ['SORT', 'DT_ASSY', 'DT_FAST', 'PACK'], eaxle: ['SORT', 'EA_ASSY', 'EA_FAST', 'PACK'] };
-  check('완료 제품 계보 = 제품별 경로 셀 전부 (셀·로봇·AMR·건강도·환경)', done.length > 150 && done.every((r) => r.steps.map((p) => p.id).join() === route[r.product].join() && r.steps.every((p) => p.tOut != null && p.robots.length && p.amr && ENV_KEYS.every((k) => p.env[k] != null))), `${done.length}개`);
+  check('완료 제품 계보 = 제품별 경로 셀 전부 (셀·로봇·건강도·환경 · AMR 운반 단계는 AMR)', done.length > 150 && done.every((r) => r.steps.map((p) => p.id).join() === route[r.product].join() && r.steps.every((p) => p.tOut != null && p.robots.length && (!s.useAMR || p.amr) && ENV_KEYS.every((k) => p.env[k] != null))), `${done.length}개`);
   check('양품 수 = 시뮬레이션 양품 수', T.stats.ok === s.stats.good && T.stats.ng - (T.stats.recovered ?? 0) === s.stats.rejected, `추적 ${T.stats.ok}·${T.stats.ng} / 시뮬레이션 ${s.stats.good}·${s.stats.rejected}`);
 }
 console.log('== 불량 사례 · AI 원인 분석');

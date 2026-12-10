@@ -627,7 +627,7 @@ export class RobotCamWall {
       const fx = new THREE.Vector3(dir.x, 0, dir.z).normalize();
       const x = pos.x + fx.x * d - fx.z * lat, z = pos.z + fx.z * d + fx.x * lat;
       const inside = this.sim.stations.some((st) => Math.abs(x - st.x) < 3.2 && Math.abs(z - st.z) < 3.2);
-      if (inside || Math.abs(x) > 34 || Math.abs(z) > 17 || inExtraZone({ x, z }, 0.5)) continue;   // 확장 Zone 셀 위에는 만들지 않는다
+      if (inside || Math.abs(x) > 34 || Math.abs(z) > 17 || inExtraZone({ x, z }, 0.5) || this.sim.walkmap?.free(x, z) === false) continue;   // 확장 Zone 셀 위에는 만들지 않는다
       const ev = this.sim.injectFieldEvent(type, x, z);
       if (ev) ev.seenBy = f.robot;   // 이 카메라 앞에 만들었다 (주리 예시: 감지를 풀 때까지 이 영상을 벽에 고정)
       return ev;

@@ -13,7 +13,8 @@ import { agentStructureHTML } from './agentinfo.js';
 import { FactoryView } from './factory.js';
 import { ExtraZones, ZONE_VIEWS, EXTRA_ZONES } from './zones.js';
 import { InspZone } from './inspzone.js';
-import { ZONE_LABEL, inInsp, areaZone, zoneRect } from './zonedefs.js';
+import { ZONE_LABEL, inInsp, areaZone, zoneRect, BUILDING } from './zonedefs.js';
+import { buildWalkMap } from './walkmap.js';
 import { UI } from './ui.js';
 import { LLMController, serverless } from './llm.js';
 import { LineDesigner } from './designer.js';
@@ -92,6 +93,19 @@ Object.assign(labelRenderer.domElement.style, { position: 'absolute', top: '0', 
 host.appendChild(labelRenderer.domElement);
 
 const scene = new THREE.Scene();
+// 보행 가능 지도 (js/walkmap.js): 화면을 새로 만든 뒤 몇 프레임 지나(모델 · 위치가 자리 잡은 뒤) 설비 형상을 바닥 격자에 찍어 시뮬레이션에 넘긴다
+// — 휴머노이드 · 정비원 · 사족보행이 설비를 가로지르는 길을 잡으면 돌아가게 한다. 움직이는 것(이동체 · 운반 중 대상물 · AMMR)은 찍지 않는다
+let walkAt = 0;
+const queueWalkMap = () => { walkAt = 30; };
+function makeWalkMap() {
+  const docks = new Set([...(view.humanoidDocks ?? []), ...(view.quadDocks ?? [])].map((k) => k.d ?? k.g ?? k));   // 충전 도크는 움직이지 않는 시설 — 찍는다
+  const skip = [...view.dyn.children.filter((c) => !docks.has(c)), instancer.root, ...['vehicleViews', 'carrierViews', 'techViews', 'helperViews', 'quadViews', 'droneViews', 'workerViews'].flatMap((k) => (view[k] ?? []).map((v) => v.g)),
+    ...[...xzones.zones, insp].flatMap((z) => (z.carriers ?? []).map((c) => c.g)),
+    ...view.stationViews.flatMap((sv) => [...(sv.parts.robots ?? []), ...(sv.parts.spsPickers ?? [])].filter((r) => r.kind === 'ammr').map((r) => r.root))];
+  // 셀 작업 구역(셀 판 안쪽)은 형상이 없어도 지나가지 않는다 — 셀 안에서는 AMMR · 운반 AMR · 로봇 팔이 움직인다 (정비 자리 · 선반 보충 자리는 셀 가장자리라 그대로 닿는다)
+  const keep = [...(sim.zone ? sim.stations : []).map((st) => ({ x: st.x, z: st.z, h: 1.9 })), ...(sim.zoneCells ?? []).map((c) => ({ x: c.x, z: c.z, h: 2.0 }))].map((c) => ({ x0: c.x - c.h, x1: c.x + c.h, z0: c.z - c.h, z1: c.z + c.h }));
+  sim.walkmap = buildWalkMap(THREE, scene, skip, { x0: BUILDING.x0 - 5, x1: BUILDING.x1 + 5, z0: BUILDING.z0 - 5, z1: BUILDING.z1 + 8 }, keep);
+}
 const instancer = new Instancer(scene);   // 정지한 부품 묶어 그리기 (js/instancer.js)
 
 // ── 카메라: 3D 원근 ─────────────────
@@ -340,7 +354,7 @@ function setRender(style) {
   if (!sim) return;
   const prev = gpuRefs(scene); instancer.reset();
   view.setup(sim, labelsOn, changedIds); view.selected = null; view.selectRobot(null);
-  xzones.setup(sim, labelsOn); insp.setup(sim, xzones, labelsOn);
+  xzones.setup(sim, labelsOn); insp.setup(sim, xzones, labelsOn); queueWalkMap();
   camWall.setup(sim, view); for (const w of zoneWalls) w.setup(sim, view); cctvView.setup(sim, view); for (const b of cctvBoards) b.setup(sim);
   applyLook(); RENDER.swapped = 0; blenderize(scene); trimShadows(scene); releaseOrphans(prev);
 }
@@ -356,7 +370,7 @@ function start(key) {
   agent = agentArch === 'hybrid' ? new HybridAgent(sim) : new FactoryAgent(sim);
   document.querySelectorAll('#archSeg button').forEach((b) => b.classList.toggle('on', b.dataset.arch === agentArch));
   view.setup(sim, labelsOn, changedIds);
-  xzones.setup(sim, labelsOn); insp.setup(sim, xzones, labelsOn);
+  xzones.setup(sim, labelsOn); insp.setup(sim, xzones, labelsOn); queueWalkMap();
   view.selected = null;
   hub.reset(sim, view, xzones);
   if (sim.sensors) { sim.sensors.setEpoch(hub.epochMs); sim.sensors.run = hub.runId;   /* 이번 실행 ID (epRec.attach 전이라 epRec.runId는 이전 실행 것) */ sim.sensors.publish = !hub.noServer; }   // 센서망: 같은 기준 시계 · 서버가 있으면 공장 중앙 MQTT로 발행 → 센서 서버
@@ -378,7 +392,7 @@ function start(key) {
   ui.reset(sim, agent);
   ui.hideDetail();
   sim.log('info', `${MODES[key].label} 시뮬레이션 시작`, {
-    obs: key === 'traditional' ? '작업자 중심 수동 운영, 고정 컨베이어·지게차, 사후보전 체계' : key === 'smart' ? `양쪽 협동로봇 셀·AMR 운반, IoT·MES 연결, 현장 인원 ${sim.peopleOnSite()}명 (출하 지게차 운전 포함)` : '무인 운영 — 휴머노이드 4대(정비 2·부품 보충 2), 사족보행 순찰 2대, AMR·AGV, 고효율 LED 조명',
+    obs: key === 'traditional' ? '작업자 중심 수동 운영, 고정 컨베이어·지게차, 사후보전 체계' : key === 'smart' ? `양쪽 협동로봇 셀·고정 컨베이어, IoT·MES 연결, 현장 인원 ${sim.peopleOnSite()}명 (출하 지게차 운전 포함)` : '무인 운영 — 휴머노이드 4대(정비 2·부품 보충 2), 사족보행 순찰 2대, AMR·AGV, 고효율 LED 조명',
   });
   renderZoneCard();
 }
@@ -574,7 +588,7 @@ function updateZoneCard() {
   const g = sim.stats.goodBy;
   const amr = document.getElementById('zcAmr');
   if (amr) amr.innerHTML = `양품 도어트림 <b>${g.doortrim ?? 0}</b> · e-axle <b>${g.eaxle ?? 0}</b> · 구분 적재 <b>${sim.fgBy.doortrim}</b> / <b>${sim.fgBy.eaxle}</b>`
-    + (sim.carriers.length ? `<br>🛻 AMR ${sim.carriers.length}대 · 적재 운반 <b>${n('line')}</b> · 빈차 복귀 <b>${n('return')}</b> · 대기 <b>${n('park') + n('toSrc') + n('docking') + n('atSrc')}</b>` : '<br>셀 간 물류: 고정 컨베이어 (레거시)')
+    + (sim.carriers.length ? `<br>🛻 AMR ${sim.carriers.length}대 · 적재 운반 <b>${n('line')}</b> · 빈차 복귀 <b>${n('return')}</b> · 대기 <b>${n('park') + n('toSrc') + n('docking') + n('atSrc')}</b>` : '<br>셀 간 물류: 고정 컨베이어')
     + `<br>🚚 입고 · 창고 원자재 <b>${sim.whRaw}</b>${sim.partsTracked ? ` · 부품 <b>${sim.whParts}</b>` : ''} · 입고 트럭 <b>${sim.inbound.stats.trucks}</b>대${sim.inbound.docked ? ' · 하차 중' : sim.inbound.trucks.length ? ' · 입차 중' : sim.inbound.orders.length ? ' · 발주됨' : ''}`;
 }
 zoneCard.addEventListener('click', (e) => {
@@ -1642,6 +1656,7 @@ function frame() {
   // 시뮬레이션은 0.1초 고정 간격으로만 진행한다 (헤드리스 테스트·디지털트윈과 같은 간격) — 프레임 시간으로 나눠 진행하면 화면 주사율에 따라 결과가 달라졌다
   // 남은 시간은 다음 프레임으로 넘기고, 그 사이 프레임은 화면 보간(js/stepinterp.js)으로 부드럽게 그린다
   perf.begin(); instancer.tick();
+  if (walkAt > 0 && (RENDER.loaded || RENDER.style !== 'blender') && --walkAt === 0) { try { makeWalkMap(); } catch (e) { console.error('보행 지도', e); } }
   if (running && !llm.holdSim) perf.run('sim', () => {
     stepAcc += rdt * speed;
     const n = Math.floor(stepAcc / SIM_DT + 1e-9);
@@ -1828,6 +1843,7 @@ designer = new LineDesigner({
     const R = Object.fromEntries(recipe.cells.map((c) => [c.id, c])), prefix = key === 'insp' ? '정밀검사' : EXTRA_ZONES.find((Z) => Z.key === key)?.code;
     for (const c of sim.zoneCells ?? []) if (c.zone === key && R[c.cellId]) { c.def.cycle = R[c.cellId].cycle; c.name = `${prefix} ${R[c.cellId].name}`; }
     if (key === 'insp') insp.setup(sim, xzones, labelsOn); else xzones.setup(sim, labelsOn, key);
+    queueWalkMap();
     renderZoneCard();
     sim.log('act', `셀 레시피 적용 · ${recipe.name}`, { obs: request ? `요청: ${request}` : '직접 편집', dec: diff.map((d) => d.text).join(' / '), act: warnings.length ? `주의: ${warnings.join(' / ')}` : `${recipe.name}만 새 셀 레시피로 다시 시작` });
   },
@@ -2207,7 +2223,7 @@ let fleetTimer = null, fleetPred = null, fleetBusy = false, fleetCnt = null, fle
 const ms = (v) => (v == null ? '-' : `${v.toFixed(2)} m/s`);
 function renderFleet() {
   const F = sim.fleet, has = { amr: F.hasAMR, agv: F.hasAGV, zflex: F.hasZone('zflex'), zadapt: F.hasZone('zadapt') };
-  if (!has.amr && !has.agv && !has.zflex && !has.zadapt) { setHTML(fleetBody, `<p class="vla-note">레거시 단계에는 운반 AMR·AGV가 없습니다 (고정 컨베이어 · 유인 지게차). 자동화·피지컬AI 단계에서 관제할 수 있습니다.</p>`); return; }
+  if (!has.amr && !has.agv && !has.zflex && !has.zadapt) { setHTML(fleetBody, `<p class="vla-note">레거시 단계에는 운반 AMR·AGV가 없습니다 (고정 컨베이어 · 유인 지게차). 자동화 단계는 AGV, 피지컬AI 단계는 AMR·AGV를 관제할 수 있습니다.</p>`); return; }
   const fl = ['amr', 'agv', ...ZONE_FLEETS].filter((f) => has[f]);
   const ctrl = (f) => { const C = F[f], v = F.speeds(f), b = F.base(f), S = F.summary(f);
     return `<div class="fc-card"><h4>${isAmrFleet(f) ? '📦' : '🚛'} ${FLEET_NAMES[f]} <small>${S.n}대 · 주행 ${S.moving}대 · 대기·정지 ${S.blocked}대 · 평균 배터리 ${Math.round(S.battery)}%</small></h4>
@@ -2495,4 +2511,4 @@ fcBody.addEventListener('click', (e) => {
   const sf = e.target.closest('[data-sec-flow]'); if (sf) { secFlowSel = +sf.dataset.secFlow; renderFacosView(true); }
 });
 
-window.__twin = { perf, mainCull, shadowPace, auxPace, instancer, tori, epcisSt, epcisLocal, epcisQuery, insp, cctvBoards, zoneWalls, xzones, flyTo, primKey, setRender, RENDER, openGnb: (id) => openGnb(id), cctvRec, robotRec, cctvView, epRec, get sim() { return sim; }, get agent() { return agent; }, view, ui, hub, camWall, orchView, persp, ctlP, llm };
+window.__twin = { makeWalkMap, perf, mainCull, shadowPace, auxPace, instancer, tori, epcisSt, epcisLocal, epcisQuery, insp, cctvBoards, zoneWalls, xzones, flyTo, primKey, setRender, RENDER, openGnb: (id) => openGnb(id), cctvRec, robotRec, cctvView, epRec, get sim() { return sim; }, get agent() { return agent; }, view, ui, hub, camWall, orchView, persp, ctlP, llm };

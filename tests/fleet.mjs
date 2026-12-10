@@ -50,6 +50,6 @@ check('디지털트윈 예측: AGV 정지 시 기준 대비 UPH 하락·자재�
   check('대수별 비교: AMR 6대보다 16대가 UPH 높음 (운반 병목)', C.amr.length === 2 && C.amr[1].uph >= C.amr[0].uph,   /* 실제 작업 시간: 6대로도 운반이 셀 시간보다 빠르다 */ `6대 ${C.amr[0].uph.toFixed(0)} · 16대 ${C.amr[1].uph.toFixed(0)}`); }
 console.log('== 단계별');
 const sm = new Simulation('smart', 3, { line: zoneLine(), quiet: true }), tr = new Simulation('traditional', 3, { line: zoneLine(), quiet: true });
-check('자동화: AMR·AGV(3대, 2.3 m/s) 관제 · 레거시: 관제 대상 없음', sm.fleet.hasAMR && sm.fleet.hasAGV && sm.fleet.speeds('agv').drive === 2.3 && !tr.fleet.hasAMR && !tr.fleet.hasAGV);
+check('자동화: AGV(3대, 2.3 m/s) 관제 (셀 사이는 컨베이어 — AMR 없음) · 레거시: 관제 대상 없음', !sm.fleet.hasAMR && sm.fleet.hasAGV && sm.fleet.speeds('agv').drive === 2.3 && !tr.fleet.hasAMR && !tr.fleet.hasAGV);
 console.log(`\n결과: ${pass} PASS / ${fail} FAIL`);
 if (fail) process.exit(1);
