@@ -34,7 +34,7 @@
 | Eclipse BaSyx Python SDK 2.2 · Compliance Tool | MIT | https://github.com/eclipse-basyx/basyx-python-sdk | 내보낸 AASX·AAS JSON·XML(메타모델 v3.1)이 BaSyx로 엄격 파싱되는지 검증 (`tests/aasbasyx.mjs`, 별도 빌드한 Jin-AASX 가상환경 사용 · 앱에 포함하지 않음) |
 | Node.js · npm | MIT 등 | https://nodejs.org | 서버 실행, 시뮬레이션 자동 시험(`npm test`) |
 | Python 3 | PSF | https://python.org | 개발 보조 스크립트, AAS 검증 |
-| edge-tts 7.3 (Python) | 저장소 LICENSE 참조 | https://github.com/rany2/edge-tts | 주리(안내 아바타) 음성 녹음 생성(`npm run tori:voice` · `tools/tori-voice.mjs`) — Microsoft Edge 읽기 기능의 신경망 음성(한국어 `en-US-AvaMultilingualNeural` · 영어 `en-US-AndrewNeural`)을 키 없이 호출하는 비공식 도구. 만들 때만 쓰고 앱 실행 중에는 쓰지 않음 |
+| edge-tts 7.3 (Python) | 저장소 LICENSE 참조 | https://github.com/rany2/edge-tts | 메리(안내 아바타) 음성 녹음 생성(`npm run tori:voice` · `tools/tori-voice.mjs`) — Microsoft Edge 읽기 기능의 신경망 음성(한국어 `en-US-AvaMultilingualNeural` · 영어 `en-US-AndrewNeural`)을 키 없이 호출하는 비공식 도구. 만들 때만 쓰고 앱 실행 중에는 쓰지 않음 |
 | Git · GitHub CLI | GPL-2.0 · MIT | https://git-scm.com · https://cli.github.com | 형상 관리, 저장소·배포 상태 확인 |
 | macOS codesign | Apple 기본 도구 | — | Mac 앱 서명 (ad-hoc) |
 | FFmpeg (libx264 포함) | LGPL-2.1-or-later / GPL-2.0-or-later (libx264 사용 빌드) | https://ffmpeg.org | 로봇 카메라·CCTV 녹화 영상(WebM)을 MP4(H.264)로 변환하고 카메라별로 잘라 냄 (`server/video-convert.mjs`). **앱에 포함하지 않고** 이 컴퓨터에 설치된 ffmpeg를 외부 프로그램으로 실행만 함 (FFMPEG_PATH → Homebrew → ~/.local/bin → PATH 순으로 찾음). 없으면 WebM으로만 저장 |
@@ -54,8 +54,8 @@
 | 전북특별자치도 — https://www.jeonbuk.go.kr (문장 기본형 PNG: https://deeproot.kr/ci/jeonbuk.html) · 전주시 — https://www.jeonju.go.kr (도시 브랜드 '한바탕전주' 국문 시그니처: https://deeproot.kr/ci/jeonbuk-jeonju-si.html · 꽃 상징 고해상도: https://commons.wikimedia.org/wiki/File:한바탕_전주_BI.png) | 바닥 표시 `assets/jeonbuk_jeonju_ci.png` — 전북특별자치도 문장 기본형(위)과 전주시 '한바탕전주' 국문 시그니처(아래)를 한 장으로 합침. 시그니처 원본 해상도가 낮아 꽃은 고해상도 원본으로 같은 자리에 놓고 글씨는 확대해 가장자리를 다듬음. 각 기관의 표장이며 기관 표시 목적으로만 사용 |
 | 전주시 캐릭터 맛돌이 · 멋순이 — https://www.jeonju.go.kr/index.9is?contentUid=ff8080818990c349018b041a9e5a3a6a (시 누리집의 캐릭터 원본 `caricature.ai`) | 환영 인사 뒤 안내 제안 옆 그림 `assets/tori/jeonju_characters.png` — 원본을 투명 배경 PNG로 바꿈. 전주시의 캐릭터이며 방문 환영 화면 표시 목적으로만 사용 |
 | 사용자 제공 이미지 | 도어트림 실물 이미지 `assets/doortrim.png` · e-axle 실물 단면 이미지 `assets/eaxle.png` (부품분류셀 이후 AMR 위 제품 표시) |
-| 사용자 제공 이미지 (캐릭터) | 안내 아바타 주리 — 공장장 캐릭터 이미지 `assets/tori/manager.png` (원본 1254px를 1024px로 줄임) |
-| Microsoft 신경망 음성 (AvaMultilingual · Andrew) | 주리 안내 음성 녹음 `assets/tori/voice/*.mp3` — edge-tts로 미리 만든 파일. 앱 실행 중에는 접속하지 않음. 공개 배포물에 넣는 것에 대한 이용 조건은 확인되지 않음(정식 Azure Speech 등으로 다시 만들 수 있게 생성 도구를 분리함) |
+| 사용자 제공 이미지 (캐릭터) | 안내 아바타 메리 — 공장장 캐릭터 이미지 `assets/tori/manager.png` (원본 1254px를 1024px로 줄임) |
+| Microsoft 신경망 음성 (AvaMultilingual · Andrew) | 메리 안내 음성 녹음 `assets/tori/voice/*.mp3` — edge-tts로 미리 만든 파일. 앱 실행 중에는 접속하지 않음. 공개 배포물에 넣는 것에 대한 이용 조건은 확인되지 않음(정식 Azure Speech 등으로 다시 만들 수 있게 생성 도구를 분리함) |
 
 - AAS 데이터 안의 `https://admin-shell.io/...`, `https://camtic.or.kr/aas/darkfactory/...` 등은 의미 식별자(semanticId·id)이며 실행 중 접속하지 않습니다.
 - 폰트는 외부에서 받지 않고 운영체제 기본 폰트(Apple SD Gothic Neo, 대체 Noto Sans KR·맑은 고딕)를 씁니다.

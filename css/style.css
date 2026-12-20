@@ -1240,14 +1240,14 @@ details.zone-agent:not([open]) { padding-bottom: 7px; } details.zone-agent:not([
 #perfHud td, #perfHud th { padding: 0 8px 0 0; text-align: right; font-weight: 400; color: var(--muted, #8b949e); }
 #perfHud td:first-child, #perfHud th:first-child { text-align: left; color: var(--ink); }
 #perfHud i { display: inline-block; height: 8px; background: #58a6ff; vertical-align: middle; }
-/* 주리(Tori) 안내 로봇 — 오른쪽 패널 바로 왼쪽 아래 (js/tori.js) */
+/* 메리(Tori) 안내 로봇 — 오른쪽 패널 바로 왼쪽 아래 (js/tori.js) */
 .tori { position: fixed; right: calc(var(--rx) + 4px); bottom: 64px; z-index: 12; display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
 .tori-cv { width: 150px; height: 150px; cursor: pointer; pointer-events: auto; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35)); transition: width 0.25s, height 0.25s; }
 .tori.mini .tori-cv { width: 92px; height: 92px; }
 body.tori-greetshow #detail.robot { max-height: 392px; overflow: hidden; }   /* 환영 인사 연출: AMR 정보 창은 상태 · 실시간 카메라 영상까지만 (현장을 가리지 않게) */
 .tori.greet .tori-cv { width: 450px; height: 450px; }   /* 방문 환영 인사를 말하는 동안은 아바타를 세 배로 — 인사가 끝나면 원래 크기 */
 .tori.mini .tori-bubble, .tori.greet .tori-bubble, .tori.present .tori-bubble { display: none; }
-.tori.present .tori-cv { width: 300px; height: 300px; }   /* 슬라이드 발표 중: 주리는 슬라이드 옆에서 조금 크게 */   /* greet: 방문 환영 인사를 말하는 동안 말풍선을 접는다 */
+.tori.present .tori-cv { width: 300px; height: 300px; }   /* 슬라이드 발표 중: 메리는 슬라이드 옆에서 조금 크게 */   /* greet: 방문 환영 인사를 말하는 동안 말풍선을 접는다 */
 .tori-bubble { pointer-events: auto; width: min(360px, calc(100vw - var(--lx) - var(--rx) - 140px)); margin-bottom: 18px; padding: 10px 12px; border-radius: 14px 14px 4px 14px; background: var(--panel); border: 1px solid rgba(55, 160, 255, 0.45); backdrop-filter: blur(10px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
 .tori-h { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .tori-h b { color: #9fd0ff; }
@@ -1281,14 +1281,14 @@ body.tori-greetshow #detail.robot { max-height: 392px; overflow: hidden; }   /* 
 .tori-ring .tr-n.cur rect { fill: #37a0ff; stroke: #37a0ff; }
 .tori-ring .tr-n.cur text { fill: #fff; font-weight: 700; }
 .tori-ring .tr-c { fill: #9fd0ff; font-size: 12px; font-weight: 700; }
-/* 주리 자동 넘김: 「다음」 버튼이 1초 동안 차오른다 (js/tori.js AUTO_MS) */
+/* 메리 자동 넘김: 「다음」 버튼이 1초 동안 차오른다 (js/tori.js AUTO_MS) */
 .tori-btns button[data-t="next"] { position: relative; overflow: hidden; }
 .tori-btns button[data-t="next"].auto::after { content: ""; position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: rgba(255, 255, 255, 0.85); transform-origin: left; animation: tori-auto var(--tori-auto, 1s) linear forwards; }
 @keyframes tori-auto { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @media (prefers-reduced-motion: reduce) { .tori-btns button[data-t="next"].auto::after { animation-duration: 0.01s; } }
 .tori-ring .tr-sub { fill: var(--muted); font-size: 10px; }
 .tori-ring .tr-n.cur .tr-sub, .tori-ring .tr-n.on .tr-sub { fill: #9fd0ff; }
-/* 주리가 연 창: 뒤의 현장이 비치게 배경을 옅게, 주리는 창 위에 */
+/* 메리가 연 창: 뒤의 현장이 비치게 배경을 옅게, 메리는 창 위에 */
 body.tori-tour .modal { background: rgba(0, 0, 0, 0.18); }
 body.tori-tour .tori { z-index: 30; }
 .uns-ex { font-size: 10.5px; background: rgba(0, 0, 0, 0.3); border-radius: 8px; padding: 6px 8px; white-space: pre-wrap; }
@@ -1298,7 +1298,7 @@ body.tori-tour .tori { z-index: 30; }
 .fos-srv { border: 1px solid rgba(90, 169, 255, 0.45); border-radius: 7px; padding: 3px 8px; color: var(--ink); text-decoration: none; font-size: 11px; }
 
 /* 현장 대응 팝업 (js/fieldpop.js) — 감지 로봇 · 대응 로봇 · 추적 사족보행: 실시간 영상 · 상태 · 서버 전송(UNS _field) */
-.fieldpops { position: fixed; left: var(--lx); right: calc(var(--rx) + 400px); bottom: 64px; z-index: 4;   /* 설명용 창(로봇 정보 · 오케스트레이터 · CCTV · 5G · Zone 대시보드 · 주리 · 모달)보다 아래 — 현장 창은 바탕, 설명 창이 위에 올라온다 */ display: flex; flex-wrap: wrap-reverse; align-items: flex-end; gap: 8px; pointer-events: none; }
+.fieldpops { position: fixed; left: var(--lx); right: calc(var(--rx) + 400px); bottom: 64px; z-index: 4;   /* 설명용 창(로봇 정보 · 오케스트레이터 · CCTV · 5G · Zone 대시보드 · 메리 · 모달)보다 아래 — 현장 창은 바탕, 설명 창이 위에 올라온다 */ display: flex; flex-wrap: wrap-reverse; align-items: flex-end; gap: 8px; pointer-events: none; }
 .fieldpops[hidden] { display: none; }
 .fp-card { pointer-events: auto; flex: 0 1 300px; min-width: 230px; max-height: calc(100vh - 150px); overflow-y: auto; overscroll-behavior: contain; padding: 8px 9px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); border-top: 3px solid #37a0ff; backdrop-filter: blur(10px); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); font-size: 11.5px; }
 .fp-card.fp-detect { border-top-color: #f5b82e; } .fp-card.fp-respond { border-top-color: #3ddc84; } .fp-card.fp-escort { border-top-color: #37e8ff; }
@@ -1330,7 +1330,7 @@ body.tori-tour .tori { z-index: 30; }
 .uns-row em.k-field { border-color: rgba(55, 232, 255, 0.5); color: #7fefff; }
 @media (max-width: 900px) { .fieldpops { left: 8px; right: 8px; } .fp-card { flex-basis: 100%; } }
 
-/* ── 주리 슬라이드 발표 (환영 인사 뒤 「메타팩토리가 여는 전주시 제조업의 새로운 길」) ───────────────── */
+/* ── 메리 슬라이드 발표 (환영 인사 뒤 「메타팩토리가 여는 전주시 제조업의 새로운 길」) ───────────────── */
 .tori-deck { position: fixed; z-index: 60; left: 50%; top: 50%; transform: translate(calc(-50% - 130px), -50%); width: min(1180px, calc(100vw - 420px)); aspect-ratio: 16 / 9; max-height: calc(100vh - 120px); display: flex; flex-direction: column; border-radius: 18px; overflow: hidden; background: linear-gradient(150deg, #101a2e 0%, #0b1220 60%, #0d1b33 100%); border: 1px solid rgba(55, 160, 255, 0.45); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65); color: #eef4ff; container-type: inline-size; }
 .tori-deck[hidden] { display: none; }
 .ts-head { display: flex; align-items: center; gap: 12px; padding: 1.3cqw 2cqw; border-bottom: 1px solid rgba(255, 255, 255, 0.08); font-size: 1.45cqw; color: #9fc4ff; }
@@ -1356,6 +1356,6 @@ p.ts-take { margin-top: 2.6cqw; padding-left: 1.4cqw; border-left: 0.4cqw solid 
 .ts-foot button { border: 1px solid rgba(255, 255, 255, 0.18); background: rgba(255, 255, 255, 0.06); color: #eef4ff; padding: 0.6cqw 1.4cqw; border-radius: 0.8cqw; font-size: 1.35cqw; cursor: pointer; }
 .ts-foot button.primary { background: #37a0ff; border-color: #37a0ff; } .ts-foot button:disabled { opacity: 0.35; cursor: default; }
 .ts-dots { flex: 1; display: flex; justify-content: center; gap: 0.7cqw; } .ts-dots i { width: 0.9cqw; height: 0.9cqw; border-radius: 50%; background: rgba(255, 255, 255, 0.22); cursor: pointer; } .ts-dots i.on { background: #37a0ff; }
-.tori.present { z-index: 61; }   /* 발표 중 주리는 슬라이드 창 앞에 */
-.ts-foot .ts-dots { order: 2; padding-right: 30cqw; }   /* 다음 단추는 왼쪽에 — 오른쪽 아래는 주리가 서 있다 */
+.tori.present { z-index: 61; }   /* 발표 중 메리는 슬라이드 창 앞에 */
+.ts-foot .ts-dots { order: 2; padding-right: 30cqw; }   /* 다음 단추는 왼쪽에 — 오른쪽 아래는 메리가 서 있다 */
 .ts-body { word-break: keep-all; }

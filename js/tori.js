@@ -1,10 +1,10 @@
-// 주리(Tori) — 모두의 AI 팩토리 공장장 아바타 (피지컬AI 실증 다크팩토리 안내). 화면 오른쪽 아래에 서서(그림 애니메이션), 처음 접속하면 인사하고
+// 메리(Tori) — 모두의 AI 팩토리 공장장 아바타 (피지컬AI 실증 다크팩토리 안내). 화면 오른쪽 아래에 서서(그림 애니메이션), 처음 접속하면 인사하고
 // 주제별로 안내한다: 다크팩토리 둘러보기(단계 · Zone 카메라 이동 · 주요 버튼 강조) · 인시던트 해결 예시(실제로 현장 이벤트를 일으켜 진행 상황을 읽어 줌)
 //   · 데이터 폐루프 · 데이터 플라이휠(고리 그림에 지금 단계 표시) · 매뉴얼·앱 내려받기
 // 접으면 작은 얼굴만 남고, 누르면 주제 메뉴.
 // 자동 넘김: 말이 끝난 뒤(음성이 없으면 읽는 시간 뒤) 1초 동안 「다음」을 누르지 않으면 다음 단계로 (첫 인사도 둘러보기 시작) — 주제 마지막 단계는 이어진 다음 주제로(메뉴 순서), 활용 및 기대 맺음말이 끝나면 5초 뒤 다크팩토리 둘러보기부터 다시(끝없이 되풀이 · 「마치기」를 누르면 멈춤), 메뉴는 기다림,
 //   실제로 일어나기를 기다리는 단계(인시던트 감지 · 출동 · 처리)는 ready()가 참이 된 뒤부터 (최대 90초)
-// 그리기: 주리 전용 캔버스를 WebGPU(three/webgpu WebGPURenderer)로 — 메인 3D 화면(WebGL)과 따로라 공장 화면 속도와 무관
+// 그리기: 메리 전용 캔버스를 WebGPU(three/webgpu WebGPURenderer)로 — 메인 3D 화면(WebGL)과 따로라 공장 화면 속도와 무관
 //   WebGPU를 쓸 수 없는 브라우저 · 공유 아티팩트에서는 같은 장면을 WebGL로 그린다 (모양 · 동작 같음)
 // 말: 말풍선 글자와 브라우저 내장 한국어 음성(speechSynthesis — 설치 · 비용 없음)을 함께 · 🔊로 음성만 끌 수 있음
 // 언어: 기본 한국어 · 머리의 EN 버튼으로 영어 안내(js/tori-en.js — 말풍선 · 녹음 · 단추 · 그림 글자) · 고른 언어는 기억
@@ -121,7 +121,7 @@ const RINGS = {
 // 주제별 단계: 말 · 카메라(Zone 시점) · 단계 전환 · 강조할 화면 요소 · 고리 그림(지금 단계)
 const TOPICS = {
   tour: { name: '메타팩토리 둘러보기', steps: [
-    { say: '안녕하세요! 저는 모두의 AI 팩토리 공장장 주리예요. 이곳은 피지컬AI 실증 메타팩토리로, 레거시 공장이 자동화를 거쳐 피지컬AI 자율공장으로 바뀌는 과정을 3D 디지털 트윈으로 보여 주는 시뮬레이터예요. 2분 정도 함께 둘러볼까요?', view: 'all', start: true },
+    { say: '안녕하세요! 저는 모두의 AI 팩토리 공장장 메리예요. 이곳은 피지컬AI 실증 메타팩토리로, 레거시 공장이 자동화를 거쳐 피지컬AI 자율공장으로 바뀌는 과정을 3D 디지털 트윈으로 보여 주는 시뮬레이터예요. 2분 정도 함께 둘러볼까요?', view: 'all', start: true },
     // 과제정의 (협업지능 피지컬AI 기술실증 테스트베드 플랫폼화 — 연구개발계획서 1p)
     { view: 'all', say: '이 메타팩토리는 협업지능 피지컬AI 기반 SW 플랫폼의 연구개발 성과를 실제 산업에 적용 · 확산하기 위한 개방형 기술실증 플랫폼이에요. 장비와 공간을 갖추는 데서 그치지 않고, R&D 성과 · 실증장비 · 제조공정 · 데이터 · 디지털트윈 · AI · 통합운영체계 · 기업실증 서비스를 하나의 구조로 연결해 반복해서 쓸 수 있는 실증 플랫폼으로 만드는 것이 이 과제예요.' },
     { say: '추진 목적은 한마디로, 피지컬AI 연구 성과가 실험실에 머물지 않고 이 메타팩토리에서 기술검증 → 실증 → 현장적용 → 확산까지 이어지게 하는 거예요. 데이터 · AI · 디지털트윈 · 로봇을 하나로 운영하며 안전성 · 신뢰성 · 실시간성을 검증하고, 여기서 쌓인 데이터는 다시 연구와 기업 현장으로 돌아가요. 이제 공장 안의 Zone을 둘러볼게요.' },
@@ -142,7 +142,7 @@ const TOPICS = {
     { panel: null, say: '🏷 라벨 버튼을 누르면 설비 · 로봇 이름표가 보여요. 저를 누르면 FacOS 공장 운영 SW, 인시던트 해결 예시, 제품 ID 추적, 품질 관리, KPI 영향 · 개선, 데이터 폐루프와 플라이휠, 데이터 & 제어명령 파이프라인(AAS · OPC UA · TSN · 이음5G), 매뉴얼 · 앱 내려받기, 활용 및 기대도 안내해 드려요!', view: 'all', hl: ['#btnLabels'], end: true, next: 'facos' },
   ] },
   // FacOS — 공장 운영 SW: 계층(공장 → 게이트 → Zone → 셀 → 엣지 → UNS → 기록) · 오더 · 결정 요청 · A2A 가드레일 · 상위망 단절 · 셀 게이트 · 현장 감지 · 보안 · UNS(정보 바탕) · FAC
-  //   가드레일 시험 · 상위망 단절 시험은 주리가 직접 실행 (운영에 영향 없음 · 단절은 다음 단계 · 주제를 벗어나면 복구)
+  //   가드레일 시험 · 상위망 단절 시험은 메리가 직접 실행 (운영에 영향 없음 · 단절은 다음 단계 · 주제를 벗어나면 복구)
   facos: { name: 'FacOS — 공장 운영 SW', steps: [
     { mode: 'dark', view: 'all', hl: ['#facos'], fchain: -1,
       voice: 'FacOS는 이 공장의 운영 소프트웨어예요. 원칙은 세 가지예요. 명령은 위에서 아래로, 상태는 아래에서 위로, 같은 계층끼리는 핸드셰이크와 알림만 주고받아요. 결정이 필요한 일은 공장으로 올려요. 그리고 모든 계층은 UNS라는 하나의 정보 공간 위에서 연결돼요.',
@@ -156,11 +156,11 @@ const TOPICS = {
     { hl: ['#btnOrch'], fchain: 0, live: true,
       voice: 'Zone이 스스로 못 정하는 일은 결정 요청으로 공장에 올라와요. 납기 위험이면 납기를 늘리고, 정비 인력이 모자라면 다른 Zone에서 빌려 오고, 정책 반영은 사람이 결정해요. 결정에는 대상과 권한자, 계획 버전, 제약, 재개 조건이 꼭 붙어요.',
       say: (T) => { const d = fos(T)?.decisions?.[0]; return `결정 요청 — Zone이 못 정하는 일은 공장으로: 납기 위험(납기 연장) · Zone 간 정비 지원(빌려주고 1건 뒤 복귀) · 정밀검사 우선순위 · 정책 승인(사람이 결정). 결정에는 대상 · 권한자 · 계획 버전 · 제약 · 재개 조건이 꼭 붙어요.${d ? ` 최근 결정: ${clock(d.t)} ${DEC_KO[d.kind] ?? d.kind} → ${d.verdict} (${d.version}).` : ' 아직 결정 요청은 없어요.'}`; } },
-    { act: (T) => { const F = fos(T); if (F && T.guard === undefined) T.guard = F.bus.send('zone:main', 'zone:insp', 'command', { body: { code: 'SPEED', arg: 0.5 }, text: '시험(주리): 정밀조립이 정밀검사 셀에 속도 명령' }); },
+    { act: (T) => { const F = fos(T); if (F && T.guard === undefined) T.guard = F.bus.send('zone:main', 'zone:insp', 'command', { body: { code: 'SPEED', arg: 0.5 }, text: '시험(메리): 정밀조립이 정밀검사 셀에 속도 명령' }); },
       panel: { kind: 'orch', tab: 'a2a' }, hl: ['#btnOrch'], fchain: 1,
       voice: '이번에는 가드레일을 시험해 볼게요. 정밀조립 Zone이 옆 정밀검사 Zone에 속도 명령을 보내 봤어요. 같은 계층끼리는 명령할 수 없어서 게이트웨이가 막았어요. 모든 메시지는 번호를 달고 기록돼요.',
       say: (T) => T.guard ? `가드레일 시험 — 제가 정밀조립 Zone에서 정밀검사 Zone으로 속도 명령을 보내 봤어요. 결과: ${T.guard.status === 'blocked' ? `차단 (${T.guard.why})` : T.guard.status}, ${T.guard.msgId}. 존 간 메시지 탭에 빨간 줄로 남았어요. 모든 메시지는 번호 · 보낸 곳 · 받는 곳 · 계획 버전과 함께 기록돼요.` : '지금은 FacOS가 없어요 (피지컬AI 단계에서).' },
-    { act: (T) => { const F = fos(T); if (F && T.netOff === undefined) { T.netOff = F.online; if (F.online) F.setOnline(false); T.netT0 = performance.now(); F.bus.send('zone:main', 'factory', 'status', { text: '정밀조립 상태 보고 (상위망 단절 중 · 주리 시험)' }); } }, hl: ['#btnOrch'], fchain: 1, live: true,
+    { act: (T) => { const F = fos(T); if (F && T.netOff === undefined) { T.netOff = F.online; if (F.online) F.setOnline(false); T.netT0 = performance.now(); F.bus.send('zone:main', 'factory', 'status', { text: '정밀조립 상태 보고 (상위망 단절 중 · 메리 시험)' }); } }, hl: ['#btnOrch'], fchain: 1, live: true,
       ready: (T) => !fos(T) || fos(T).kpi().queued > 0 || performance.now() - (T.netT0 ?? 0) > 15000,
       voice: '이번엔 공장과 Zone 사이 상위망을 끊어 볼게요. 망이 끊겨도 Zone은 승인된 범위 안에서 계속 일하고, 공장으로 갈 메시지는 Outbox에 쌓아 둬요.',
       say: (T) => { const F = fos(T); return F ? `상위망 단절 시험 — 공장 ↔ Zone 망을 끊었어요. Zone은 승인된 범위 안에서 계속 일하고, 공장으로 갈 메시지는 Edge Outbox에 쌓여요: 지금 ${F.kpi().queued}건.` : ''; } },
@@ -191,7 +191,7 @@ const TOPICS = {
       say: (T) => { const K = fos(T)?.kpi(); return `정리 — FacOS는 UNS 위에서 오더 → 결정 → 명령 검증 → 기록까지 운영 규칙을 지키게 해요.${K ? ` 지금 지표: 이상 판단 10초 이내 ${K.judgeRate == null ? '-' : `${Math.round(K.judgeRate * 100)}%`} · 수량 정산 오차 ${K.recon?.err ?? '-'} · 명령 검증 승인 ${K.ocsOk} / 거부 ${K.ocsRej} · A2A 메시지 ${K.msgs}건(차단 ${K.blocked}).` : ''} 다음 — 인시던트 해결 예시에서 FacOS가 실제로 움직이는 모습을 봐요!`; } },
   ] },
   // KPI 영향 · 개선: 손실 분석 → 개선 제안 → 디지털트윈 검증 → 결정(적용 · 보류 · 되돌리기) → 실측 → 이력
-  //   적용 · 되돌리기는 트윈이 「적용 권장」일 때만 주리가 시연하고 운영값을 원래대로 남긴다 (실제 개선 결정은 사용자가)
+  //   적용 · 되돌리기는 트윈이 「적용 권장」일 때만 메리가 시연하고 운영값을 원래대로 남긴다 (실제 개선 결정은 사용자가)
   //   공장 시간 5분 전에는 제안이 없으므로, 제안이 생길 때까지 잠시 30배속 (다음 단계에서 원래 배속)
   kpi: { name: 'KPI 영향 · 개선', steps: [
     { act: (T) => { const A = adv(T), s = T.h.sim?.(); if (A && !A.items.some((p) => p.lever) && T.spd0 === undefined) { T.spd0 = T.h.speed?.() ?? null; T.h.speed?.(30); } },
@@ -342,7 +342,7 @@ const TOPICS = {
   ] },
   // 품질 관리: 예방 → 공정 내 전수 검사 → 정밀검사 샘플링 → 불량 대응 → AI 원인 분석 → 재발 방지(8D) → 모니터링
   //  · 2단계에서 조립셀 하나에 공정 편차를 일으켜(main.js toriQualityDrift) 실제 불량 사례가 생기게 하고, 4~6단계는 그 사례를 따라간다
-  //  · 8D의 「정책 반영하시겠습니까?」는 사람이 결정하는 버튼이라 주리는 누르지 않고 보여 주기만 한다
+  //  · 8D의 「정책 반영하시겠습니까?」는 사람이 결정하는 버튼이라 메리는 누르지 않고 보여 주기만 한다
   quality: { name: '품질 관리 — 예방부터 불량 대응 · 재발 방지까지', steps: [
     { qchain: -1, cam: { view: 'all' }, panel: null,
       say: '품질은 세 겹으로 지켜요. 문제가 생기기 전에 막는 예방, 모든 제품을 재는 공정 내 전수 검사, 정밀검사Zone의 샘플링 검사예요. 그래도 불량이 나오면 봉쇄하고, AI가 원인을 찾고, 8D로 재발을 막아요. 현장과 화면으로 따라가 볼게요.' },
@@ -429,7 +429,7 @@ const TOPICS = {
     { view: 'precision', hl: ['#btnImpact', '#btnTrace', '#btnCctv'], ochain: 1,
       say: '기대 — 고장과 이상에 AI가 스스로 대응해 멈추는 시간이 줄고, 제품 ID로 품질을 끝까지 추적해 불량 재발을 막아요. 위험하고 반복되는 일은 로봇이 맡아 사람은 더 안전하게 판단과 개선에 집중하고, 도입 위험이 줄어 더 많은 제조 현장이 피지컬AI 자율공장으로 나아갈 수 있어요.' },
     { view: 'all', end: true, ochain: 2,
-      say: '끝으로, 우리가 만들어 갈 미래의 공장을 이야기해 볼게요. 피지컬AI 실증 메타팩토리의 목표는, 레거시 공장이 자동화를 거쳐 AI가 보고 판단하고 로봇이 직접 해결하는 자율공장으로 가는 길을 디지털 트윈에서 먼저 실증하고, 그 성과를 실제 제조 현장으로 넓히는 거예요. 멈추지 않는 공장, 스스로 똑똑해지는 공장, 사람이 더 안전하고 가치 있게 일하는 공장 — 모두의 AI 팩토리, 함께 만들어 가요. 지금까지 공장장 주리였습니다. 감사합니다!' },
+      say: '끝으로, 우리가 만들어 갈 미래의 공장을 이야기해 볼게요. 피지컬AI 실증 메타팩토리의 목표는, 레거시 공장이 자동화를 거쳐 AI가 보고 판단하고 로봇이 직접 해결하는 자율공장으로 가는 길을 디지털 트윈에서 먼저 실증하고, 그 성과를 실제 제조 현장으로 넓히는 거예요. 멈추지 않는 공장, 스스로 똑똑해지는 공장, 사람이 더 안전하고 가치 있게 일하는 공장 — 모두의 AI 팩토리, 함께 만들어 가요. 지금까지 공장장 메리였습니다. 감사합니다!' },
   ] },
 };
 // 녹음이 없는 문장(실시간 수치 등)만 OS 음성으로 읽는다 — 한국어 원어민 음성을 먼저 (여성 음성 먼저: Edge SunHi · 맥 유나 · 윈도우 Heami)
@@ -437,7 +437,7 @@ const TOPICS = {
 const PREF_KO = [/sunhi/i, /유나|yuna/i, /heami/i, /지안|jian/i, /injoon/i, /hyunsu/i];
 const koVoice = (all) => { const ko = all.filter((v) => /^ko/i.test(v.lang)); for (const re of PREF_KO) { const v = ko.find((x) => re.test(x.name)); if (v) return v; } return ko.find((v) => !/eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i.test(v.name)) ?? ko[0] ?? null; };
 // 영어 안내: 주제별 같은 번호 단계에 en(say · voice)을 붙인다 — 단계 수가 다르면 그 주제는 한국어로 (tests/toriEn.mjs)
-for (const [k, T] of Object.entries(TOPICS)) { const E = EN[k]; T.en = E?.name; if (E?.steps?.length === T.steps.length) T.steps.forEach((st, i) => { st.en = E.steps[i]; }); else if (E) console.warn(`[주리] 영어 안내 단계 수 다름: ${k}`); }
+for (const [k, T] of Object.entries(TOPICS)) { const E = EN[k]; T.en = E?.name; if (E?.steps?.length === T.steps.length) T.steps.forEach((st, i) => { st.en = E.steps[i]; }); else if (E) console.warn(`[메리] 영어 안내 단계 수 다름: ${k}`); }
 // 데이터 폐루프와 플라이휠은 하나의 주제로 이어서 설명한다 (폐루프 마지막 단계가 플라이휠로 넘어가는 다리)
 TOPICS.data = { name: '데이터 폐루프와 플라이휠', en: EN.data.name, steps: [...TOPICS.loop.steps.map((st) => ({ ...st, end: false, next: undefined })), ...TOPICS.fly.steps] };
 delete TOPICS.loop; delete TOPICS.fly;
@@ -466,10 +466,10 @@ function ringSvg(key, at, en) {
 // ── 녹음 음성 (assets/tori/voice/<해시>.mp3 · tools/tori-voice.mjs로 만듦) ─────────────────
 // 문장(읽을 글)마다 해시로 파일을 찾는다 — 문장을 고치면 해시가 바뀌어 새로 만들어야 함(없으면 OS 음성)
 // 방문 손님 환영 인사 + 다크팩토리 소개(레거시 · 자동화와 비교) — 특정 손님 이름은 넣지 않는다 · 짧은 메뉴 인사로 바꾸려면 아래 줄을 쓴다
-//   '모두의 AI 팩토리 공장장 주리입니다. 무엇을 안내해 드릴까요?'
-export const MENU_SAY = '안녕하십니까. 모두의 AI 팩토리 공장장 주리입니다. 캠틱종합기술원을 찾아 주셔서 진심으로 환영합니다. 지금 보시는 화면은 피지컬AI 실증 메타팩토리입니다. 레거시 공장은 사람이 일하고 사람이 판단합니다. 자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 몫입니다. 메타팩토리는 한 걸음 더 나아가, AI가 스스로 보고 판단하고 로봇이 직접 해결합니다. 그래서 불을 꺼도 24시간 멈추지 않고, 사람은 더 안전하고 가치 있는 일을 맡게 됩니다. 캠틱은 이 미래 공장을 디지털 트윈과 메타팩토리를 통해 먼저 실증하고, 지역의 제조 현장으로 넓혀 가겠습니다. 궁금하신 주제를 골라 주시면 제가 차례로 안내해 드리겠습니다. 편안하게 둘러봐 주십시오. 감사합니다.';
+//   '모두의 AI 팩토리 공장장 메리입니다. 무엇을 안내해 드릴까요?'
+export const MENU_SAY = '안녕하십니까. 모두의 AI 팩토리 공장장 메리입니다. 캠틱종합기술원을 찾아 주셔서 진심으로 환영합니다. 지금 보시는 화면은 피지컬AI 실증 메타팩토리입니다. 레거시 공장은 사람이 일하고 사람이 판단합니다. 자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 몫입니다. 메타팩토리는 한 걸음 더 나아가, AI가 스스로 보고 판단하고 로봇이 직접 해결합니다. 그래서 불을 꺼도 24시간 멈추지 않고, 사람은 더 안전하고 가치 있는 일을 맡게 됩니다. 캠틱은 이 미래 공장을 디지털 트윈과 메타팩토리를 통해 먼저 실증하고, 지역의 제조 현장으로 넓혀 가겠습니다. 궁금하신 주제를 골라 주시면 제가 차례로 안내해 드리겠습니다. 편안하게 둘러봐 주십시오. 감사합니다.';
 // 메뉴 인사 읽을 글 — 말풍선(MENU_SAY)은 그대로 두고 소리만: 수는 한글로(24시간 → 이십사 시간) · 뉴스 낭독처럼 의미 단위로 끊어 읽게 쉼표 · 붙은 낱말 띄움 · 「몫입니다」는 소리 나는 대로 「목십니다」(연음 — 그대로 두면 「목입니다」로 읽음) · 환영 인사와 힘주어 말할 문장은 밝고 씩씩하게, 자신 있게 맺도록 느낌표
-export const MENU_VOICE = '안녕하십니까! 모두의 AI 팩토리 공장장, 주리입니다! 캠틱 종합기술원을 찾아 주셔서, 진심으로 환영합니다! 지금 보시는 화면은, 피지컬AI 실증 메타팩토리입니다. 레거시 공장은, 사람이 일하고 사람이 판단합니다. 자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 목십니다. 메타팩토리는 한 걸음 더 나아가, AI가 스스로 보고 판단하고, 로봇이 직접 해결합니다! 그래서 불을 꺼도 이십사 시간 멈추지 않고, 사람은 더 안전하고 가치 있는 일을 맡게 됩니다. 캠틱은 이 미래 공장을 디지털 트윈과 메타팩토리를 통해 먼저 실증하고, 지역의 제조 현장으로 넓혀 가겠습니다. 궁금하신 주제를 골라 주시면, 제가 차례로 안내해 드리겠습니다! 편안하게 둘러봐 주십시오. 감사합니다!';
+export const MENU_VOICE = '안녕하십니까! 모두의 AI 팩토리 공장장, 메리입니다! 캠틱 종합기술원을 찾아 주셔서, 진심으로 환영합니다! 지금 보시는 화면은, 피지컬AI 실증 메타팩토리입니다. 레거시 공장은, 사람이 일하고 사람이 판단합니다. 자동화 공장은 로봇이 일하지만, 판단은 여전히 사람의 목십니다. 메타팩토리는 한 걸음 더 나아가, AI가 스스로 보고 판단하고, 로봇이 직접 해결합니다! 그래서 불을 꺼도 이십사 시간 멈추지 않고, 사람은 더 안전하고 가치 있는 일을 맡게 됩니다. 캠틱은 이 미래 공장을 디지털 트윈과 메타팩토리를 통해 먼저 실증하고, 지역의 제조 현장으로 넓혀 가겠습니다. 궁금하신 주제를 골라 주시면, 제가 차례로 안내해 드리겠습니다! 편안하게 둘러봐 주십시오. 감사합니다!';
 // 환영 인사 화면 연출: 「지금 보시는 화면은」부터 부품분류셀 클로즈업 → 조금 물러나 도어트림 AMR을 따라감 → 도어트림 조립셀 클로즈업 (그 AMR의 로봇 정보 창을 함께 띄움)
 // 시각은 녹음 파일의 문장 시작(초) — 인사말을 다시 녹음하면 ffmpeg silencedetect로 다시 잰다 (sort 「지금 보시는 화면은」 시작) · wait: 도어트림 AMR이 부품분류셀에 들어올 때까지 연출 시작을 기다리는 최대 시간(초)
 // 주제 메뉴 맨 위의 슬라이드 발표 (환영 인사 뒤에 자동으로 띄우지 않는다 — 메뉴에서 눌러야 시작)
@@ -499,7 +499,7 @@ export const VISION = [
 const MOUTH = { x: 0.164, y: 0.091, w: 0.112, open: 0.03,
   edge: {"ko":{"x0":0.0742,"dx":0.0039,"ys":[0.1191,0.1178,0.1152,0.1139,0.1133,0.112,0.1107,0.1094,0.1094,0.1094,0.1081,0.1061,0.1042,0.1029,0.1022,0.1016,0.1016,0.1016,0.1016,0.1009,0.1003,0.0996,0.0996,0.0996,0.0996,0.0996,0.0996,0.0996,0.0996,0.0996,0.1003,0.1009,0.1016,0.1016,0.1016,0.1022,0.1029,0.1035,0.1035,0.1035,0.1042,0.1061,0.1081,0.1094]},"en":{"x0":0.0586,"dx":0.0039,"ys":[0.1074,0.1074,0.1074,0.1061,0.1048,0.1035,0.1035,0.1035,0.1029,0.1016,0.1003,0.099,0.0983,0.0977,0.0977,0.0964,0.0951,0.0938,0.0931,0.0924,0.0918,0.0918,0.0918,0.0918,0.0911,0.0905,0.0898,0.0898,0.0898,0.0898,0.0892,0.0885,0.0879,0.0879,0.0879,0.0885,0.0892,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0898,0.0905,0.0911,0.0918]}} };
 export const GREET_LEAD = 2;   // 환영 인사 녹음 맨 앞의 무음(초) — 스피커 · HDMI · 블루투스가 깨어나는 동안 첫 음절이 잘리지 않게 (tools/tori-voice.mjs가 붙인다)
-const GREET_CUE = { sort: 11.33, wait: 6 };
+const GREET_CUE = { sort: 11.41, wait: 6 };
 // 읽을 글: 말풍선 글자는 그대로 두고 소리만 고친다 — 약어 발음 · 붙은 낱말 띄우기 · 쉼(—는 마침표, 괄호 속 약어는 읽지 않음)
 const PRON = [[/Correlation\s*ID/gi, '코릴레이션 아이디'], [/피지컬\s*AI/g, '피지컬 에이아이'], [/Fac\s?OS/gi, '팩오에스'], [/AIOS/g, '에이아이오에스'], [/AI-ready/g, '에이아이 레디'], [/(?<![A-Za-z])AI(?![A-Za-z])/g, '에이아이'],
   [/VLA/g, '브이엘에이'], [/Outbox/gi, '아웃박스'], [/(?<![A-Za-z])FAC(?![A-Za-z])/g, '팩'], [/AMMR/g, '에이엠엠알'], [/(?<![A-Za-z])AMR(?![A-Za-z])/g, '에이엠알'], [/(?<![A-Za-z])SW(?![A-Za-z])/g, '소프트웨어'],
@@ -537,7 +537,7 @@ const AUTO_MS = 1000, LOOP_MS = 5000, READY_MAX_MS = 90000, PANEL_MS = 3000;   /
 const readMs = (t, lang) => 1500 + speakText(t, lang).length * (lang === 'en' ? 65 : 150);   // 소리 없이 읽는 시간 (한글 초당 약 7자 · 영문 약 15자)
 
 const H = { incUns, UNS_CMD, unsSel, qSample, LINK_UNS, fos, fosOrder, clock, adv, lossTop, inc, arrived, escortGap, byRobot, sevK, ex, qx, prioOf, RADIUS };   // 영어 안내(js/tori-en.js)가 쓰는 공장 상태 도우미
-const KO_UI = { bubble: '주리 안내', name: '주리', voice: '음성으로 읽기', close: '접기', avatar: '주리 — 눌러서 안내 주제 고르기', gpu: '주리를 그리는 방식',
+const KO_UI = { bubble: '메리 안내', name: '메리', voice: '음성으로 읽기', close: '접기', avatar: '메리 — 눌러서 안내 주제 고르기', gpu: '메리를 그리는 방식',
   prev: '◀ 이전', next: '다음 ▶', topics: '주제', finish: '마치기', later: '다음에', start: '둘러보기 시작 ▶', lang: 'English guide', langBtn: 'EN' };
 const CHAINS = { chain: CHAIN, qchain: QCHAIN, fchain: FCHAIN, kchain: KCHAIN, lchain: LCHAIN, ochain: OCHAIN }, CHAIN_EN = { chain: 'CHAIN', qchain: 'QCHAIN', fchain: 'FCHAIN', kchain: 'KCHAIN', lchain: 'LCHAIN', ochain: 'OCHAIN' };
 const EN_VOICE = [/andrew/i, /guy/i, /christopher/i, /daniel/i, /aaron/i, /alex/i, /google us english/i];
@@ -549,13 +549,13 @@ export class Tori {
     this.h = hooks; this.topic = 'tour'; this.step = -1; this.open = false; this.talkT = 0; this.voice = store.get(VOICE) !== '0';   // 음성은 기본으로 켬 (🔊로 끄면 기억)
     this.lang = store.get(LANG) === 'en' ? 'en' : 'ko';   // 안내 언어 — 기본 한국어 (EN 버튼으로 바꾸면 기억)
     this.el = document.createElement('div'); this.el.id = 'tori'; this.el.className = 'tori mini';
-    this.el.innerHTML = `<div class="tori-bubble" role="dialog" aria-live="polite" aria-label="주리 안내">
-        <div class="tori-h"><b>주리</b><span class="tori-n"></span><span class="tori-gpu" title="주리를 그리는 방식"></span>
+    this.el.innerHTML = `<div class="tori-bubble" role="dialog" aria-live="polite" aria-label="메리 안내">
+        <div class="tori-h"><b>메리</b><span class="tori-n"></span><span class="tori-gpu" title="메리를 그리는 방식"></span>
           <button type="button" data-t="lang" class="tori-lang"></button><button type="button" data-t="voice" title="음성으로 읽기">🔊</button><button type="button" data-t="close" title="접기">✕</button></div>
         <div class="tori-fig"></div>
         <p class="tori-say"></p>
         <div class="tori-btns"></div>
-      </div><canvas class="tori-cv" width="450" height="450" title="주리 — 눌러서 안내 주제 고르기"></canvas>`;
+      </div><canvas class="tori-cv" width="450" height="450" title="메리 — 눌러서 안내 주제 고르기"></canvas>`;
     document.body.appendChild(this.el);
     this.cv = this.el.querySelector('.tori-cv'); this.sayEl = this.el.querySelector('.tori-say'); this.nEl = this.el.querySelector('.tori-n');
     this.figEl = this.el.querySelector('.tori-fig'); this.btnEl = this.el.querySelector('.tori-btns');
@@ -570,14 +570,14 @@ export class Tori {
       else if (t === 'lang') this.setLang(this.lang === 'en' ? 'ko' : 'en');
       else if (t === 'voice') { this.el.classList.remove('greet'); this.voice = !this.voice; store.set(VOICE, this.voice ? '1' : '0'); this.syncVoice(); if (this.voice) this.speak(this.spokenText ?? this.sayEl.textContent); else this.stopVoice(); if (this.cur()) this.scheduleAuto(this.cur(), this.step === this.steps().length - 1); }
       else if (e.target === this.cv && !this.open) this.menu();
-      else if (e.target === this.cv && this.el.classList.contains('greet')) this.el.classList.remove('greet');   // 인사 중에 주리를 다시 누르면 주제 메뉴를 바로 보인다 (인사는 계속)
+      else if (e.target === this.cv && this.el.classList.contains('greet')) this.el.classList.remove('greet');   // 인사 중에 메리를 다시 누르면 주제 메뉴를 바로 보인다 (인사는 계속)
     });
     this.syncVoice(); this.syncLang();
     this.recorded = {};   // 언어별 녹음된 문장 목록
     for (const L of ['ko', 'en']) fetch(`${voiceDir(L)}index.json`).then((r) => (r.ok ? r.json() : [])).then((k) => { this.recorded[L] = new Set(k); }).catch(() => { this.recorded[L] = new Set(); });
     this.lips = {}; this.mouth = 0;   // 입 모양: 녹음별 소리 크기 (tools/tori-voice.mjs lips.json)
     for (const L of ['ko', 'en']) fetch(`${voiceDir(L)}lips.json`).then((r) => (r.ok ? r.json() : {})).then((k) => { this.lips[L] = k; }).catch(() => {});
-    this.initGfx().catch((e) => console.warn('[주리] 그리기 시작 실패', e));
+    this.initGfx().catch((e) => console.warn('[메리] 그리기 시작 실패', e));
   }
   // ── 언어 ─────────────────
   get ui() { return this.lang === 'en' ? EN_UI : KO_UI; }
@@ -604,16 +604,16 @@ export class Tori {
   // 처음 접속이면 인사부터 (한 번만)
   greetIfFirst() { if (!store.get(SEEN)) setTimeout(() => this.play('tour'), 1200); }
 
-  // 주제 메뉴 (작은 주리를 누르면)
+  // 주제 메뉴 (작은 메리를 누르면)
   menu() {
     this.deckOff(); this.unhold(); this.restoreSpeed(); clearInterval(this.liveT); clearInterval(this.followT); clearTimeout(this.panelT); if (this.panelOpen) { this.h.closePanels?.(); this.panelOpen = false; } this.cancelAuto(); this.clearHl(); this.reveal([]); this.step = -1; this.open = true; this.el.classList.remove('mini');
     this.nEl.textContent = ''; this.figEl.innerHTML = '';
     if (this.lang === 'en') this.say(EN_UI.menu);
-    else { this.say(MENU_SAY, MENU_VOICE); this.sayEl.hidden = true; if (this.speaking) { this.el.classList.add('greet'); this.greetShow(); this.greeting = true; } }   // 한국어 인사(방문 환영)는 소리로만 — 인사 글은 숨기고, 말하는 동안은 말풍선을 접어 공장을 가리지 않는다. 인사가 끝나거나 주리를 다시 누르면 주제 메뉴만 보인다
+    else { this.say(MENU_SAY, MENU_VOICE); this.sayEl.hidden = true; if (this.speaking) { this.el.classList.add('greet'); this.greetShow(); this.greeting = true; } }   // 한국어 인사(방문 환영)는 소리로만 — 인사 글은 숨기고, 말하는 동안은 말풍선을 접어 공장을 가리지 않는다. 인사가 끝나거나 메리를 다시 누르면 주제 메뉴만 보인다
     this.btnEl.innerHTML = (this.lang === 'en' ? '' : `<button type="button" data-t="vision">${VISION_TITLE}</button>`) + ['tour', 'facos', 'incident', 'trace', 'quality', 'kpi', 'data', 'link', 'docs', 'outcome'].map((k) => `<button type="button" data-t="topic" data-k="${k}">${this.tname(k)}</button>`).join('');
     this.btnEl.classList.add('menu');
   }
-  // 슬라이드 발표: 화면 가운데 슬라이드 창 + 옆에서 주리가 장마다 소리로 설명 (말이 끝나면 다음 장 · ◀ ▶ · ← → · Esc)
+  // 슬라이드 발표: 화면 가운데 슬라이드 창 + 옆에서 메리가 장마다 소리로 설명 (말이 끝나면 다음 장 · ◀ ▶ · ← → · Esc)
   deckOff() { if (this.deck == null) return; this.deck = null; clearTimeout(this.deckT); this.deckEl.hidden = true; this.el.classList.remove('present'); removeEventListener('keydown', this.deckKey, true); }
   deckQuit() { this.deckOff(); this.stopVoice(); this.talkT = 0; }
   vision(i) {
@@ -638,7 +638,7 @@ export class Tori {
   }
   play(topic) { this.deckOff(); this.unhold(); this.restoreSpeed(); clearTimeout(this.panelT); this.h.closePanels?.(); this.panelOpen = false;   // 새 주제는 깨끗한 화면에서 — 앞 주제가 띄운 창(오케스트레이터 · FacOS · KPI · 로봇 정보 · 5G 지도 …)을 닫고 시작
     this.topic = topic; this.list = null; this.ev = undefined; this.qInj = undefined; this.guard = undefined; this.netOff = undefined; this.flushed = undefined; this.prop = undefined; this.applied = undefined; this.bot = undefined; this.go(0); }
-  unhold() { clearInterval(this.holdT); if (this.held) { this.held = false; if (this.heldByMe) this.h.pause?.(false); this.heldByMe = false; } }   // 주리가 직접 멈춘 경우에만 다시 재생 (사용자가 멈춰 둔 공장은 그대로)
+  unhold() { clearInterval(this.holdT); if (this.held) { this.held = false; if (this.heldByMe) this.h.pause?.(false); this.heldByMe = false; } }   // 메리가 직접 멈춘 경우에만 다시 재생 (사용자가 멈춰 둔 공장은 그대로)
   restoreSpeed() { if (this.ev?.quiet) this.ev.quiet = false;   // 인시던트 예시를 「AI 감지」 전에 벗어나면 감지를 막아 둔 이벤트를 풀어 준다
     this.fast = false; if (this.spd0 != null) this.h.speed?.(this.spd0); this.spd0 = undefined; if (this.netOff) { fos(this)?.setOnline(true); this.netOff = false; } if (this.applied === true && this.prop?.status === 'applied') { adv(this)?.revert(this.prop.id); this.applied = 'reverted'; } }   // KPI 주제에서 시연 적용 중 벗어나면 되돌림   // 인시던트 예시 배속 · FacOS 상위망 단절 시험 되돌림   // 인시던트 예시가 1배속으로 늦춘 것을 되돌림   // 시나리오(현장 이벤트 · 공정 편차)는 한 번 재생에 한 번만
 
@@ -746,7 +746,7 @@ export class Tori {
       if (!p) { popup(pick()[1]); p = spot(show.bot); if (!p) return; }   // 보던 AMR이 라인을 떠나면 다음 AMR로
       if (p.cell) {   // 셀에 들어가는 중 · 들어가 있음: 그 셀을 확대 (셀이 바뀔 때 한 번)
         if (p.cell !== show.cell && t - show.at >= 3) { show.cell = p.cell; show.at = t; this.h.camTo?.({ station: p.cell, d: p.cell === LOAD ? 11 : p.cell === 'SORT' ? 10 : 8, ms: 1600 }); }
-      } else if (t - show.at >= 3 && show.n % 4 === 0) { show.cell = null; this.h.camTo?.({ x: show.bot.x + 2.5, z: show.bot.z, d: 15, ms: 1000 }); }   // 다음 셀로 가는 동안: 조금 물러나 AMR을 따라감 (가는 쪽을 조금 앞서 봐서 AMR이 화면 왼쪽 — 오른쪽 아래 주리에 가리지 않게)
+      } else if (t - show.at >= 3 && show.n % 4 === 0) { show.cell = null; this.h.camTo?.({ x: show.bot.x + 2.5, z: show.bot.z, d: 15, ms: 1000 }); }   // 다음 셀로 가는 동안: 조금 물러나 AMR을 따라감 (가는 쪽을 조금 앞서 봐서 AMR이 화면 왼쪽 — 오른쪽 아래 메리에 가리지 않게)
     }, 250);
   }
   greetEnd() {
@@ -791,7 +791,7 @@ export class Tori {
         const W = await import('three/webgpu');
         r = new W.WebGPURenderer({ canvas: this.cv, antialias: true, alpha: true }); await r.init();
         kind = r.backend?.isWebGPUBackend ? 'WebGPU' : 'WebGL2';
-      } catch (e) { console.info('[주리] WebGPU 대신 WebGL로 그림', e?.message ?? e); r = null; }
+      } catch (e) { console.info('[메리] WebGPU 대신 WebGL로 그림', e?.message ?? e); r = null; }
     }
     r ??= new THREE.WebGLRenderer({ canvas: this.cv, antialias: true, alpha: true });
     r.setPixelRatio(Math.min(devicePixelRatio, 2)); r.setSize(this.cv.width, this.cv.height, false); r.setClearColor(0x000000, 0);

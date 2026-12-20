@@ -83,7 +83,7 @@ app.whenReady().then(async () => {
     await w.loadURL(`http://127.0.0.1:${port}`); const js = (c) => w.webContents.executeJavaScript(c);
     for (let k = 0; k < 90; k++) { if (await js('!!window.__twin?.RENDER.loaded')) break; await wait(500); }
     if (!await js('!!window.__twin?.RENDER.loaded')) throw Error('Blender assets not loaded');
-    await wait(2500); await js('window.__twin.tori?.close?.()');   // 첫 방문 둘러보기(주리 자동 안내)를 닫는다 — 안내가 진행되면서 단계를 피지컬AI로 바꿔 다른 단계 점검이 섞인다
+    await wait(2500); await js('window.__twin.tori?.close?.()');   // 첫 방문 둘러보기(메리 자동 안내)를 닫는다 — 안내가 진행되면서 단계를 피지컬AI로 바꿔 다른 단계 점검이 섞인다
     await js('window.__twin.instancer.on=false');   // 정지 부품 묶어 그리기(js/instancer.js)를 끈다 — 묶음(BatchedMesh)은 구역 전체가 상자 하나로 잡혀 모두 간섭으로 나온다
     const report = [];
     for (const mode of (process.env.COLLIDE_MODES || 'traditional,smart,dark').split(',')) {   // COLLIDE_MODES=smart,dark — 일부 단계만
